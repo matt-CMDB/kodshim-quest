@@ -98,7 +98,7 @@ const BLANKS = [
   [/G_\(q\.why\)/, 'explanation'], [/S\.hp <= 0/, '" That was your last one..." when no hearts are left'],
   [/LESSONS\[id\]\.who/, 'teachers not yet heard'], [/LESSONS\[id\]\.title/, 'lessons not yet heard'], [/^a\.tr$/, 'name'], [/^a\.he$/, 'Hebrew name'],
   [/^a\.en$/, 'English'], [/^it\.n$/, 'offering'], [/^(tr|spec)\.name$/, 'challenger'], [/^rc$/, 'number of names'], [/^correct$/, 'right'],
-  [/^done$/, 'asked'], [/TABS\[tab\]/, 'chapter'], [/entries\[sel\]\.num/, 'number'], [/=== 1 \? '' : 's'/, 's'], [/TABS\.map/, 'chapter tabs'], [/^L\.who$/, 'teacher'], [/^who$/, 'examiner'], [/^desc$/, 'species, male/female, age, blemish'], [/^regN$/, 'number of names'], [/seals\.length$/, 'number of seals'], [/^L\.journal$/, 'journal summary'], [/^L\.title$/, 'lesson title'], [/^next$/, 'off/low/medium/loud'],
+  [/^done$/, 'asked'], [/TABS\[tab\]/, 'chapter'], [/entries\[sel\]\.num/, 'number'], [/=== 1 \? '' : 's'/, 's'], [/TABS\.map/, 'chapter tabs'], [/^L\.who$/, 'teacher'], [/^who$/, 'examiner'], [/^desc$/, 'species, male/female, age, blemish'], [/^regN$/, 'number of names'], [/seals\.length$/, 'number of seals'], [/^L\.journal$/, 'lesson summary'], [/^L\.title$/, 'lesson title'], [/^next$/, 'off/low/medium/loud'],
 ];
 const blank = e => {
   const said = [...e.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(m => m[1].replace(/\\'/g, "'")).filter(x => /\w+ \w+/.test(x));
@@ -170,8 +170,8 @@ function lesson(id) {
   const loc = where('content.js', L.lines[0]);
   w(`**Lesson: ${L.title}** (taught by ${L.who})`, '');
   L.lines.forEach((l, i) => item(i === 0 ? loc : '…', l));
-  item(where('content.js', L.journal), `*Journal summary:* ${L.journal}`);
-  item(where('content.js', `title: '${L.title.replace(/'/g, "\\'")}'`) , `*Journal title:* ${L.title}`);
+  item(where('content.js', L.journal), `*Sefer summary:* ${L.journal}`);
+  item(where('content.js', `title: '${L.title.replace(/'/g, "\\'")}'`) , `*Lesson title:* ${L.title}`);
   w('');
 }
 function question(id) {
@@ -275,7 +275,7 @@ w(`## 3. ${P.name}`, '', 'The first outdoor area. Characters are listed roughly 
 w('### Rivka the record-keeper', '', WHERE.rivka, '');
 lesson('calendar');
 codeItems(take('engine', 'talkTo', x => /calendar|Sefer with ESC/.test(x.text)));
-w('', '**The calendar board** (opens after her lesson):', '');
+w('', '**The calendar board** (fills in during her lesson):', '');
 codeItems(take('engine', 'BOARDS', x => x.key === 'calendar'));
 w('');
 const order = ['yair', 'tzviya', 'yoav', 'nachum', 'chanah', 'pilgrim_a', 'pilgrim_b', 'boy_a'];
@@ -308,6 +308,10 @@ w('### Kohen Gamliel at the Azarah gate (the Level 2 test)', '', WHERE.gate2, ''
 codeItems(take('engine', 'gatekeeper2'));
 w('', 'The test itself: six questions drawn at random from the Level 2 question bank (section 9), then two generated Level 2 questions (section 8).', '');
 
+w('### Court of the Pilgrims (Level 3)', '');
+M.court.npcs.forEach(npc);
+codeItems(take('engine', 'gatekeeper3'));
+
 // ---- 6. Shared lines
 w('## 6. Lines used in many places', '', '### Challenges against a character', '');
 codeItems(take('engine', 'trainerBattle'));
@@ -323,7 +327,7 @@ codeItems(take('engine', 'interact'));
 w('');
 
 // ---- 7. Wild animals
-w('## 7. Animals in the tall grass (Level 1)', '', 'Every encounter asks what the animal is called, then whether it can be offered. Birds and goats are not named: the sources use goat names loosely, so a goat or bird is written into the Sefer when you judge it correctly. Mistakes here never cost a heart. The panel with the animal\'s details flashes three times when the encounter starts, and again after every minute without an answer.', '', '### Encounter lines', '');
+w('## 7. Animals in the tall grass (Level 1)', '', 'Every encounter asks what the animal is called, then whether it can be offered. Birds and goats are not named: the sources use goat names loosely, so a goat or bird is written into the Sefer when you judge it correctly. Mistakes here never cost a heart. The panel with the animal\'s details pulses for up to 30 seconds on the first sighting, briefly on later sightings and again after a minute without an answer.', '', '### Encounter lines', '');
 codeItems(take('battle', 'run', x => /wanders|written into your Sefer|trots back|wanders off|WILD/.test(x.text)));
 codeItems(take('battle', 'usesLine'));
 w('- For the four animals the Torah never names for a particular korban, that list starts with ⚠ instead of "When is it brought?".');
@@ -367,12 +371,12 @@ codeItems(take('rules', 'kedushahQuestion'));
 w('');
 
 // ---- 9. Question bank
-w('## 9. The question bank', '', 'Written questions used by the characters who challenge you and by the two gate tests. The gate tests draw from every question of their level.', '');
-for (const lvl of [1, 2]) {
+w('## 9. The question bank', '', 'Written questions used by the characters who challenge you and by the three gate tests. The gate tests draw from every question of their level.', '');
+for (const lvl of [1, 2, 3]) {
   w(`### Level ${lvl}`, '');
   for (const q of C.QUESTIONS.filter(x => x.lvl === lvl)) {
     question(q.id);
-    const pool = q.gate === false ? [] : [lvl === 1 ? 'Sheep Gate test pool' : 'Azarah gate test pool'];
+    const pool = q.gate === false ? [] : [lvl === 1 ? 'Sheep Gate test pool' : lvl === 2 ? 'Azarah gate test pool' : 'Court test pool'];
     w(`  - *Used by:* ${[...(qUsers[q.id] || []), ...pool].join('; ')}`);
   }
   w('');
@@ -403,7 +407,7 @@ for (const k of C.KORBAN_ORDER) {
 }
 w('### Seals chapter', '');
 for (const [k, s] of Object.entries(C.SEALS)) item(where('content.js', s.desc), `**${s.en} ${s.he}:** ${s.desc}`);
-w('', '### Journal chapter', '', 'Each lesson adds its title and summary (shown with the lessons above). Lessons that no character currently teaches:', '');
+w('', '### Lessons chapter', '', 'Each lesson adds its title and summary (shown with the lessons above). Lessons that no character currently teaches:', '');
 const unused = Object.keys(C.LESSONS).filter(id => !lessonUsers[id]);
 if (unused.length) for (const id of unused) lesson(id); else w('- (none)', '');
 

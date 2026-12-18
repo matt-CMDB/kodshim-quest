@@ -4,14 +4,17 @@ window.Sefer = (function () {
   const C = window.Content, SP = window.Sprites, A = window.Audio2;
   const G = () => window.Game;
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-  const TABS = ['ANIMALS', 'KORBANOS', 'SEALS', 'JOURNAL'];
+  const TABS = ['ANIMALS', 'KORBANOS', 'SEALS', 'LESSONS'];
   const pad = n => String(n).padStart(2, '0');
   function cite(src) { return src.startsWith('MK ') ? 'Rambam, Maaseh HaKorbanos ' + src.slice(3) : src.startsWith('Issurei') ? 'Rambam, ' + src : src.startsWith('Shegagos') ? 'Rambam, Hilchos ' + src : (src.startsWith('Chullin') || src.startsWith('Shekalim')) ? 'Mishnah ' + src : src; }
   function quotes(srcs) { return srcs.map(s => { const q = C.SOURCES[s]; return q ? `<div class="quote"><span class="he">${q.he}</span><span class="cite">${cite(s)} &middot; ${G().esc(q.en)}</span></div>` : ''; }).join(''); }
   function sprite(name, size = 48, silhouette = false) {
     const c = document.createElement('canvas'); c.width = size; c.height = size; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-    const s = window.Art.get(name); const k = Math.min(name.startsWith('seal:') ? 3 : 4, Math.floor(size / Math.max(s.width, s.height)));
-    g.drawImage(s, Math.floor((size - s.width * k) / 2), size - s.height * k - 2, s.width * k, s.height * k);
+    const s = window.Art.get(name);
+    const side = name.startsWith('seal:') ? Math.min(96, size) : size;
+    g.imageSmoothingEnabled = !name.startsWith('seal:');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(s, (size - side) / 2, size - side - 2, side, side);
     if (silhouette) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#8a7a5a'; g.fillRect(0, 0, size, size); }
     return c;
   }
@@ -41,11 +44,11 @@ window.Sefer = (function () {
     return (parchmentURL = c.toDataURL());
   }
 
-  async function open() {
+  async function open(tab = 0, sel = 0) {
     const Game = G(); const S = Game.S;
     const root = el('div'); root.id = 'sefer';
     document.getElementById('ui').appendChild(root);
-    let tab = 0, sel = 0;
+
     const regN = C.ANIMAL_ORDER.filter(k => !C.ANIMALS[k].bonus && S.reg[k]).length;
     const paper = `background-image: url(${parchment()}); background-size: 512px 512px;`;
 
@@ -71,7 +74,7 @@ window.Sefer = (function () {
       if (t === 2) return Object.entries(C.SEALS).map(([k, s], i) => {
         const have = S.seals.includes(k);
         return { num: pad(i + 1), label: `<span class="nm">${s.en}</span><span class="he">${s.he}</span>`, cls: have ? '' : 'unknown',
-          detail: () => { const pic = sprite('seal:' + k, 128, !have); pic.className = 'pic'; return { html: `<div class="head"><div class="plate"><span class="picwrap"></span>${have ? '<div class="stamp">Earned</div>' : ''}</div><div><h2><span class="he">${s.he}</span>${s.en}</h2><div class="sub">Level ${s.level}${have ? '' : s.level <= 2 ? ' · not yet earned' : ' · coming soon'}</div></div></div><div class="fact">${s.desc}</div>` + quotes(['Shekalim 5:3']), pic }; } };
+          detail: () => { const pic = sprite('seal:' + k, 128, !have); pic.className = 'pic'; return { html: `<div class="head"><div class="plate"><span class="picwrap"></span>${have ? '<div class="stamp">Earned</div>' : ''}</div><div><h2><span class="he">${s.he}</span>${s.en}</h2><div class="sub">Level ${s.level}${have ? '' : s.level <= 3 ? ' · not yet earned' : ' · coming soon'}</div></div></div><div class="fact">${s.desc}</div>` + quotes(['Shekalim 5:3']), pic }; } };
       });
       return S.journal.length ? S.journal.map((id, i) => { const L = C.LESSONS[id]; return { num: pad(i + 1), label: `<span class="nm">${L.title}</span>`, cls: '', detail: () => ({ html: `<div class="head"><div><h2>${L.title}</h2><div class="sub">as taught by ${L.who}</div></div></div><div class="fact">${L.journal}</div>` + quotes([L.src]) }) }; })
         : [{ num: '—', label: '<span class="nm">Nothing written yet</span>', cls: 'unknown', detail: () => ({ html: '<div class="fact">Listen to the teachers; what they say is recorded here.</div>' }) }];
@@ -80,8 +83,12 @@ window.Sefer = (function () {
     function render() {
       const entries = entriesFor(tab);
       sel = Math.min(sel, entries.length - 1);
-      root.innerHTML = `<div class="book"><div class="page left" style="${paper}"><h1>${TABS[tab]} · Index</h1><div class="list"></div><div class="no">Sefer HaKorbanos · ${regN}/14 names</div></div><div class="page right" style="${paper}"><h1>Entry ${entries[sel].num}</h1><div class="detail"></div><div class="no">${S.seals.length} seal${S.seals.length === 1 ? '' : 's'}</div></div><div class="tabs">${TABS.map((t, i) => `<div class="tab${i === tab ? ' on' : ''}">${t}</div>`).join('')}</div></div><div class="foot"><span>◀ ▶ chapters</span><span>▲ ▼ browse</span><span>B close</span></div>`;
+      root.innerHTML = `<div class="book"><div class="page left" style="${paper}"><h1>${TABS[tab]} · Index</h1><div class="list"></div><div class="no">Sefer HaKorbanos · ${regN}/14 names</div></div><div class="page right" style="${paper}"><h1>Entry ${entries[sel].num}</h1><div class="detail"></div><div class="no">${S.seals.length} seal${S.seals.length === 1 ? '' : 's'}</div></div><div class="tabs">${TABS.map((t, i) => `<div class="tab${i === tab ? ' on' : ''}">${t}</div>`).join('')}</div></div><div class="foot"><span>◀ ▶ chapters</span><span>▲ ▼ browse</span><span>X close</span></div>`;
       [...root.querySelectorAll('.tab')].forEach((t, i) => t.addEventListener('click', () => { tab = i; sel = 0; render(); }));
+      const close = el('button', 'book-close', '×');
+      close.setAttribute('aria-label', 'Close Sefer');
+      close.onclick = () => Game.press('b');
+      root.appendChild(close);
       const list = root.querySelector('.list'), detail = root.querySelector('.detail');
       entries.forEach((it, i) => { const d = el('div', 'item ' + it.cls + (i === sel ? ' sel' : ''), `<span class="num">${it.num}</span>${it.label}`); d.addEventListener('click', () => { sel = i; render(); }); list.appendChild(d); });
       const cur = entries[sel].detail();

@@ -664,18 +664,18 @@ window.Sprites = (function () {
       "................",
       "................",
       "................",
+      "...kkkk.........",
+      "..kwttTk........",
+      "..ketttk........",
+      ".kytwsTkkk......",
+      "..kttswbbbk.....",
+      "...kttbTbbbkk...",
+      "...kwtTbbBbbBkk.",
+      "....ktTTBBBBwwkk",
+      ".....kkkkkkkkkk.",
+      "......f..f......",
+      ".....ff.ff......",
       "................",
-      "................",
-      "................",
-      "......kkk.......",
-      ".....kteTk......",
-      "....kyttttkkk...",
-      ".....kkttttbbk..",
-      ".......kttbbbbk.",
-      ".......kTttBbbk.",
-      "........kTTTkk..",
-      ".........kfkf...",
-      "........kkkkkk..",
       "................",
     ], DOVE_L],
   };
@@ -708,6 +708,7 @@ window.Sprites = (function () {
 
   // Seals of the Mikdash (Shekalim 5:3). 16×16 clay stamps.
   function sealRows(motif) {
+    motif = motif.map(row => row.replaceAll(".", "l"));
     return [
       ".....kkkkkk.....",
       "...kkbbbbbbkk...",
@@ -730,7 +731,7 @@ window.Sprites = (function () {
   const SEALS = {
     egel:   [sealRows(["mm.mm", "mmmmmmm", "mmmmmmm", ".mmmmm.", ".mm.mm.", ".mmmmm.", "..mmm"]), { b: '#8a5a2b', l: '#d9a86c', m: '#5a2a12' }],
     zachar: [sealRows(["m...m", "mm...mm", ".mm.mm.", "..mmm..", "...m...", "...m...", "...m."]), { b: '#2a4a8a', l: '#8fb3e8', m: '#13255a' }],
-    gedi:   [sealRows([".m.m.", "mmmmmmm", ".mmmmm.", "..mmm..", "..mmm..", "...m...", "...m."]), { b: '#2f6b3a', l: '#9ad6a0', m: '#15381c' }],
+    gedi:   [sealRows(["m...m", ".m...m.", "mmmlmmm", ".mmlmm.", "..mmm..", "..mlm..", "..m.."]), { b: '#2f6b3a', l: '#9ad6a0', m: '#15381c' }],
     chotei: [sealRows(["mmmmm", "mm...mm", "m.....m", "m..m..m", "m.....m", "mm...mm", "mmmmm"]), { b: '#8a2d2d', l: '#e8a0a0', m: '#4a1010' }],
     dal:    [sealRows(["..m..", "..m....", "mmmmmmm", "..m....", "..m....", "..m....", ".mmm."]), { b: '#5a3a8a', l: '#c3a6e8', m: '#2a1550' }],
   };

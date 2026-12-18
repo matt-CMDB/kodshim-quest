@@ -43,7 +43,9 @@ window.Battle = (function () {
     else if (spec.type === 'wild2') enemyImg = Art.get('person:' + R.pick(['pilgrim', 'pilgrim2', 'pilgrim3', 'woman', 'woman2', 'merchant']));
     else enemyImg = Art.get('person:' + (spec.kind || 'pilgrim'));
     const gw = document.getElementById('game').clientWidth, gh = document.getElementById('game').clientHeight;
-    const ka = gh >= 900 ? 4 : gh >= 560 ? 3 : 2, kp = ka + 1;            // magnification: animals (64px art), people (32×40 art)
+    // Preserve the original display size independently of portrait resolution.
+    const zoom = gh >= 900 ? 4 : gh >= 560 ? 3 : 2;
+    const ka = zoom / Art.detail, kp = (zoom + 1) / Art.detail;
     const ew = enemyImg.width * (isWild ? ka : kp), eh = enemyImg.height * (isWild ? ka : kp);
     const enemy = el('div', 'mon enemy in'); enemy.appendChild(enemyImg);
     enemy.style.width = ew + 'px'; enemy.style.height = eh + 'px';
@@ -88,7 +90,6 @@ window.Battle = (function () {
       textEl.innerHTML = Game.markup(plain);
       if (!wait) return;
       arrow.style.display = '';
-      await Game.sleep(80);
       await Game.waitPress(['a', 'b']);
       A.sfx('blip');
       arrow.style.display = 'none';
@@ -107,7 +108,7 @@ window.Battle = (function () {
       const items = [...opts.children];
       let sel = 0; const n = items.length;
       const render = () => items.forEach((it, i) => it.classList.toggle('sel', i === sel));
-      items.forEach((it, i) => it.addEventListener('click', () => { sel = i; render(); Game.press('a'); }));
+      items.forEach((it, i) => it.addEventListener('click', () => { if (run.current === q) { sel = i; render(); Game.press('a'); } }));
       const pick = await new Promise(resolve => {
         const pop = Game.pushHandler(act => {
           const cols = long ? 1 : 2;
@@ -117,7 +118,11 @@ window.Battle = (function () {
           else if (act === 'a') { pop(); resolve(sel); }
         });
       });
-      if (nudge) clearInterval(nudge);
+      if (nudge) {
+        clearInterval(nudge);
+        infoE.classList.remove('first-sighting', 'flash');
+      }
+      run.current = null;
       const chosen = q.opts[pick];
       const ok = chosen.key === q.answer;
       items.forEach((it, i) => { if (q.opts[i].key === q.answer) it.classList.add('good'); else if (i === pick) it.classList.add('bad'); });
@@ -147,8 +152,12 @@ window.Battle = (function () {
         curTitle = `WILD ${C.SPECIES[a.species].en.toUpperCase()}`; curTags = R.describe(a);
         Game.markSeen(nameKey);
         renderInfo(curTags, curTitle);
+        if (!S.flags.animalPanelSeen) {
+          infoE.classList.add('first-sighting');
+          S.flags.animalPanelSeen = true;
+        }
         flashPanel();
-        await text(`A ${C.SPECIES[a.species].en.toUpperCase()} wanders out of the grass! Look at what you can see: its kind, whether it is male or female, and its age.`);
+        await text(`A ${C.SPECIES[a.species].en.toUpperCase()} wanders out of the grass!`);
         if (!R.isBird(a.species) && a.species !== 'goat') {
           const ok = await ask(R.nameQuestion(a));
           if (ok) {
@@ -180,7 +189,7 @@ window.Battle = (function () {
         await text(spec.intro || `${spec.name} challenges you!`);
         for (const q of qs) { if (lost) break; await ask(q); }
       }
-    } catch (e) { console.error(e); }
+    } catch (e) { root.remove(); A.play(Game.map.music); throw e; } finally { run.current = null; }
 
     const won = !lost;
     if (lost) { Game.damage(1); renderInfo(curTags, curTitle); await text(`That makes three mistakes. The test has cost you a heart.${S.hp <= 0 ? ' That was your last one...' : ''}`); }

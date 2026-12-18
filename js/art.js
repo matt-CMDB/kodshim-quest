@@ -6,6 +6,17 @@
    beard, udder, wool, tail, so they read at a glance. */
 window.Art = (function () {
   const cache = {};
+  // Draw the original shapes on a finer grid, keeping the map sprites separate.
+  const detail = 4;
+  function portrait(w, h) {
+    const [c, g] = mk(w * detail, h * detail);
+    g.scale(detail, detail);
+    return [c, g];
+  }
+  function eye(g, x, y, color, r = 1) {
+    ell(g, x, y, r, r * 1.15, color);
+    ell(g, x - .28 * r, y - .4 * r, .32 * r, .32 * r, '#ffffff');
+  }
   const OUTLINE = '#2b2230';
   function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; }
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -14,7 +25,7 @@ window.Art = (function () {
   function pixelate(c, palette) {
     const g = c.getContext('2d'), w = c.width, h = c.height;
     const img = g.getImageData(0, 0, w, h), d = img.data;
-    const pal = palette.map(hex);
+    const pal = [...palette, '#ffffff'].map(hex);
     const snap = (r, gg, b) => { let best = 0, bd = 1e9; for (let i = 0; i < pal.length; i++) { const p = pal[i]; const dd = (p[0] - r) ** 2 + (p[1] - gg) ** 2 + (p[2] - b) ** 2; if (dd < bd) { bd = dd; best = i; } } return pal[best]; };
     const solid = new Uint8Array(w * h);
     for (let i = 0; i < w * h; i++) {
@@ -24,10 +35,14 @@ window.Art = (function () {
       d[i * 4] = p[0]; d[i * 4 + 1] = p[1]; d[i * 4 + 2] = p[2]; d[i * 4 + 3] = 255; solid[i] = 1;
     }
     const o = hex(OUTLINE);
+    const thick = w > 32;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = y * w + x; if (solid[i]) continue;
       const n = (x > 0 && solid[i - 1]) || (x < w - 1 && solid[i + 1]) || (y > 0 && solid[i - w]) || (y < h - 1 && solid[i + w]);
-      if (n) { d[i * 4] = o[0]; d[i * 4 + 1] = o[1]; d[i * 4 + 2] = o[2]; d[i * 4 + 3] = 255; }
+      const outer = thick && ((x > 1 && solid[i-2]) || (x < w-2 && solid[i+2]) ||
+        solid[i-2*w] || solid[i+2*w] || (x && (solid[i-w-1] || solid[i+w-1])) ||
+        (x < w-1 && (solid[i-w+1] || solid[i+w+1])));
+      if (n || outer) { d[i * 4] = o[0]; d[i * 4 + 1] = o[1]; d[i * 4 + 2] = o[2]; d[i * 4 + 3] = 255; }
     }
     g.putImageData(img, 0, 0);
     return c;
@@ -61,7 +76,7 @@ window.Art = (function () {
       calf:  { sp: 'cattle', s: 0.6, young: true },
     }[kind];
     const P = PAL[S.sp];
-    const [c, g] = mk(64, 64);
+    const [c, g] = portrait(64, 64);
     const s = S.s, ground = 58;
     const legH = (S.sp === 'cattle' ? 13 : 12) * s + (S.young ? 1 : 0);
     const rx = (S.sp === 'cattle' ? 19 : S.sp === 'goat' ? 16 : 17) * s, ry = (S.sp === 'cattle' ? 12 : 10.5) * s;
@@ -71,18 +86,28 @@ window.Art = (function () {
     const hx = cx - rx - hr * .6, hy = cy - ry * .55 - (S.sp === 'cattle' ? 1 : 2);
     // tail
     if (S.sp === 'sheep') ell(g, cx + rx - 3, cy + ry * .55, 4 * s, 6 * s, P.wool);
-    if (S.sp === 'goat') poly(g, [[cx + rx - 4, cy - ry + 2], [cx + rx + 3, cy - ry - 5 * s], [cx + rx, cy - ry + 5]], P.coat);
+    if (S.sp === 'goat') {
+      stroke(g, q => {
+        q.moveTo(cx + rx*.75, cy - ry*.38);
+        q.quadraticCurveTo(cx + rx, cy - ry*.55, cx + rx + 2*s, cy - ry*1.16);
+      }, P.coat, 3.2*s);
+    }
     if (S.sp === 'cattle') { stroke(g, q => { q.moveTo(cx + rx - 2, cy - 2); q.lineTo(cx + rx + 2, cy + ry + 4); }, P.coatShade, 2.5); ell(g, cx + rx + 2, cy + ry + 6, 2.5, 3.5, P.coatShade); }
     // legs
-    const legW = Math.max(3, 4.2 * s);
-    const legs = [cx - rx * .62, cx - rx * .3, cx + rx * .3, cx + rx * .58];
-    legs.forEach((lx, i) => { rect(g, lx - legW / 2, cy + ry * .6, legW, ground - (cy + ry * .6), i % 2 ? P.leg : (S.sp === 'sheep' ? P.leg : shade)); rect(g, lx - legW / 2, ground - 3, legW, 3, P.hoof); });
+    const legW = 3.6 * s;
+    P.far = shadeOf(P.leg);
+    for (const [i, offset] of [-.64, -.29, .29, .64].entries()) {
+      const lx = cx + rx * offset, foot = ground - (i % 2 ? 0 : 1.2*s);
+      const upper = cy + ry*.48;
+      poly(g, [[lx-legW*.7,upper],[lx+legW*.7,upper],[lx+legW*.41,foot],[lx-legW*.41,foot]], i%2 ? P.leg : P.far);
+      poly(g, [[lx-legW*.42,foot-2*s],[lx+legW*.42,foot-2*s],[lx+legW*.45,foot],[lx-legW*.72,foot]], P.hoof);
+    }
     // body
     ell(g, cx, cy, rx, ry, body);
     if (S.sp === 'sheep') { // woolly edge
       for (let a = 0; a < Math.PI * 2; a += Math.PI / 7) ell(g, cx + Math.cos(a) * rx * .92, cy + Math.sin(a) * ry * .9, 4.2 * s, 4.2 * s, body);
     }
-    clipLower(g, cx, cy, rx + 4 * s, ry + 4 * s, () => { ell(g, cx + 1, cy + ry * .75, rx + 2, ry * .55, shade); });
+    clipLower(g, cx, cy, rx, ry, () => { ell(g, cx + 1, cy + ry * .75, rx + 2, ry * .55, shade); });
     if (S.sp === 'sheep') for (let a = Math.PI * .15; a < Math.PI * .85; a += Math.PI / 7) ell(g, cx + Math.cos(a) * rx * .92, cy + Math.sin(a) * ry * .9, 4.2 * s, 4.2 * s, shade);
     if (S.hump) ell(g, cx - rx * .35, cy - ry + 1, 9, 6, P.coat);
     if (S.sp === 'goat') for (let i = 0; i < 4; i++) poly(g, [[cx - rx * .5 + i * rx * .35, cy + ry - 1], [cx - rx * .5 + i * rx * .35 + 3, cy + ry + 3 * s], [cx - rx * .5 + i * rx * .35 + 6, cy + ry - 1]], shade);
@@ -97,9 +122,10 @@ window.Art = (function () {
     // muzzle
     const mx = hx - hr * .75, my = hy + hr * .35;
     ell(g, mx, my, hr * .62, hr * .5, S.sp === 'cattle' ? P.muzzle : S.sp === 'sheep' ? P.faceShade : P.light);
-    rect(g, mx - hr * .55, my - 1, 2, 2, P.nose);
+    ell(g, mx - hr * .36, my - .3, .85, .65, P.nose, -.3);
+    stroke(g, q => { q.moveTo(mx - 1.8, my + 1.45); q.quadraticCurveTo(mx, my + 2, mx + 1.2, my + 1); }, P.nose, .42);
     // eye
-    rect(g, hx - hr * .25, hy - hr * .25, 2, 2, P.eye);
+
     // ear
     if (S.sp === 'goat') ell(g, hx + hr * .7, hy + hr * .15, hr * .75, hr * .32, P.ear, S.young ? .5 : -.1);
     else if (S.sp === 'cattle') ell(g, hx + hr * .75, hy - hr * .1, hr * .55, hr * .3, P.coatShade, -.3);
@@ -129,12 +155,19 @@ window.Art = (function () {
       stroke(g, q => q.arc(ox, oy, r, Math.PI * 1.05, Math.PI * 1.6), HS, 4 * s);
       stroke(g, q => q.arc(ox + 1, oy - 1, r, Math.PI * 1.05, Math.PI * 1.6), H, 2.5 * s);
     }
+    eye(g, hx - hr * (S.horns === 'curl' ? .39 : .23), hy - .9, P.eye, S.young ? .95 : 1.05);
+    if (S.sp === 'sheep') {
+      for (const [x,y] of [[-7,-3],[0,-6],[7,-3],[-2,0],[9,1]])
+        stroke(g, q => q.arc(cx+x*s,cy+y*s,2*s,.2,2.7), P.woolShade, .6*s);
+    } else {
+      stroke(g, q => { q.moveTo(cx-4*s,cy-ry*.74); q.quadraticCurveTo(cx+4*s,cy-ry*.93,cx+9*s,cy-ry*.57); }, P.light, .85*s);
+    }
     return pixelate(c, Object.values(P));
   }
 
   function bird(kind) {
     const P = PAL[kind === 'turtledove' ? 'dove' : 'pigeon'];
-    const [c, g] = mk(64, 64);
+    const [c, g] = portrait(64, 64);
     const dove = kind === 'turtledove';
     const cx = dove ? 34 : 33, cy = 38, rx = dove ? 15 : 15, ry = dove ? 9 : 11;
     // tail
@@ -142,7 +175,7 @@ window.Art = (function () {
     else poly(g, [[cx + rx - 6, cy - 2], [cx + rx + 8, cy + 3], [cx + rx + 6, cy + 9], [cx + rx - 6, cy + 6]], P.shade);
     // legs
     stroke(g, q => { q.moveTo(cx - 3, cy + ry - 2); q.lineTo(cx - 5, cy + ry + 7); q.moveTo(cx + 4, cy + ry - 2); q.lineTo(cx + 3, cy + ry + 7); }, P.feet, 2);
-    stroke(g, q => { q.moveTo(cx - 9, cy + ry + 7); q.lineTo(cx - 1, cy + ry + 7); q.moveTo(cx - 1, cy + ry + 7); q.lineTo(cx + 7, cy + ry + 7); }, P.feet, 2);
+    stroke(g, q => { q.moveTo(cx - 9, cy + ry + 7); q.lineTo(cx - 3, cy + ry + 7); q.moveTo(cx, cy + ry + 7); q.lineTo(cx + 5, cy + ry + 7); }, P.feet, 2);
     // body
     ell(g, cx, cy, rx, ry, P.body);
     clipLower(g, cx, cy, rx, ry, () => ell(g, cx, cy + ry * .7, rx, ry * .6, P.shade));
@@ -150,7 +183,10 @@ window.Art = (function () {
     if (!dove) { for (let i = 0; i < 7; i++) ell(g, cx - rx + 4 + i * 4.3, cy + ry - 2, 2.5, 2.5, P.down); }
     // wing
     ell(g, cx + 3, cy - 2, rx * .7, ry * .62, P.wing, -.25);
-    if (dove) { for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) rect(g, cx - 2 + i * 4 + j * 2, cy - 6 + j * 4, 2, 2, P.wingDark); }
+    if (dove) {
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++)
+        ell(g, cx - 3 + i * 3 + j, cy - 3.5 + j * 2.6 - i*.4, 1.1, .78, P.wingDark, -.2);
+    }
     else { stroke(g, q => { q.moveTo(cx - 6, cy - 2); q.lineTo(cx + 12, cy + 1); q.moveTo(cx - 4, cy + 2); q.lineTo(cx + 11, cy + 4); }, P.wingDark, 1.5); }
     // neck + head
     const hx = cx - rx - 1, hy = cy - 11;
@@ -159,7 +195,11 @@ window.Art = (function () {
     if (dove) { for (let i = 0; i < 3; i++) { rect(g, hx + 4, hy + 2 + i * 2, 5, 1, i % 2 ? P.white : P.black); } }
     if (!dove) ell(g, hx - 5, hy + 1, 2.5, 1.6, P.cere);
     poly(g, [[hx - 6, hy - 1], [hx - 12, hy + 1], [hx - 6, hy + 3]], P.beak);
-    rect(g, hx - 2, hy - 2, 2, 2, P.eye);
+    eye(g, hx - 1, hy - 1, P.eye, 1.12);
+    stroke(g, q => { q.moveTo(hx-10,hy+1); q.lineTo(hx-6,hy+1); }, P.wingDark, .4);
+    for (let i=0; i<3; i++) {
+      stroke(g, q => { q.moveTo(cx+5+i,cy-5+i*2); q.lineTo(cx+11+i,cy-4+i*2); }, P.wingDark, .65);
+    }
     return pixelate(c, Object.values(P));
   }
 
@@ -167,7 +207,7 @@ window.Art = (function () {
   function person(kind, back = false) {
     const spec = window.Sprites.PEOPLE[kind] || window.Sprites.PEOPLE.player;
     const P = { hair: spec.hair || '#4a2f1b', skin: spec.skin || '#e8b98a', tunic: spec.tunic || '#f4efe0', belt: spec.belt || '#8a5a2b', sandal: '#5a3a22', eye: '#1d1b2c', hat: spec.hat_color || '#f4efe0', beard: spec.beard || '#6b6b6b', shade: shadeOf(spec.tunic || '#f4efe0') };
-    const [c, g] = mk(32, 40);
+    const [c, g] = portrait(32, 40);
     const cx = 16;
     // legs / dress
     if (spec.dress) { poly(g, [[cx - 7, 24], [cx + 7, 24], [cx + 9, 38], [cx - 9, 38]], P.tunic); rect(g, cx - 9, 35, 18, 3, P.shade); }
@@ -179,17 +219,32 @@ window.Art = (function () {
     // arms
     rect(g, cx - 10, 15, 3, 9, P.tunic); rect(g, cx + 7, 15, 3, 9, P.tunic);
     rect(g, cx - 10, 23, 3, 3, P.skin); rect(g, cx + 7, 23, 3, 3, P.skin);
+    for (const side of [-1, 1]) {
+      rect(g, cx + side * 8.5 - 1.5, 22, 3, 1, P.shade);
+      poly(g, [[cx+side*7,15],[cx+side*7,25],[cx+side*5,25]], P.shade);
+      stroke(g, q => { q.moveTo(cx+side*4,15); q.lineTo(cx,18); }, P.shade, .65);
+    }
+    if (!back) rect(g, cx-1.5,21,3,2,'#ffffff');
     // head
     ell(g, cx, 8, 7, 7, back ? P.hair : P.skin);
     if (!back) {
       // hair
-      ell(g, cx, 4, 7.5, 4.5, P.hair); rect(g, cx - 7.5, 4, 2.5, 6, P.hair); rect(g, cx + 5, 4, 2.5, 6, P.hair);
-      rect(g, cx - 3, 8, 2, 2, P.eye); rect(g, cx + 1, 8, 2, 2, P.eye);
+      ell(g, cx, 4.5, 7.5, 3.8, P.hair); rect(g, cx - 7.5, 4, 2.5, 6, P.hair); rect(g, cx + 5, 4, 2.5, 6, P.hair);
+      ell(g, cx, 6.9, 5, 1.9, P.skin);
+      eye(g, cx-2.55, 9, P.eye, .83);
+      eye(g, cx+2.55, 9, P.eye, .83);
       if (spec.beard) { ell(g, cx, 13, 5.5, 3, P.beard); rect(g, cx - 5, 11, 10, 2, P.beard); }
     }
-    if (spec.hat === 'turban') { ell(g, cx, 3.5, 8, 4.5, P.hat); rect(g, cx - 8, 3, 16, 3, P.hat); }
-    else if (spec.hat === 'scarf') { ell(g, cx, 3.5, 8, 4.2, P.hat); rect(g, cx - 8, 3, 16, 3, P.hat); rect(g, cx - 8, 5, 2, 7, P.hat); rect(g, cx + 6, 5, 2, 7, P.hat); }
-    else if (spec.hat === 'cap') { ell(g, cx, 2.5, 5, 2.5, P.hat); }
+    if (!back) {
+      stroke(g, q => { q.moveTo(cx-1.2,11.65); q.quadraticCurveTo(cx,12.45,cx+1.2,11.65); }, spec.beard ? P.skin : P.hair, .5);
+    }
+    if (spec.hat === 'turban') { ell(g, cx, 3.6, 8, 3, P.hat); rect(g, cx - 8, 3, 16, 3, P.hat); }
+    else if (spec.hat === 'scarf') { ell(g, cx, 3.6, 8, 3, P.hat); rect(g, cx - 8, 3, 16, 3, P.hat); rect(g, cx - 8, 5, 2, 7, P.hat); rect(g, cx + 6, 5, 2, 7, P.hat); }
+    else if (spec.hat === 'cap') { ell(g, cx, 2.75, 5, 2.15, P.hat); }
+    if (spec.hat) {
+      P.trim = shadeOf(P.hat);
+      stroke(g, q => { q.moveTo(cx-4,3); q.quadraticCurveTo(cx,5.5,cx+4,3); }, P.trim, .55);
+    }
     return pixelate(c, Object.values(P));
   }
   function shadeOf(h) { const [r, g, b] = hex(h); return '#' + [r, g, b].map(v => Math.round(v * .72).toString(16).padStart(2, '0')).join(''); }
@@ -214,5 +269,5 @@ window.Art = (function () {
     else c = mammal(kind);
     return (cache[kind] = c);
   }
-  return { get };
+  return { get, detail };
 })();
