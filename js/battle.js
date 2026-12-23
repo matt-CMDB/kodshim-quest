@@ -65,6 +65,8 @@ window.Battle = (function () {
     root.appendChild(me);
     // info panels
     const infoE = el('div', 'info enemy'); const infoM = el('div', 'status');
+    const veil = el('div', 'veil'); root.appendChild(veil);   // dims all but the animal, its details and the question
+    if (isWild) root.classList.add('wild');
     root.appendChild(infoE); root.appendChild(infoM);
     const box = el('div', 'box'); box.innerHTML = `<div class="text"><span class="t"></span><div class="arrow" style="display:none"></div></div><div class="opts hidden"></div>`;
     root.appendChild(box);
@@ -104,10 +106,68 @@ window.Battle = (function () {
       A.sfx('blip');
       arrow.style.display = 'none';
     }
-    function flashPanel() { infoE.classList.remove('flash'); void infoE.offsetWidth; infoE.classList.add('flash'); }
+    // After 30 seconds without a key or click, dim the scene and point at the details until the next one.
+    const IDLE = 30000;
+    function watchIdle() {
+      let timer;
+      const cue = on => { veil.classList.toggle('on', on); infoE.classList.toggle('flash', on); };
+      const reset = () => { clearTimeout(timer); cue(false); timer = setTimeout(cue, IDLE, true); };
+      const events = ['keydown', 'pointerdown'];
+      events.forEach(e => window.addEventListener(e, reset, true));
+      reset();
+      return () => { clearTimeout(timer); cue(false); events.forEach(e => window.removeEventListener(e, reset, true)); };
+    }
+    // The details take centre stage, fill in one by one, then fly to their corner.
+    // This runs right before the question, so it is the last thing the player sees move.
+    async function reveal(slow) {
+      infoE.style.visibility = '';
+      veil.classList.add('on');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        infoE.classList.add('staged');
+        await Game.sleep(slow ? 2000 : 800);
+        infoE.classList.remove('staged'); veil.classList.remove('on');
+        return;
+      }
+      let skip = false, canSkip = !slow;                // quick clicks cannot skip the first few
+      const pop = Game.pushHandler(act => { if (canSkip && (act === 'a' || act === 'b')) skip = true; });
+      const hold = async ms => { for (let t = 0; t < ms && !skip; t += 40) await Game.sleep(40); };
+      const tags = [...infoE.querySelectorAll('.tag')];
+      tags.forEach(t => { t.style.opacity = 0; });
+      const r = infoE.getBoundingClientRect(), p = root.getBoundingClientRect();
+      const size = Math.min(2, p.width * .9 / r.width);
+      const centre = `translate(${p.left + p.width / 2 - r.left - r.width / 2}px, ${p.top + p.height * .36 - r.top - r.height / 2}px)`;
+      infoE.classList.add('staged');
+      try {
+        const enter = infoE.animate([
+          { transform: `${centre} scale(.2)`, opacity: 0 },
+          { transform: `${centre} scale(${size * 1.15})`, opacity: 1, offset: .7 },
+          { transform: `${centre} scale(${size})`, opacity: 1 }], { duration: 380, easing: 'ease-out', fill: 'forwards' });
+        A.sfx('exclaim');
+        await hold(420);
+        for (const t of tags) {
+          t.style.opacity = '';
+          if (skip) continue;
+          t.animate([{ transform: 'scale(2.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 200, easing: 'ease-out' });
+          A.sfx('blip');
+          await hold(slow ? 380 : 140);
+        }
+        canSkip = true;
+        await hold(slow ? 1000 : 350);
+        const fly = infoE.animate([{ transform: `${centre} scale(${size})` }, { transform: 'none' }], { duration: skip ? 150 : 480, easing: 'cubic-bezier(.5,0,.2,1)' });
+        enter.cancel();
+        veil.classList.remove('on');
+        await Game.sleep(skip ? 150 : 480);
+        fly.cancel();
+      } finally {
+        pop();
+        tags.forEach(t => { t.style.opacity = ''; });
+        infoE.classList.remove('staged');
+        veil.classList.remove('on');
+      }
+    }
     async function ask(q, review = false) {
       run.current = q;
-      const nudge = isWild ? setInterval(flashPanel, 60000) : null;   // no answer for a minute: point at the panel again
+      const nudge = isWild ? watchIdle() : null;
       const G_ = q.kind === 'name' ? (t => t) : (t => C.gloss(t));
       const GO = (q.kind === 'name' || q.kind === 'fit') ? (t => t) : G_;
       await text(bonus ? q.prompt : G_(q.prompt), false);
@@ -138,10 +198,7 @@ window.Battle = (function () {
           else if (act === 'a') { pop(); resolve(sel); }
         });
       });
-      if (nudge) {
-        clearInterval(nudge);
-        infoE.classList.remove('first-sighting', 'flash');
-      }
+      if (nudge) nudge();
       run.current = null;
       const chosen = q.opts[pick];
       const ok = chosen.key === q.answer;
@@ -180,21 +237,23 @@ window.Battle = (function () {
         const a = spec.animal; const nameKey = R.nameOf(a);
         curTitle = bonus ? a.species.toUpperCase() : `WILD ${C.SPECIES[a.species].en.toUpperCase()}`; curTags = R.describe(a);
         renderInfo(curTags, curTitle);
-        if (!S.flags.animalPanelSeen) {
-          infoE.classList.add('first-sighting');
-          S.flags.animalPanelSeen = true;
-        }
-        flashPanel();
+        infoE.style.visibility = 'hidden';
+        // The first three animals get the slow reveal.
+        const shown = S.flags.panelReveals || 0, slow = !bonus && shown < 3;
+        if (!bonus) S.flags.panelReveals = shown + 1;
         if (bonus) {
+          await Game.sleep(600);
+          await reveal(slow);
           await ask(R.fitQuestion(a));
         } else {
           await text(a.species === 'cattle' ? 'One of the CATTLE wanders out of the grass!' : `A ${C.SPECIES[a.species].en.toUpperCase()} wanders out of the grass!`);
+          await reveal(slow);
           if (!R.isBird(a.species) && a.species !== 'goat') {
             const ok = await ask(R.nameQuestion(a));
             if (ok) {
               const isNew = Game.register(nameKey);
               curTitle = `${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he}`; renderInfo(curTags, curTitle);
-              if (isNew) { registered = true; A.sfx('register'); enemy.classList.add('reg'); sparkle(root, enemy); await text(`✦ ${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he} was written into your Sefer!`); await text(usesLine(nameKey)); }
+              if (isNew) { registered = true; A.sfx('register'); enemy.classList.add('reg'); sparkle(root, enemy); await text(`✦ ${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he} was written into your Sefer!`); }
             } else if (!lost) {
               curTitle = `${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he}`; renderInfo(curTags, curTitle);
             }
@@ -204,7 +263,7 @@ window.Battle = (function () {
             if (ok) {
               const isNew = Game.register(nameKey);
               curTitle = `${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he}`; renderInfo(curTags, curTitle);
-              if (isNew) { registered = true; A.sfx('register'); enemy.classList.add('reg'); sparkle(root, enemy); await text(`✦ ${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he} was written into your Sefer!`); await text(usesLine(nameKey)); }
+              if (isNew) { registered = true; A.sfx('register'); enemy.classList.add('reg'); sparkle(root, enemy); await text(`✦ ${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he} was written into your Sefer!`); }
             }
           }
           if (!lost) await text(registered ? 'It trots back into the grass. Your Sefer grows.' : 'It wanders off into the grass.');
@@ -249,11 +308,6 @@ window.Battle = (function () {
     nq.prompt = `${who} shows you an animal: ${desc}. What is it called?`;
     fq.prompt = `The same animal (${a.sex === 'm' ? '♂' : '♀'} ${C.SPECIES[a.species].en}, ${R.ageText(a.age)}${a.mum ? ', ' + a.mum : ''}). May it go up on the mizbeach?`;
     return [nq, fq];
-  }
-  function usesLine(key) {
-    const a = C.ANIMALS[key];
-    if (!a.uses || !a.uses.length) return '';
-    return (a.never ? '⚠ ' : 'When is it brought? ') + a.uses.join(' ');
   }
   function sparkle(root, around) {
     const r = around.getBoundingClientRect(), p = root.getBoundingClientRect();

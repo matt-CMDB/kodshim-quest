@@ -9,13 +9,13 @@ window.Game = (function () {
   const glowG = glowC.getContext('2d'), blurG = blurC.getContext('2d'), lightG = lightC.getContext('2d');
   const gameEl = document.getElementById('game');
   g.imageSmoothingEnabled = false;
-  let motes = [];
+  let motes = [], camTarget = null;   // camTarget: a point the camera looks at during a script
   const ui = document.getElementById('ui');
   const fadeEl = document.getElementById('fade');
   const SAVE_KEY = 'kodshim.quest.v1';
 
   // ------------------------------------------------------------ state
-  const fresh = () => ({ map: 'home', x: 5, y: 6, dir: 'up', hp: 6, maxHp: 6, points: 0, answered: 0, flags: {}, seen: {}, reg: {}, seals: [], journal: [], beaten: {}, taught: {}, music: true, musicLevel: 'medium', steps: 0, wins: 0, losses: 0, encounters: 0, helped: 0, missed: {}, moved: {} });
+  const fresh = () => ({ map: 'home', x: 5, y: 6, dir: 'up', hp: 6, maxHp: 6, points: 0, answered: 0, flags: { guided: true }, parts: {}, seen: {}, reg: {}, seals: [], journal: [], beaten: {}, taught: {}, music: true, musicLevel: 'medium', steps: 0, wins: 0, losses: 0, encounters: 0, helped: 0, missed: {}, moved: {} });
   let S = fresh();
   let map = null, npcs = [], anims = [], player = null, cam = { x: 0, y: 0 }, tick = 0;
   let mode = 'title';          // title | world | script
@@ -116,9 +116,10 @@ window.Game = (function () {
   }
   function press(act) {
     if (mode === 'world' && act !== 'run') destination = null;
+    if (act === 'save') { if (mode !== 'title' && !fadeEl.classList.contains('on')) saveNow(); return; }
     if (act === 'book') {
       if (document.getElementById('startmenu')) { modal.at(-1)?.('book'); return; }
-      if (mode === 'title') return;
+      if (mode === 'title' || !S.flags.sefer) return;
       if (!menuOpen) return openBook();
       if (!document.getElementById('sefer')) return;
       act = 'b';
@@ -202,6 +203,8 @@ window.Game = (function () {
   async function say(text, opts = {}) {
     if (!dlg) { dlg = el('div', 'panel'); dlg.id = 'dlg'; dlg.innerHTML = '<div class="name"></div><div class="text"></div><div class="arrow" style="display:none"></div>'; ui.appendChild(dlg); }
     const nameEl = dlg.querySelector('.name'), textEl = dlg.querySelector('.text'), arrow = dlg.querySelector('.arrow');
+    // Near the bottom of a map the box would hide the speakers, so it moves to the top.
+    dlg.classList.toggle('top', !camTarget && !!player && !document.getElementById('board') && player.py - cam.y > H * .62);
     nameEl.style.display = opts.name ? '' : 'none'; nameEl.textContent = opts.name || '';
     for (const page of pages(text)) {
       const html = markup(page);
@@ -269,6 +272,7 @@ window.Game = (function () {
     document.getElementById('score').textContent = '★ ' + S.points + (S.points === 1 ? ' pt' : ' pts');
     document.getElementById('score').title = S.points + ' correct out of ' + S.answered + ' answers';
     guide.hidden = mode === 'title';
+    guide.querySelector('[data-act=book]').hidden = !S.flags.sefer;   // Elazar hands it over after the first scroll
   }
 
   const tasks = {
@@ -306,22 +310,83 @@ window.Game = (function () {
     if (n && unread(n)) return 'Gold book · New lesson from ' + n.name + ' · Click or Enter';
     if (n && !n.role?.startsWith('gatekeeper') && (n.lesson || n.lessons || n.role === 'calendar')) return 'Review with ' + n.name + ' · Click or Enter';
     if (action) return 'Click or Enter / Z  ·  ' + action + (map.id === 'home' && S.taught.five_species ? '  ·  ↓ Exit' : '');
-    if (map.id === 'home' && !S.taught.five_species) return direction(5,5) + ' Click the table or face it and press Enter / Z';
-    if (!tasks[map.id]) return '↓ Leave through the door  ·  Arrows / WASD to walk';
-    if (map.id === 'pasture' && S.seals.includes('egel')) return direction(19,3) + ' Sheep Gate  ·  Enter the city';
-    if (map.id === 'city' && S.seals.includes('gedi')) return 'Three seals earned · Explore or practice at the north gate';
-    if (map.id === 'city' && S.seals.includes('zachar')) return direction(19,3) + ' Azarah gate  ·  Enter Level 3';
-    if (map.id === 'court' && S.seals.includes('gedi')) return 'Three seals earned!  ·  Talk to Avner to practice';
-    const ids = tasks[map.id], next = ids.find(id => !S.taught[id]);
-    if (next) {
-      const teacher = teacherOf(next);
-      const count = ids.filter(id => S.taught[id]).length;
-      return direction(teacher.tx, teacher.ty) + ' ' + teacher.name + ' · ' + C.LESSONS[next].title + ' · ' + count + '/' + ids.length;
+    if (!goal && tasks[map.id]) return 'Three seals earned! Explore, or practice with Avner';
+    if (!goal) return '↓ Leave through the door  ·  Arrows / WASD to walk';
+    return direction(goal.x, goal.y) + ' ' + goal.text;
+  }
+
+  // ------------------------------------------------------------ the next step
+  // One goal at a time. The hint line names it, a gold arrow marks it on the
+  // map, and teachers say it aloud when they finish a lesson.
+  const PLACE = {
+    calendar: 'She’s between the goat pen and the tall grass', names_sheep: 'She’s by the sheep pen', names_goats: 'He’s by the goat pen', names_cattle: 'He’s by the cattle pen',
+    birds: 'She’s at the bird stall, near the big gate', mum: 'He guards the big gate',
+  };
+  const KINDS = { sheep: 'a sheep', goat: 'a goat', cattle: 'one of the cattle', bird: 'a dove or a pigeon' };
+  const kindOf = key => R.isBird(C.ANIMALS[key].species) ? 'bird' : C.ANIMALS[key].species;
+  const metKind = kind => C.ANIMAL_ORDER.some(k => S.reg[k] && kindOf(k) === kind);
+  // Each pasture lesson is followed by a try in the grass.
+  const PASTURE_STEPS = ['calendar', 'names_sheep', '?sheep', 'names_goats', '?goat', 'names_cattle', '?cattle', 'birds', '?bird', 'mum'];
+  function pastureStep() {
+    if (!S.taught.five_species) return { lesson: 'five_species' };
+    if (!S.flags.firstAnimal) return { find: 'first' };
+    for (const s of PASTURE_STEPS) {
+      if (s[0] === '?') { if (!metKind(s.slice(1))) return { find: s.slice(1) }; }
+      else if (!S.taught[s]) return { lesson: s };
     }
-    if (map.id === 'pasture' && regCount() < 8) return 'Walk in tall grass  ·  ' + regCount() + '/8 names recorded';
-    if (map.id === 'court' && S.helped < HELP_GOAL) return 'Talk to the pilgrims and choose their offerings  ·  ' + S.helped + '/' + HELP_GOAL + ' helped';
+    return regCount() < 8 ? { find: 'any' } : { test: true };
+  }
+  function pastureText(step) {
+    if (step.find === 'first') return { text: 'Something is moving in the tall grass. Go and see!', say: 'Something is moving in the tall grass. Go and see!' };
+    if (step.find === 'any') return { text: 'Find new animals in the tall grass · ' + regCount() + '/8 names', say: 'You have ' + regCount() + ' names in your Sefer. Find eight, and Shimon will test you.' };
+    if (step.find) return { text: 'Find ' + KINDS[step.find] + ' in the tall grass', say: 'Now try it out! Find ' + KINDS[step.find] + ' in the tall grass.' };
+    if (step.test) return { text: 'You’re ready! Take Shimon’s test at the big gate', say: 'You’re ready! Go and take Shimon’s test at the big gate.' };
+    if (step.lesson === 'five_species') return { text: 'Read the scroll in Elazar’s house', say: 'Read the scroll on my table first.' };
+    const who = C.LESSONS[step.lesson].who, done = tasks.pasture.filter(id => S.taught[id]).length;
+    return { text: 'Talk to ' + who + ' · ' + done + '/' + tasks.pasture.length + ' lessons', say: 'Next, go and see ' + who + '. ' + PLACE[step.lesson] + '.' };
+  }
+  function findGoal() {
+    const at = (x, y, text, say) => ({ x, y, text, say: say || text });
+    if (map.id === 'home') {
+      if (!S.flags.intro) return null;
+      return S.taught.five_species ? at(5, 8, 'Go outside', 'The door is right there.') : at(4.5, 4, 'Read the scroll on the table');
+    }
+    if (map.id === 'pasture') {
+      if (S.seals.includes('egel')) return at(19, 3, 'Go through the gate to Yerushalayim');
+      const step = pastureStep(), t = pastureText(step);
+      if (step.find) {
+        if (sighting) return at(sighting.x, sighting.y, t.text, t.say);
+        if (tileAt(player.tx, player.ty) === '"') return { text: t.text, say: t.say, x: player.tx, y: player.ty, here: true };
+        let best = null, near = 1e9;
+        map.rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === '"') { const d = Math.abs(x - player.tx) + Math.abs(y - player.ty); if (d < near) { near = d; best = [x, y]; } } });
+        return at(...best, t.text, t.say);
+      }
+      const who = step.test ? npcs.find(n => n.role === 'gatekeeper1') : teacherOf(step.lesson);
+      return { ...t, x: who.tx, y: who.ty, who };
+    }
+    if (!tasks[map.id]) return null;
+    if (map.id === 'city' && S.seals.includes('gedi')) return null;
+    if (map.id === 'city' && S.seals.includes('zachar')) return at(19, 3, 'Go through the north gate to meet the pilgrims');
+    if (map.id === 'court' && S.seals.includes('gedi')) return null;
+    const ids = tasks[map.id], next = ids.find(id => !S.taught[id]);
+    const to = (who, text, say) => ({ x: who.tx, y: who.ty, who, text, say });
+    if (next) {
+      const who = teacherOf(next);
+      return to(who, 'Talk to ' + who.name + ' · ' + C.LESSONS[next].title + ' · ' + ids.filter(id => S.taught[id]).length + '/' + ids.length, 'Next, go and see ' + who.name + '.');
+    }
+    if (map.id === 'court' && S.helped < HELP_GOAL) {
+      const who = npcs.filter(n => n.role === 'customer').sort((a, b) => Math.hypot(a.tx - player.tx, a.ty - player.ty) - Math.hypot(b.tx - player.tx, b.ty - player.ty))[0];
+      return to(who, 'Help the pilgrims choose their korbanos · ' + S.helped + '/' + HELP_GOAL, 'Now help three pilgrims choose their korbanos.');
+    }
     const keeper = npcs.find(n => n.role?.startsWith('gatekeeper'));
-    return direction(keeper.tx, keeper.ty) + ' Ready for the test  ·  ' + keeper.name;
+    return to(keeper, 'You’re ready! Take ' + keeper.name + '’s test', 'You’re ready! Go and take ' + keeper.name + '’s test.');
+  }
+  let goal = null, goalText = '';
+  function updateGoal() {
+    goal = map && player && mode !== 'title' ? findGoal() : null;
+    if (busy || !goal || goal.text === goalText) return;
+    goalText = goal.text;
+    hint.classList.remove('new'); void hint.offsetWidth; hint.classList.add('new');
   }
 
   // ------------------------------------------------------------ progress helpers
@@ -339,12 +404,19 @@ window.Game = (function () {
   function regCount() { return C.ANIMAL_ORDER.filter(k => !C.ANIMALS[k].bonus && S.reg[k]).length; }
   // Keep the original key for slot one, including saves from earlier versions.
   let slot = 1, saveWarning = false;
+  const HOME = { map: 'home', x: 5, y: 6, dir: 'up' };
+  function saveNow() {
+    if (save()) { A.sfx('save'); toast('Saved in slot ' + slot + (busy ? ' · Resume on the map' : '')); }
+    else toast('Save failed. Keep this page open.');
+  }
   const slotKey = n => n === 1 ? SAVE_KEY : SAVE_KEY + '.' + n;
   function save() {
+    // The spot to return to when the hearts run out: never the middle of a test.
+    if (S.hp > 0 && !document.getElementById('battle')) S.spot = { map: S.map, x: S.x, y: S.y, dir: S.dir };
     if (!slot) return false;
     try {
       const snapshot = { ...S, savedAt: Date.now() };
-      if (!S.hp) Object.assign(snapshot, { map: 'home', x: 5, y: 6, dir: 'up', hp: S.maxHp });
+      if (!S.hp) Object.assign(snapshot, S.spot || HOME, { hp: S.maxHp });
       localStorage.setItem(slotKey(slot), JSON.stringify(snapshot));
       saveWarning = false;
       return true;
@@ -359,7 +431,10 @@ window.Game = (function () {
       const d = JSON.parse(localStorage.getItem(slotKey(n)));
       if (!d) return null;
       if (!window.Maps[d.map] || !Array.isArray(d.seals)) return { unavailable: true };
-      return Object.assign(fresh(), d);
+      const saved = Object.assign(fresh(), d);
+      // Saves from before the guided opening have already done these steps.
+      if (!saved.flags.guided) Object.assign(saved.flags, { guided: true }, saved.flags.intro && { sefer: true, metYair: true, firstAnimal: true, city: true, court: true });
+      return saved;
     } catch { return { unavailable: true }; }
   }
 
@@ -369,30 +444,57 @@ window.Game = (function () {
     try { await fn(); } catch (e) { console.error(e); closeDlg(); }
     busy = false; mode = 'world'; updateHud();
   }
+  // A lesson comes in short parts, each with one quick check. The player can
+  // stop between parts; the teacher picks up where they left off.
   async function teach(id, who) {
-    const L = C.LESSONS[id];
+    const L = C.LESSONS[id], name = who || L.who;
     const visual = ['calendar', 'five_species', 'four_kinds'].includes(id) ? lessonBoard(id) : null;
+    const reveal = step => {
+      for (const cell of visual?.querySelectorAll('[data-step]') || []) {
+        cell.setAttribute('aria-hidden', Number(cell.dataset.step) > step);
+        cell.classList.toggle('revealed', Number(cell.dataset.step) <= step);
+        cell.classList.toggle('current', Number(cell.dataset.step) === step);
+      }
+    };
+    const from = S.taught[id] ? 0 : S.parts[id] || 0;
+    let step = L.parts.slice(0, from).reduce((n, part) => n + part.lines.length, 0);
     try {
-      for (const [step, line] of L.lines.entries()) {
-        if (visual) {
-          for (const cell of visual.querySelectorAll('[data-step]')) {
-            cell.setAttribute('aria-hidden', Number(cell.dataset.step) > step);
-            cell.classList.toggle('revealed', Number(cell.dataset.step) <= step);
-            cell.classList.toggle('current', Number(cell.dataset.step) === step);
-          }
-        }
-        await say(line, { name: who || L.who, keep: true });
+      for (let p = from; p < L.parts.length; p++) {
+        for (const line of L.parts[p].lines) { reveal(step++); await say(line, { name, keep: true }); }
+        if (L.parts[p].check) await quickCheck(L.parts[p].check, name);
+        if (p + 1 === L.parts.length) break;
+        if (!S.taught[id]) { S.parts[id] = p + 1; save(); }
+        await say('Ready for a little more?', { name, keep: true, noWait: true });
+        if (await choice(['Tell me more', 'Later'])) return false;
       }
     } finally {
       visual?.remove();
       closeDlg();
     }
-    if (!S.taught[id]) {
-      S.taught[id] = true; S.journal.push(id);
+    const first = !S.taught[id];
+    if (first) {
+      S.taught[id] = true; S.journal.push(id); delete S.parts[id];
       toast('Sefer · ' + (tasks.court.includes(id) ? 'Cases' : 'Lessons') + ' · ' + L.title);
       A.sfx('save');
     }
     save();
+    return first;
+  }
+  async function quickCheck(check, name) {
+    while (true) {
+      const opts = R.shuffle([check.yes, ...check.no]);
+      await say(check.q, { name, keep: true, noWait: true });
+      if (opts[await choice(opts, { cancel: false })] === check.yes) { A.sfx('correct'); toast('✓ That’s right!'); return; }
+      A.sfx('wrong');
+      await say('Not quite. ' + check.why, { name, keep: true });
+    }
+  }
+  // Finish a lesson, then point to what comes next.
+  async function lessonFrom(n, id) {
+    if (!await teach(id, n.name)) return;
+    updateGoal();
+    if (goal && goal.who?.id !== n.id) await say(goal.say, { name: n.name });
+    else if (goal && n.lessons) await say('Come talk to me again. There’s more to learn!', { name: n.name });
   }
   async function warp(to) {
     A.sfx('door');
@@ -401,15 +503,102 @@ window.Game = (function () {
     if (window.Maps[to.map].heal && S.hp < S.maxHp) { heal(); A.sfx('heal'); toast('You rest a moment. Your hearts are restored.'); }
     save();
     await fadeIn();
+    await arrive();
   }
+  // ---- someone to show the player around each new place
+  const look = async (x, y) => { camTarget = { x: x * T + 8, y: y * T + 8 }; await sleep(1100); };
+  // The first step from (x0,y0) toward (x,y): beside it, or onto it with `onto`.
+  function stepToward(ent, x, y, onto = false) {
+    const queue = [{ x: ent.tx, y: ent.ty }], visited = new Set([ent.ty * map.w + ent.tx]);
+    for (let i = 0; i < queue.length; i++) {
+      const at = queue[i];
+      for (const dir in DIRS) {
+        const nx = at.x + DIRS[dir].x, ny = at.y + DIRS[dir].y, key = ny * map.w + nx;
+        if (nx === x && ny === y && !onto) return at.first || 'here:' + dir;
+        if (visited.has(key) || isSolid(nx, ny, ent) || map.warps?.[nx + ',' + ny]) continue;
+        if (nx === x && ny === y) return at.first || dir;
+        visited.add(key); queue.push({ x: nx, y: ny, first: at.first || dir });
+      }
+    }
+    return null;
+  }
+  async function comeOver(n) {
+    A.sfx('exclaim'); emotes.push({ ent: n, text: '!', t: 45 });
+    await sleep(600);
+    while (n.moving || player.moving) await sleep(16);
+    n.pace = 2.5;
+    for (let guard = 0; guard < 80; guard++) {
+      const dir = stepToward(n, player.tx, player.ty);
+      if (!dir) break;
+      if (dir.startsWith('here:')) { n.dir = dir.slice(5); break; }
+      if (!tryMove(n, dir)) break;
+      while (n.moving) await sleep(16);
+    }
+    n.pace = 1; n.goHome = true;
+    player.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[n.dir];
+  }
+  async function arrive() {
+    if (map.id === 'pasture' && !S.flags.metYair) return meetYair();
+    if (map.id === 'city' && !S.flags.city && !S.taught.four_kinds) {
+      const n = npcs.find(n => n.id === 'nechunya'), name = n.name;
+      await comeOver(n);
+      await say('Welcome to Yerushalayim! I’m Nechunya.', { name, keep: true });
+      await say('You know your animals. Now let’s see what each one is for.', { name });
+      S.flags.city = true; save();
+      return lessonFrom(n, 'four_kinds');
+    }
+    if (map.id === 'court' && !S.flags.court && !S.taught.birth) {
+      const n = npcs.find(n => n.id === 'court_birth'), name = n.name;
+      await comeOver(n);
+      await say('Oh, a trainee! People here need help choosing the right korban.', { name, keep: true });
+      await say('First, listen to our stories. I’ll go first!', { name });
+      S.flags.court = true; save();
+      return lessonFrom(n, 'birth');
+    }
+  }
+  async function meetYair() {
+    const n = npcs.find(n => n.id === 'yair'), name = 'Yair';
+    await comeOver(n);
+    await say('Hey, you’re the new trainee! I’m Yair. I’m a trainee too.', { name, keep: true });
+    try {
+      await look(19, 5);
+      await say('See that gate? Yerushalayim is on the other side.', { name, keep: true });
+      await say('Shimon guards it. To get in, you have to know your animals.', { name, keep: true });
+      sighting = { x: 17, y: 28, animal: { species: 'deer' }, kind: 'deer', age: 0 };
+      await look(17, 28);
+      spawnRustle(17 * T + 8, 28 * T + 12); A.sfx('rustle');
+      for (let i = 0; i < 40; i++) { sighting.age++; await sleep(16); }
+      await say('Look! Something is moving in the tall grass.', { name, keep: true });
+    } finally { camTarget = null; }
+    await say('Go and see what it is! Follow the gold arrow.', { name });
+    S.flags.metYair = true; save();
+  }
+  async function afterFirstAnimal() {
+    const n = npcs.find(n => n.id === 'yair'), name = 'Yair';
+    S.flags.firstAnimal = true; save();
+    await comeOver(n);
+    await say('A deer! It’s kosher to eat, but it’s not one of the five.', { name, keep: true });
+    await say('To learn about the others, you need teachers.', { name, keep: true });
+    try {
+      const r = npcs.find(n => n.id === 'rivka');
+      await look(r.tx, r.ty);
+      await say('That’s Rivka. The gold book means she has something to teach you.', { name, keep: true });
+    } finally { camTarget = null; }
+    await say('One more tip. If you’re stuck on a question, open your Sefer!', { name });
+  }
+  // Out of hearts: go back to the last save or rest at Elazar's. Nothing learned is lost.
   async function faint() {
-    await say('Your head is spinning... You need to review before going on.');
+    await say('You’re out of hearts!', { keep: true, noWait: true });
+    const rest = await choice(['Continue from last save', 'Rest at Elazar’s house'], { cancel: false });
+    closeDlg();
     await fadeOut();
-    loadMap('home', 5, 6, 'up');
+    const spot = !rest && S.spot || HOME;
+    loadMap(spot.map, spot.x, spot.y, spot.dir);
     heal(); S.losses++; save();
     await fadeIn();
     A.sfx('heal');
-    await say('Elazar: "Sit, trainee. Drink. Then go out again. Every mistake you make here is one you will not make at the gate."', { name: 'Elazar HaKohen' });
+    if (rest) await say('Sit and rest. Mistakes are how you learn!', { name: 'Elazar HaKohen' });
+    else toast('Back at your last save, with full hearts.');
   }
 
   // ---- lesson boards (Beis Midrash)
@@ -420,10 +609,10 @@ window.Game = (function () {
           <span data-step="1" class="wait">Day 8<small>Allowed</small></span>
           <span data-step="2">Day 30<small>Preferred</small></span>
         </div>
-        <b>Year 1</b><div><span data-step="3">Young</span><span data-step="4" class="wait">Noon → Noon</span></div>
-        <b>Year 2</b><div><span data-step="5">Adult</span></div>
-        <b>Year 3</b><div><span data-step="6">Cattle only</span></div>
-        <b>Zaken</b><div><span data-step="7" class="stop">Too old to offer</span></div>
+        <b>Year 1</b><div><span data-step="3">Young</span></div>
+        <b>Year 2</b><div><span data-step="4">Adult</span></div>
+        <b>Year 3</b><div><span data-step="5">Cattle only</span></div>
+        <b>Zaken</b><div><span data-step="6" class="stop">Too old to offer</span></div>
       </div>`,
     four_kinds: `<h3>The four kinds</h3><div class="offerings">
       <div data-step="1"><b>Olah</b><span class="he">עוֹלָה</span>Burnt offering</div>
@@ -485,9 +674,10 @@ window.Game = (function () {
     if (n.role === 'gatekeeper2') return gatekeeper2(n);
     if (n.role === 'gatekeeper3') return gatekeeper3(n);
     if (n.role === 'customer') return helpPilgrim();
-    if (n.role === 'calendar') return teach('calendar', name);
+    if (n.role === 'calendar') return lessonFrom(n, 'calendar');
+    if (n.id === 'yair') { updateGoal(); return say(goal.say, { name: 'Yair' }); }
     if (n.role === 'board') {
-      await say('Welcome to the Beis Midrash. The boards hold what the teachers taught. Which would you like to see?', { name });
+      await say('Welcome to the Beis Midrash! Which board would you like to see?', { name });
       const i = await choice(['Names and ages', 'The four kinds', 'Holiness, place, time', 'Nothing now']);
       if (i === 0) await board(BOARDS.names); else if (i === 1) await board(BOARDS.kinds); else if (i === 2) await board(BOARDS.kedushah);
       return;
@@ -498,12 +688,12 @@ window.Game = (function () {
       if (unheard.length) return say(`I have some questions for you, but first learn from ${teachers(unheard)}. Then come back to me.`, { name: n.trainer.name });
       return trainerBattle(n);
     }
-    if (n.lesson) return teach(n.lesson, name);
+    if (n.lesson) return lessonFrom(n, n.lesson);
     if (n.lessons) {
       const titles = n.lessons.map(id => (S.taught[id] ? 'Review · ' : 'New · ') + C.LESSONS[id].title);
       await say('Shalom, trainee. What shall I teach you?', { name });
       const i = await choice([...titles, 'Nothing now']);
-      if (i < titles.length) await teach(n.lessons[i], name);
+      if (i < titles.length) await lessonFrom(n, n.lessons[i]);
       return;
     }
     if (n.say) { for (const line of n.say) await say(line, { name, keep: true }); closeDlg(); }
@@ -533,47 +723,53 @@ window.Game = (function () {
   async function mentor(n) {
     const name = 'Elazar HaKohen';
     if (!S.flags.intro) {
-      await say('So you’re the new trainee! Click this box or press Enter / Z to turn the page.', { name, keep: true });
-      await say('Click where you want to walk. Click a person to walk over and talk.', { name, keep: true });
-      await say('You can also walk with the arrow keys. Face someone and press Enter / Z to talk.', { name, keep: true });
-      await say('Here’s your Sefer HaKorbanos. Register animals in the tall grass to unlock their portraits.', { name, keep: true });
-      await say('A gold book floats above someone with a new lesson. It disappears when you’ve heard all their lessons.', { name, keep: true });
-      await say('Press B for Book or click Sefer. Teachers fill in Lessons. Register animals to unlock their pages.', { name, keep: true });
-      await say('Check Seals to see what each gate requires. Start with the scroll on my table.', { name });
+      await say('Shalom! You must be my new trainee.', { name, keep: true });
+      await say('You want to reach the Beis Hamikdash. You’ll have to learn your way there!', { name, keep: true });
+      await say('The main work there is bringing korbanos, sacrifices.', { name, keep: true });
+      await say('We’ll start with the animal korbanos. So you need to know your animals.', { name, keep: true });
+      await say('But I’m not going to sit here and tell you everything. You have to go and explore!', { name, keep: true });
+      await say('Start with the scroll on my table.', { name });
       S.flags.intro = true; save(); updateHud();
       return;
     }
-    if (S.hp < S.maxHp) { heal(); A.sfx('heal'); await say('Enter here to rest and regain your strength. Your hearts have returned.', { name, keep: true }); }
-    if (!S.taught.five_species) { await say('Have you read the scrolls yet? They are on my table and on the shelves.', { name }); return; }
-    const rc = regCount();
-    if (!S.seals.includes('egel')) {
-      if (rc < 8) await say(`Your Sefer holds ${rc} of 14 animal names. Keep walking the tall grass; the shepherds by the pens can teach you the rest. Press B to open the Sefer to see which names you have and which you are missing.`, { name });
-      else await say('Your Sefer is filling well. Go to Shimon at the Sheep Gate and show him what you know.', { name });
-    } else if (!S.seals.includes('zachar')) {
-      await say('You carry the Egel seal. Find Kohen Nechunya near the city entrance. He teaches the four kinds of korban.', { name });
-    } else {
-      await say(S.seals.includes('gedi') ? 'Three seals! You can always return to Avner to practice.' : 'Two seals! Walk through the north gate of the city to hear the stories of the pilgrims.', { name });
-    }
+    if (S.hp < S.maxHp) { heal(); A.sfx('heal'); await say('Sit and rest. There, your hearts are full again.', { name, keep: true }); }
+    if (!S.taught.five_species) return say('The scroll is right here on my table. Have a look!', { name });
+    if (!S.flags.sefer) return giveSefer();
+    if (!S.seals.includes('egel')) return say(pastureText(pastureStep()).say, { name });
+    if (!S.seals.includes('zachar')) return say('You have the Egel seal! Keep learning from the teachers in Yerushalayim.', { name });
+    await say(S.seals.includes('gedi') ? 'Three seals! You can always go back to Avner to practice.' : 'Two seals! Go through the north gate of the city to meet the pilgrims.', { name });
+  }
+  async function giveSefer() {
+    const name = 'Elazar HaKohen';
+    await say('Five kinds. Good! Now go and meet them.', { name, keep: true });
+    await say('Take this Sefer. Everything you learn will go inside it.', { name });
+    S.flags.sefer = true; save(); updateHud(); A.sfx('fanfare');
+    await say('✦ You received your SEFER!');
+    await say('The door is right there. Go explore!', { name });
   }
 
   async function gatekeeper1(n) {
     const name = n.name;
     if (S.seals.includes('egel')) return say('The gate is open to you, trainee. Keep the seal close.', { name });
     if (!S.taught.mum) {
-      await say('Halt. Nothing passes this gate uninspected, and no trainee passes untested. First, learn what I look for.', { name });
+      await say('Halt! No animal passes this gate until I check it. Here’s what I look for.', { name });
       await teach('mum', name);
     }
     const need = tasks.pasture.filter(id => !S.taught[id]);
     const rc = regCount();
     if (need.length || rc < 8) {
       if (need.length) await say(`Before I test you, learn from ${teachers(need)}.`, { name, keep: true });
-      if (rc < 8) await say(`Your Sefer holds ${rc} names. Bring me at least eight. The tall grass is full of animals; go out to find and name them.`, { name, keep: true });
+      if (rc < 8) await say(`Your Sefer has ${rc} names. Find eight in the tall grass, then come back.`, { name, keep: true });
       closeDlg();
       return;
     }
-    await say('So. Elazar\'s new trainee. Eight names and more in the Sefer, the shepherds all heard. Then let us see if you can inspect as I inspect.', { name, keep: true });
-    if (!S.taught.ages) await say('Avigdor the Elder, in the cowherd\'s hut, knows more about ages. You can hear him first or start now.', { name, keep: true });
-    await say('Five questions, then three animals to inspect. Three mistakes end the test and cost one heart. We go back over anything you miss.', { name });
+    await say('Eight names, and you’ve heard all the teachers. Let’s see if you can inspect like I do!', { name, keep: true });
+    if (!S.taught.ages) await say('Avigdor, in the cowherd’s hut, can teach you more about ages. But you don’t have to go.', { name, keep: true });
+    await say('Five questions, then three animals to inspect.', { name, keep: true });
+    await say('Three mistakes end the test and cost a heart. Ready?', { name, keep: true, noWait: true });
+    const go = await choice(['I’m ready', 'Not yet']);
+    closeDlg();
+    if (go) return;
     const qs = R.curatedSet(1, 5, S.taught, S.missed);
     const res = await window.Battle.run({ type: 'gate', arena: 'gate', name: 'MEVAKER SHIMON', kind: 'gadol', questions: qs, animals: 3, level: 1, intro: 'Mevaker Shimon wants to see your inspection!' });
     if (res.won) {
@@ -583,10 +779,10 @@ window.Game = (function () {
       await say('✦ You received the EGEL SEAL {he:עֵגֶל}!', { keep: true });
       closeDlg();
       await teach('seals', name);
-      await say('The gate is open. Beyond it, Yerushalayim. Start with Kohen Nechunya near the city entrance.', { name });
+      await say('The gate is open. Go on, Yerushalayim is waiting!', { name });
       heal(); save();
     } else {
-      await say('Not yet. Walk the pastures again, listen to the shepherds, and come back.', { name });
+      await say('Not yet. Practice a little more and come back.', { name });
       await reviewTip(res, name);
       if (S.hp <= 0) await faint(); else save();
     }
@@ -596,8 +792,8 @@ window.Game = (function () {
     if (S.seals.includes('zachar')) return say('The Zachar seal! Well earned. Step through the arch just north of me to meet the pilgrims.', { name });
     const need = tasks.city.filter(id => !S.taught[id]);
     if (need.length) {
-      await say('The Azarah gate. Before I let you argue with a kohen about an animal, I want you to know the four kinds.', { name, keep: true });
-      await say(`Next, ask ${C.LESSONS[need[0]].who} about ${C.LESSONS[need[0]].title}. Follow the arrows below the map.`, { name });
+      await say('This is the gate of the Azarah. To pass, you need to know the four kinds of korban.', { name, keep: true });
+      await say(`Next, go and see ${C.LESSONS[need[0]].who}. Follow the gold arrow.`, { name });
       return;
     }
     await say('Eight questions. Three mistakes end the test and cost one heart. We go back over anything you miss.', { name });
@@ -607,7 +803,7 @@ window.Game = (function () {
       S.seals.push('zachar'); S.wins++; A.sfx('fanfare'); updateHud();
       await say('Olah, chatas, asham, shelamim: you know them. Take the second seal.', { name, keep: true });
       await say('✦ You received the ZACHAR SEAL {he:זָכָר}!', { keep: true });
-      await say('Step through the arch just north of me. Listen to the stories in the court, then help the pilgrims choose their offerings.', { name });
+      await say('Now go through the arch behind me. The pilgrims need your help!', { name });
       heal(); save();
     } else {
       await say('Go to the Beis Midrash, read the boards, and return.', { name });
@@ -646,6 +842,9 @@ window.Game = (function () {
   const peekDuration = 300;
   function updateGrass() {
     if (map.id !== 'pasture') return;
+    const finding = !!goal && !S.seals.includes('egel') && !!pastureStep().find && pastureStep().find !== 'any';
+    // While the player is looking for a certain animal, it waits to be found.
+    if (sighting && finding && Math.abs(sighting.x - player.tx) + Math.abs(sighting.y - player.ty) < 26) { sighting.age = Math.min(sighting.age + 1, peekDuration - 30); return; }
     if (sighting) {
       if (destination?.sighting === sighting) sighting.age = Math.min(sighting.age, peekDuration - 30);
       else if (++sighting.age >= peekDuration) {
@@ -654,21 +853,44 @@ window.Game = (function () {
       }
       return;
     }
+    if (finding) peekDelay = Math.min(peekDelay, 45);
     if (--peekDelay > 0) return;
     const spots = [];
     for (let y = Math.ceil(cam.y / T) + 1; y < (cam.y + H) / T - 1; y++) {
       for (let x = Math.ceil(cam.x / T); x < (cam.x + W) / T - 1; x++) {
         if (tileAt(x, y) !== '"' || isSolid(x, y, player)) continue;
         const distance = Math.abs(player.tx - x) + Math.abs(player.ty - y);
-        if (distance >= 2 && distance <= 20) spots.push({ x, y });
+        if (distance >= 2 && distance <= 20) spots.push({ x, y, distance });
       }
     }
     if (!spots.length) { peekDelay = 45; return; }
+    if (finding) spots.sort((a, b) => a.distance - b.distance).splice(25);
     const { x, y } = R.pick(spots);
-    const animal = R.pastureAnimal();
+    const animal = grassAnimal();
     const kind = R.isBird(animal.species) ? 'bird' : animal.species;
     sighting = { x, y, animal, kind, age: 0 };
     spawnRustle(x*T + 8, y*T + 12);
+  }
+
+  // Only animals the player has the lessons for come out of the grass.
+  function grassAnimal() {
+    const { find } = S.seals.includes('egel') ? {} : pastureStep();
+    if (find === 'first') return { species: 'deer' };
+    const T_ = S.taught, known = [];
+    if (T_.calendar && T_.names_sheep) known.push('sheep', 'sheep');
+    if (T_.calendar && T_.names_goats) known.push('goat', 'goat');
+    if (T_.calendar && T_.names_cattle) known.push('cattle', 'cattle');
+    if (T_.birds) known.push('turtledove', 'pigeon');
+    const species = { sheep: ['sheep'], goat: ['goat'], cattle: ['cattle'], bird: ['turtledove', 'pigeon'] }[find];
+    if (!species && (!known.length || Math.random() < .2)) return { species: R.pick(Object.keys(C.PASTURE_ONLY)) };
+    let a;
+    // While names are still missing, lean toward animals not yet in the Sefer.
+    for (let tries = find === 'any' && Math.random() < .7 ? 12 : 1; tries > 0; tries--) {
+      a = R.randomAnimal({ species: R.pick(species || known) });
+      if (!S.reg[R.nameOf(a)]) break;
+    }
+    if (!T_.mum && !R.isBird(a.species)) a.mum = null;   // Shimon teaches blemishes at the gate
+    return a;
   }
 
   function drawSighting(ox, oy) {
@@ -693,9 +915,9 @@ window.Game = (function () {
     A.sfx('encounter');
     await flash(2);
     if (map.encounters === 'l1') {
-      const animal = seen || R.pastureAnimal();
-      const res = await window.Battle.run({ type: 'wild', arena: 'pasture', animal, level: 1 });
-      if (res.registered) { /* toast shown in battle */ }
+      const animal = seen || grassAnimal();
+      await window.Battle.run({ type: 'wild', arena: 'pasture', animal, level: 1 });
+      if (!S.flags.firstAnimal) return afterFirstAnimal();
     } else {
       const res = await window.Battle.run({ type: 'wild2', arena: 'city', level: 2 });
     }
@@ -705,8 +927,8 @@ window.Game = (function () {
   // The five species are learned from the scrolls in Elazar's house (any shelf works).
   async function readScrolls() {
     if (!S.taught.five_species) {
-      await say('A scroll lies open. Its heading reads: "The five species."');
       await teach('five_species', 'Scroll');
+      if (map.id === 'home' && !S.flags.sefer) await giveSefer();
       return;
     }
     if (map.id !== 'home') return say('Scrolls of Vayikra and the Mishnah, well thumbed.');
@@ -823,6 +1045,10 @@ window.Game = (function () {
     if (wp?.map === 'home2') S.houseDoor = { x: player.tx, y: player.ty + 1 };
     if (wp && map.id === 'home2' && S.houseDoor) wp = { ...wp, ...S.houseDoor };
     if (wp) {
+      if (map.id === 'home' && !S.flags.sefer) {
+        runScript(async () => { await say(S.taught.five_species ? 'Wait! I have something for you.' : 'Not so fast! Read the scroll on my table first.', { name: 'Elazar HaKohen' }); tryMove(player, 'up'); if (S.taught.five_species) await giveSefer(); });
+        return;
+      }
       if (wp.requires && !S.seals.includes(wp.requires.replace('seal_', ''))) {
         runScript(async () => { await say(wp.locked); const back = { up: 'down', down: 'up', left: 'right', right: 'left' }[player.dir]; tryMove(player, back); });
         return;
@@ -879,6 +1105,7 @@ window.Game = (function () {
   function update() {
     tick++;
     if (player && tick % 4 === 0) {
+      updateGoal();
       const label = objective();
       if (hint.textContent !== label) hint.textContent = label;
       const bookButton = guide.querySelector('[data-act=book]');
@@ -904,7 +1131,12 @@ window.Game = (function () {
     // npcs
     for (const n of npcs) {
       if (n.cooldown > 0 && !busy) n.cooldown--;
-      if (n.moving) { stepEntity(n, 1); continue; }
+      if (n.moving) { stepEntity(n, n.pace || 1); continue; }
+      if (n.goHome && !busy) {
+        const dir = n.tx === n.home.x && n.ty === n.home.y ? null : stepToward(n, n.home.x, n.home.y, true);
+        if (!dir || !tryMove(n, dir)) n.goHome = false;
+        continue;
+      }
       if (!n.wander || busy) continue;
       if (--n.timer > 0) continue;
       n.timer = 60 + Math.random() * 120;
@@ -924,8 +1156,9 @@ window.Game = (function () {
       if (Math.abs(nx - a.home.x) <= a.r && Math.abs(ny - a.home.y) <= a.r && !isSolid(nx, ny, a) && !TILE[tileAt(nx, ny)].encounter) { tryMove(a, dir); if (dir === 'left' || dir === 'right') a.face = dir; }
     }
     // camera
-    const cx = player.px + 8 - W / 2, cy = player.py + 8 - H / 2;
-    cam.x += (cx - cam.x) * .18; cam.y += (cy - cam.y) * .18;
+    const cx = (camTarget?.x ?? player.px + 8) - W / 2, cy = (camTarget?.y ?? player.py + 8) - H / 2;
+    const ease = camTarget ? .07 : .18;
+    cam.x += (cx - cam.x) * ease; cam.y += (cy - cam.y) * ease;
     clampCamera();
     // particles
     particles = particles.filter(p => --p.t > 0); for (const p of particles) { p.x += p.vx; p.y += p.vy; }
@@ -1069,6 +1302,7 @@ window.Game = (function () {
       g.fillStyle = '#fff4b5'; g.fillRect(x+1, y, 5, 5); g.fillRect(x+7, y, 5, 5);
       g.fillStyle = '#aa6436'; g.fillRect(x+2, y+2, 3, 1); g.fillRect(x+8, y+2, 3, 1);
     }
+    if (goal && !goal.here && !busy && !menuOpen) drawGoalArrow(ox, oy);
     // ambient
     if (map.outdoor) {
       for (const c of clouds) {
@@ -1084,6 +1318,21 @@ window.Game = (function () {
     glowG.clearRect(0, 0, W, H); glowG.drawImage(canvas, 0, 0);
     blurG.drawImage(canvas, 0, 0);
     renderLight();
+  }
+  // A gold arrow over the next goal, or at the edge of the view when it is out of sight.
+  const ARROW = ['...kkkkk...', '...kgggk...', '...kgggk...', 'kkkkgggkkkk', '.kgggggggk.', '..kgggggk..', '...kgggk...', '....kgk....', '.....k.....'];
+  function drawGoalArrow(ox, oy) {
+    const tx = goal.x * T + 8 - ox, ty = goal.y * T - oy, pad = 24;
+    const seen = tx > 4 && tx < W - 4 && ty > 10 && ty < H - 4;
+    const bob = Math.round(Math.sin(tick / 12) * 2);
+    g.save();
+    if (seen) g.translate(Math.round(tx), Math.round(ty - (goal.who && unread(goal.who) ? 28 : goal.who ? 18 : 12) + bob));
+    else {
+      const x = Math.max(pad, Math.min(W - pad, tx)), y = Math.max(pad + 14, Math.min(H - pad, ty));
+      g.translate(Math.round(x), Math.round(y)); g.rotate(Math.round((Math.atan2(ty - y, tx - x) - Math.PI / 2) / (Math.PI / 4)) * Math.PI / 4); g.translate(0, bob);
+    }
+    ARROW.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') { g.fillStyle = c === 'k' ? '#2a1c10' : '#ffd23f'; g.fillRect(x * 2 - 11, y * 2 - 14, 2, 2); } }));
+    g.restore();
   }
   function renderLight() {
     const lw = lightC.width, lh = lightC.height;
@@ -1192,8 +1441,7 @@ window.Game = (function () {
         const i = await menuPick(menu, items, 5, true);
         if (i === 0) { box.remove(); await window.Sefer.open(); return; }
         if (i === 1) {
-          if (save()) { A.sfx('save'); toast('Saved in slot ' + slot + (busy ? ' · Resume on the map' : '')); }
-          else toast('Save failed. Keep this page open.');
+          saveNow();
           return;
         }
         if (i === 2) {
@@ -1231,7 +1479,8 @@ window.Game = (function () {
       <p><b>Sefer · B for Book</b> · Register animals to fill their pages. Teachers unlock charts in Lessons. Level 3 stories go in Cases: hear them, then choose offerings for the pilgrims. Seals lists each goal and tracks your progress. Use the book during any question.</p>
       <p><b>Grass</b> · Name sheep and cattle correctly to register them. For birds and goats, judge whether they can be offered.</p>
       <p><b>Points</b> · Every correct answer earns one point, including practice and retries. Wrong answers never subtract points.</p>
-      <p><b>Hearts</b> · Wild animals and city crowds are practice. In a gate test, three misses cost a heart and end the test. A pilgrim’s challenge allows only one miss. Whatever you miss comes back at the end. Pass with three correct to regain a heart. Rest in a house to refill all hearts.</p>
+      <p><b>Hearts</b> · Wild animals and city crowds are practice. In a gate test, three misses cost a heart and end the test. A pilgrim’s challenge allows only one miss. Whatever you miss comes back at the end. Pass with three correct to regain a heart. Rest in a house to refill all hearts. If they run out, continue from your last save or rest at Elazar’s. You keep everything you learned.</p>
+      <p><b>Save</b> · Click Save below the map at any time. The game also saves by itself as you play.</p>
       <p><b>Save &amp; Exit</b> · Return to the title. Your save resumes on the map. An unfinished test or lesson starts over.</p>
       <button>Back to menu · X</button>`);
     b.id = 'help';
@@ -1296,10 +1545,11 @@ window.Game = (function () {
     loadMap(S.map, S.x, S.y, S.dir);
     mode = 'world'; updateHud(); resize();
     await fadeIn();
+    goalText = '';
     if (!S.flags.intro) {
       const n = npcs.find(n => n.role === 'mentor');
       if (n) runScript(() => mentor(n));
-    }
+    } else runScript(arrive);
   }
 
   function boot() {
@@ -1311,6 +1561,6 @@ window.Game = (function () {
   return {
     boot, tasks, get S() { return S; }, get map() { return map; }, say, choice, toast, board, sleep, fadeOut, fadeIn, flash, pushHandler, waitPress, press,
     recordAnswer, damage, healOne, heal, markSeen, register, regCount, save, updateHud, markup, esc, el, teach, T,
-    debug: { encounter: () => runScript(wildEncounter), warpTo: (m, x, y, d) => runScript(() => warp({ map: m, x, y, dir: d })), get busy() { return busy; } },
+    debug: { encounter: () => runScript(wildEncounter), warpTo: (m, x, y, d) => runScript(() => warp({ map: m, x, y, dir: d })), get busy() { return busy; }, get goal() { return goal; } },
   };
 })();

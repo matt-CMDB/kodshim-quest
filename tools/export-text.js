@@ -167,9 +167,14 @@ for (const n of allNpcs) if (n.trainer) for (const id of n.trainer.questions) (q
 
 function lesson(id) {
   const L = C.LESSONS[id];
-  const loc = where('content.js', L.lines[0]);
+  const loc = where('content.js', L.parts[0].lines[0]);
   w(`**Lesson: ${L.title}** (taught by ${L.who})`, '');
-  L.lines.forEach((l, i) => item(i === 0 ? loc : '…', l));
+  L.parts.forEach((part, p) => {
+    part.lines.forEach((l, i) => item(i === 0 ? where('content.js', l) : '…', l));
+    const c = part.check;
+    if (c) { w(`- *Quick check:* **${c.q}**`, `  - ✓ ${c.yes}`, ...c.no.map(o => `  - ✗ ${o}`), `  - *After a wrong pick:* Not quite. ${c.why}`); }
+    if (p + 1 < L.parts.length) w('- *(The player picks "Tell me more" or "Later".)*');
+  });
   item(where('content.js', L.journal), `*Sefer summary:* ${L.journal}`);
   item(where('content.js', `title: '${L.title.replace(/'/g, "\\'")}'`) , `*Lesson title:* ${L.title}`);
   w('');
@@ -218,7 +223,7 @@ function signs(m) {
 // Where each character stands, in words.
 const WHERE = {
   elazar_home: 'Inside his house, where the game begins.',
-  rivka: 'Just outside Elazar\'s door, by the house sign.',
+  rivka: 'Between the goat pen and the tall grass, just up from Elazar\'s house.',
   yair: 'Outside Elazar\'s house.',
   tzviya: 'By the sheep pen, on the west side of the pasture.',
   yoav: 'By the goat pen, below the sheep pen.',
@@ -268,10 +273,12 @@ w('');
 // ---- 2. Elazar's house
 w('## 2. Elazar\'s house (the start)', '', '### Elazar HaKohen', '', WHERE.elazar_home, '', 'First visit:', '');
 const mentor = take('engine', 'mentor');
-const firstReturn = mentor.findIndex(x => /Enter here to rest/.test(x.text));
+const firstReturn = mentor.findIndex(x => /Sit and rest/.test(x.text));
 codeItems(mentor.slice(0, firstReturn));
 w('', 'Every later visit:', '');
 codeItems(mentor.slice(firstReturn));
+w('', 'After the first scroll:', '');
+codeItems(take('engine', 'giveSefer'));
 w('', '### The scrolls', '', 'On the table and the shelves in Elazar\'s house. The shelves in the Beis Midrash also teach this lesson if it has not been read yet.', '');
 codeItems(take('engine', 'readScrolls'));
 w('');
@@ -280,13 +287,20 @@ lesson('five_species');
 // ---- 3. Pasture
 const P = M.pasture;
 w(`## 3. ${P.name}`, '', 'The first outdoor area. Characters are listed roughly from Elazar\'s door to the Sheep Gate.', '');
+w('### Yair meets the player', '', 'He runs over as soon as the player steps outside. The view moves to the gate, then to the grass.', '');
+codeItems(take('engine', 'meetYair'));
+w('', 'After the first animal (always a deer), he comes back:', '');
+codeItems(take('engine', 'afterFirstAnimal'));
+w('', '### The next step', '', 'Shown below the map with a gold arrow over the goal. Teachers, Yair and Elazar also say it aloud.', '');
+codeItems([...take('engine', 'KINDS'), ...take('engine', 'PLACE'), ...take('engine', 'pastureText'), ...take('engine', 'findGoal')]);
+w('');
 w('### Rivka the record-keeper', '', WHERE.rivka, '');
 lesson('calendar');
 codeItems(take('engine', 'talkTo', x => /calendar|Sefer with ESC/.test(x.text)));
 w('', '**The calendar board** (fills in during her lesson):', '');
 codeItems(take('engine', 'BOARDS', x => x.key === 'calendar'));
 w('');
-const order = ['yair', 'tzviya', 'yoav', 'nachum', 'chanah', 'pilgrim_a', 'pilgrim_b', 'boy_a'];
+const order = ['tzviya', 'yoav', 'nachum', 'chanah', 'pilgrim_a', 'pilgrim_b', 'boy_a'];
 for (const id of order) npc(P.npcs.find(n => n.id === id));
 w('### Avigdor the Elder (cowherd\'s hut)', '', WHERE.elder, '');
 lesson('ages');
@@ -300,7 +314,9 @@ lesson('seals');
 
 // ---- 5. City
 const Cy = M.city;
-w(`## 5. ${Cy.name}`, '', 'The second area, behind the Sheep Gate. Its lessons fill in the Korbanos chapter of the Sefer.', '');
+w(`## 5. ${Cy.name}`, '', 'The second area, behind the Sheep Gate. Its lessons fill in the Korbanos chapter of the Sefer. Kohen Nechunya and, in the court, Miriam come over to greet the player on the first visit:', '');
+codeItems(take('engine', 'arrive'));
+w('');
 for (const id of ['nechunya', 'yishmael', 'asaf', 'baruch', 'devorah', 'pilgrim_c', 'pilgrim_d', 'woman_e']) npc(Cy.npcs.find(n => n.id === id));
 w('### Inside the houses', '');
 npc(M.home2.npcs[0]);
@@ -339,17 +355,15 @@ codeItems(take('engine', 'talkTo'));
 w('', '### Losing your last heart', '');
 codeItems(take('engine', 'faint'));
 w('', '### Messages that pop up', '');
-codeItems([...take('engine', 'teach'), ...take('engine', 'warp'), ...take('engine', 'board')]);
+codeItems([...take('engine', 'teach'), ...take('engine', 'quickCheck'), ...take('engine', 'lessonFrom'), ...take('engine', 'warp'), ...take('engine', 'board')]);
 w('', '### Things you can look at', '');
 codeItems(take('engine', 'interact'));
 w('');
 
 // ---- 7. Wild animals
-w('## 7. Animals in the tall grass (Level 1)', '', 'Sheep and cattle are named and then judged. Chickens, ducks, deer, gazelles and buffalo get just one fitness question. Birds and goats are not named: the sources use goat names loosely, so a goat or bird is written into the Sefer when you judge it correctly. Mistakes here never cost a heart. The panel with the animal\'s details pulses for up to 30 seconds on the first sighting, briefly on later sightings and again after a minute without an answer.', '', '### Encounter lines', '');
+w('## 7. Animals in the tall grass (Level 1)', '', 'Sheep and cattle are named and then judged. Chickens, ducks, deer, gazelles and buffalo get just one fitness question. Birds and goats are not named: the sources use goat names loosely, so a goat or bird is written into the Sefer when you judge it correctly. Mistakes here never cost a heart. Just before the question, the scene dims and the panel with the animal\'s details fills in at the centre of the screen, then flies to its corner and the scene brightens again. After 30 seconds without a key or click, the scene dims and an arrow points at the panel until the next one.', '', '### Encounter lines', '');
 codeItems(take('battle', 'run', x => /wanders|written into your Sefer|trots back|wanders off|WILD/.test(x.text)));
-codeItems(take('battle', 'usesLine'));
-w('- For the four animals the Torah never names for a particular korban, that list starts with ⚠ instead of "When is it brought?".');
-w('', 'After a new animal is written in, the game shows its "When is it brought?" list from the Sefer (section 10).', '');
+w('');
 w('### What the animal panel shows', '');
 codeItems(take('rules', 'describe'));
 item(where('rules.js', 'blind in one eye'), `*Blemishes an animal may have:* ${R.MUMS.join(' · ')}`);

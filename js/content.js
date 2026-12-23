@@ -142,106 +142,312 @@ window.Content = (function () {
   };
 
   // ------------------------------------------------------------------
-  // Lessons: what the NPCs teach. Each goes into the journal when heard.
+  // Lessons: what the NPCs teach, a few short lines at a time. Each part ends
+  // with one quick check. The lesson goes into the journal after its last part.
   // ------------------------------------------------------------------
   const LESSONS = {
     rank: { who: 'Ezra the scribe', title: 'A king and a shepherd', src: 'Vayikra 4:22–35',
-      lines: ['Two messages arrived together. A shepherd and a king each owe the standard chatas for an inadvertent sin. I mixed up their orders!',
-        'The shepherd may bring a female goat or a ewe lamb. The king, called a nasi here, must bring a se\'ir izim, a male goat in its first year. Now I know whose goat is whose.', 'And rich or poor, a standard chatas stays the same. Only certain offerings change with what a person can afford.'],
+      parts: [
+        { lines: [
+          'A shepherd and a king each owe a standard chatas. I mixed up their orders!',
+          'The shepherd brings a female goat or a ewe lamb.',
+          'The king, the NASI, brings a male goat in its first year.',
+          'Rich or poor, a standard chatas stays the same.',
+        ], check: { q: 'Who gets the male goat?', yes: 'The king', no: ['The shepherd'], why: 'The shepherd’s chatas is female.' } },
+      ],
       journal: 'Standard chatas in these cases • Ordinary individual: female goat or ewe lamb. Nasi (king): male goat in its first year. The standard chatas does not change with a person\'s means. See Vayikra 4:22–35.' },
     means: { who: 'Natan', title: 'An oath and an empty purse', src: 'Vayikra 5:4–13',
-      lines: ['I forgot my oath and broke it. The kohen says I owe a korban oleh veyored. The offering changes with what I can afford.',
-        'If I can pay for a female goat or a ewe lamb, I bring it as a chatas. Otherwise I bring two turtledoves or two young pigeons, one chatas and one olah.',
-        'What if even birds cost too much? Then I bring a tenth of an ephah of fine flour as a chatas. No oil or frankincense.'],
+      parts: [
+        { lines: [
+          'I forgot my oath and broke it. Now I owe a korban OLEH VEYORED.',
+          'That means it depends on what I can afford.',
+          'If I have enough, I bring a female goat or a ewe lamb as a chatas.',
+        ], check: { q: 'Natan has enough money. What can he bring?', yes: 'A ewe lamb', no: ['Two pigeons'], why: 'He can afford an animal from the flock.' } },
+        { lines: [
+          'Is that too much? Then two turtledoves or two young pigeons.',
+          'One is a chatas and one is an olah.',
+          'Are even birds too much? Then a tenth of an ephah of fine flour, as a chatas.',
+          'With no oil and no frankincense.',
+        ], check: { q: 'Natan can’t afford even birds. What does he bring?', yes: 'Plain fine flour', no: ['Fine flour with oil'], why: 'His flour takes no oil.' } },
+      ],
       journal: 'Oath case • Female goat or ewe lamb as chatas. If too costly, two turtledoves or two young pigeons (chatas + olah). If even birds cost too much, 1/10 ephah fine flour without oil or frankincense. Vayikra 5:4–13.' },
     birth: { who: 'Miriam', title: 'After childbirth', src: 'Vayikra 12:6–8',
-      lines: ['My sister has finished her days of purification after childbirth. I came to help her choose two offerings.',
-        'She brings a lamb in its first year for an olah and a young pigeon or turtledove for a chatas.',
-        'If she cannot afford the lamb, she brings two young pigeons or two turtledoves. One is an olah and one a chatas. There is no flour option here.'],
+      parts: [
+        { lines: [
+          'My sister had a baby! Her days of purification are over.',
+          'Now she brings two korbanos.',
+          'A lamb in its first year is her olah.',
+          'A young pigeon or a turtledove is her chatas.',
+        ], check: { q: 'Which one is the olah?', yes: 'The lamb', no: ['The bird'], why: 'The bird is her chatas.' } },
+        { lines: [
+          'What if a lamb costs too much?',
+          'Then she brings two young pigeons or two turtledoves.',
+          'One is an olah and one is a chatas.',
+          'She doesn’t have a flour choice.',
+        ], check: { q: 'She can’t afford a lamb. What does she bring?', yes: 'Two birds', no: ['One bird', 'Flour'], why: 'She needs two birds: an olah and a chatas.' } },
+      ],
       journal: 'After childbirth • First-year lamb as olah + young pigeon or turtledove as chatas. If the lamb is too costly, two young pigeons or two turtledoves (olah + chatas). No flour option. Vayikra 12:6–8.' },
     nazir: { who: 'Elkanah the nazir', title: 'The end of a nazir\'s term', src: 'Bamidbar 6:9–14',
-      lines: ['My term as a nazir is over, and I stayed tahor all the way through. Now I bring three animals.',
-        'A male lamb in its first year is my olah. A ewe lamb in her first year is my chatas. A ram is my shelamim.',
-        'It is different for a nazir who became tamei from a dead body. He brings two turtledoves or two young pigeons, one chatas and one olah.',
-        'He also brings a male lamb in its first year as an asham. Then he starts his count again.'],
+      parts: [
+        { lines: [
+          'I finished my time as a NAZIR, and I stayed tahor. I bring three animals.',
+          'A male lamb in its first year is my olah.',
+          'A ewe lamb in her first year is my chatas.',
+          'A ram is my shelamim.',
+        ], check: { q: 'Which one is his shelamim?', yes: 'The ram', no: ['The ewe lamb'], why: 'The ewe lamb is his chatas.' } },
+        { lines: [
+          'What if a nazir becomes tamei from a dead body?',
+          'He brings two turtledoves or two young pigeons: a chatas and an olah.',
+          'He also brings a male lamb in its first year, as an asham.',
+          'Then he starts his count over.',
+        ], check: { q: 'What is his lamb for?', yes: 'An asham', no: ['An olah'], why: 'One of the birds is his olah.' } },
+      ],
       journal: 'Nazir who finished • Male first-year lamb (olah), first-year ewe lamb (chatas), ram (shelamim). Nazir who became tamei • Two turtledoves or two young pigeons (chatas + olah), and a male first-year lamb (asham). Bamidbar 6:9–14.' },
     metzora: { who: 'Gershon', title: 'A metzora comes back', src: 'Vayikra 14:10–22',
-      lines: ['My tzaraas has healed. On the eighth day of my purification I bring my offerings.',
-        'I bring two male lambs, one as an asham and one as an olah, and a ewe lamb in her first year as a chatas.',
-        'If I could not afford all that, I would still need the male lamb for the asham.',
-        'But two turtledoves or two young pigeons would replace the other animals, one as a chatas and one as an olah.'],
+      parts: [
+        { lines: [
+          'My TZARAAS has healed! On day eight of my purification, I bring three animals.',
+          'One male lamb is an asham. Another male lamb is an olah.',
+          'A ewe lamb in her first year is my chatas.',
+        ], check: { q: 'How many male lambs does he bring?', yes: 'Two', no: ['One'], why: 'One is an asham and one is an olah.' } },
+        { lines: [
+          'What if I couldn’t afford all that?',
+          'I’d still need a male lamb for the asham.',
+          'Two turtledoves or two young pigeons would replace the others: a chatas and an olah.',
+        ], check: { q: 'Which one is always a lamb?', yes: 'The asham', no: ['The olah'], why: 'The olah can be a bird if he can’t afford a lamb.' } },
+      ],
       journal: 'Metzora • Two male lambs (asham + olah) and a first-year ewe lamb (chatas). If that is too costly: one male lamb (asham) and two turtledoves or two young pigeons (chatas + olah). The asham is always a lamb. Vayikra 14:10–22.' },
     meilah: { who: 'Peretz', title: 'Something that belonged to the Mikdash', src: 'Vayikra 5:15–16',
-      lines: ['I used something that belonged to the Mikdash. I had no idea! That is called me\'ilah.',
-        'I pay back what it was worth and add a fifth. And I bring a ram as an asham.',
-        'It must be a true ram, an ayil: male, in his second year, and past the pilgas days.'],
+      parts: [
+        { lines: [
+          'I used something that belonged to the Mikdash. I had no idea!',
+          'That’s called ME\'ILAH.',
+          'I pay back what it was worth, plus a fifth.',
+          'I also bring an asham: an AYIL, a true ram, past his pilgas days.',
+        ], check: { q: 'Which one does he bring?', yes: 'An ayil', no: ['A keves'], why: 'He needs a grown ram.' } },
+      ],
       journal: 'Me\'ilah (using holy property by mistake) • Repay the value plus a fifth, and bring a ram as an asham. Vayikra 5:15–16.' },
     five_species: { who: 'the scrolls in Elazar\'s house', title: 'The five species', src: 'MK 1:1',
-      lines: ['Of every creature alive, the Torah lets only FIVE onto the mizbeach.', 'Three from the herd and flock: cattle {he:בָּקָר}, sheep {he:כְּבָשִׂים} and goats {he:עִזִּים}.', 'And two birds: turtledoves {he:תּוֹרִים} and young pigeons {he:בְּנֵי יוֹנָה}.', 'No deer, no chicken, no dove but these. Five. Remember it.'],
+      parts: [
+        { lines: [
+          'Only FIVE kinds of animals can go on the mizbeach, the altar.',
+          'Three walk: cattle {he:בָּקָר}, sheep {he:כְּבָשִׂים} and goats {he:עִזִּים}.',
+          'Two fly: turtledoves {he:תּוֹרִים} and young pigeons {he:בְּנֵי יוֹנָה}.',
+        ], check: { q: 'Which of these can be a korban?', yes: 'A goat', no: ['A deer', 'A chicken'], why: 'It’s not one of the five.' } },
+      ],
       journal: 'Five species only: cattle, sheep, goats, turtledoves, young pigeons.' },
     names_sheep: { who: 'Shepherd Tziviya', title: 'Keves, ayil and the pilgas', src: 'MK 1:14',
-      lines: ['See my flock? A male in its first year is a KEVES {he:כֶּבֶשׂ}. A female: KIVSAH {he:כִּבְשָׂה} or KISBAH {he:כִּשְׂבָּה}.', 'When the Torah says AYIL {he:אַיִל}, it means a male in its SECOND year... but not right away.', 'For the first thirty days of the second year he is a PILGAS {he:פִּלְגָּס}: no longer a keves, not yet an ayil, fit as neither!', 'From day thirty-one of the second year: an ayil. A grown female we call a RACHEL {he:רָחֵל}. In English, by the way, a RACHEL is called a "ewe," which is pronounced like "you."'],
+      parts: [
+        { lines: [
+          'See my lambs? They’re all in their first year.',
+          'A male lamb is a KEVES {he:כֶּבֶשׂ}.',
+          'A female lamb is a KIVSAH {he:כִּבְשָׂה}. Some say KISBAH {he:כִּשְׂבָּה}.',
+        ], check: { q: 'What do we call a female lamb?', yes: 'Kivsah', no: ['Keves'], why: 'A keves is a male lamb.' } },
+        { lines: [
+          'A grown female is a RACHEL {he:רָחֵל}. That’s a "ewe" in English. It sounds like "you."',
+          'A grown male is an AYIL {he:אַיִל}, a ram.',
+          'But he only becomes an ayil on day 31 of his second year.',
+          'For the thirty days before that, he’s a PILGAS {he:פִּלְגָּס}: not a keves, and not yet an ayil.',
+        ], check: { q: 'A male sheep turned one last week. What is he?', yes: 'A pilgas', no: ['A keves', 'An ayil'], why: 'He’s in his first thirty days of year two.' } },
+      ],
       journal: 'Keves/kivsah = first year. Ayil = male from day 31 of second year. Days 1–30 of year two = pilgas, fit as neither. Rachel = grown ewe.' },
     names_goats: { who: 'Shepherd Yoav', title: 'Gedi and sa\'ir', src: 'MK 1:14',
-      lines: ['Goats are simpler than sheep. When the Torah says SE\'IR IZIM {he:שְׂעִיר עִזִּים}, it means a male in its first year.', 'In English, a young goat is called a \'kid\', or in Hebrew, a GEDI {he:גְּדִי}. A female would be called a GEDIYAH {he:גְּדִיָּה}.', 'And don\'t forget, when I say "young," I mean in its first year. Make sure you get Rivka\'s calendar to keep track of all the timing!', 'In the second year the male is a SA\'IR {he:שָׂעִיר}, some say TAYISH {he:תַּיִשׁ}. This starts right after their first birthday.', 'And the grown female is an EZ {he:עֵז}. No thirty days in between, no pilgas. I told you it was simpler!'],
+      parts: [
+        { lines: [
+          'Goats are simpler than sheep!',
+          'A young male is a GEDI {he:גְּדִי}, a kid. The Torah calls him SE\'IR IZIM {he:שְׂעִיר עִזִּים}.',
+          'A young female is a GEDIYAH {he:גְּדִיָּה}.',
+        ], check: { q: 'What is a se\'ir izim?', yes: 'A male goat in his first year', no: ['A male goat in his second year'], why: 'It’s a young male, a gedi.' } },
+        { lines: [
+          'After his first birthday, the male is a SA\'IR {he:שָׂעִיר}. Some say TAYISH {he:תַּיִשׁ}.',
+          'A grown female is an EZ {he:עֵז}.',
+          'No thirty days in between. Goats have no pilgas!',
+        ], check: { q: 'A male goat turned one last week. What is he?', yes: 'A sa\'ir', no: ['A pilgas', 'A gedi'], why: 'He’s past year one, and goats have no pilgas.' } },
+      ],
       journal: 'Gedi / gediyah (se\'irah) = first year. Sa\'ir (tayish) = all of second year, no pilgas. Ez = she-goat.' },
     names_cattle: { who: 'Cowherd Nachum', title: 'Egel and par', src: 'MK 1:14',
-      lines: ['Big ones, eh? A calf in its first year: EGEL {he:עֵגֶל} if male, EGLAH {he:עֶגְלָה} if female.', 'From the second year the male is a PAR {he:פַּר}, also called SHOR {he:שׁוֹר}. The grown female is a PARAH {he:פָּרָה}.', 'Cattle stay fit longer than the flock: until THREE full years. Sheep and goats only until TWO.', 'If one of the cattle is older than three years though, it is a ZAKEN {he:זָקֵן}, too old, and cannot be offered as a korban.'],
+      parts: [
+        { lines: [
+          'Big ones, eh? Let’s start with the calves.',
+          'A male calf is an EGEL {he:עֵגֶל}.',
+          'A female calf is an EGLAH {he:עֶגְלָה}.',
+        ], check: { q: 'What do we call a female calf?', yes: 'Eglah', no: ['Egel'], why: 'An egel is a male calf.' } },
+        { lines: [
+          'After his first birthday, the male is a PAR {he:פַּר}, a bull. He’s also called SHOR {he:שׁוֹר}.',
+          'A grown female is a PARAH {he:פָּרָה}, a cow.',
+          'Cattle can be korbanos until they turn three. Sheep and goats only until two.',
+        ], check: { q: 'A bull is two and a half. Is he too old?', yes: 'No, he’s fine until three', no: ['Yes'], why: 'That’s the limit for sheep and goats. Cattle get another year.' } },
+      ],
       journal: 'Egel/eglah = first year; par (shor)/parah = grown. Cattle fit until 3 full years; sheep and goats until 2. Older = zaken.' },
     ages: { who: 'Avigdor the Elder', title: 'Eight days, thirty days, to the hour', src: 'MK 1:12',
-      lines: ['An animal is fit from its EIGHTH day: "from the eighth day on it is acceptable".', 'But lechatchilah we wait until day THIRTY. The bechor, the pesach and the maaser are the exceptions: those may go up on day eight.', 'And we count ages to the HOUR. One hour over the limit at the time of zerikah, and the korban is pasul!'],
+      parts: [
+        { lines: [
+          'An animal can be a korban from day eight.',
+          'But LECHATCHILAH, ideally, we wait until day thirty.',
+          'Three don’t have to wait: the bechor, the pesach and the maaser.',
+        ], check: { q: 'Which one can come on day eight, even lechatchilah?', yes: 'A pesach', no: ['An olah'], why: 'The three are the bechor, the pesach and the maaser.' } },
+        { lines: [
+          'We count to the hour. Born at noon? It turns one at noon.',
+          'It has to stay the right age until ZERIKAH, when the blood is thrown on the mizbeach.',
+          'One hour too old, and the korban is PASUL, disqualified.',
+        ], check: { q: 'A lamb was born at noon. When does it turn one?', yes: 'At noon', no: ['At sunrise'], why: 'We count to the hour it was born.' } },
+      ],
       journal: 'Fit from day 8 (bedi\'eved); lechatchilah from day 30, except bechor, pesach, maaser. Age is counted to the hour, through zerikah.' },
     birds: { who: 'Bird-seller Chanah', title: 'Torim and bnei yonah', src: 'Chullin 1:5',
-      lines: ['Birds go by LOOKS, not by their birthdays. We check on the neck feathers.', 'A turtledove {he:תּוֹר} is fit only once it is GROWN, after the feathers turn golden.', 'A pigeon {he:בֶּן יוֹנָה} is the opposite: it is fit only while YOUNG, before the gold appears.', 'And right at the start of the yellowing, both are unfit.', 'Bird offerings can always be male or female, it doesn\'t matter.', 'Also, ordinary blemishes do not disqualify a bird; only a missing limb, a dried wing or a blinded eye.'],
+      parts: [
+        { lines: [
+          'For birds, look at the neck feathers, not the birthday.',
+          'A turtledove {he:תּוֹר} must be GROWN, with golden feathers.',
+          'A pigeon {he:בֶּן יוֹנָה} must be YOUNG, before any gold shows.',
+          'Feathers just starting to turn? Then neither one can be brought.',
+        ], check: { q: 'Which bird must be young?', yes: 'The pigeon', no: ['The turtledove'], why: 'A turtledove must be grown.' } },
+        { lines: [
+          'Male or female? With birds, it doesn’t matter.',
+          'An ordinary blemish doesn’t matter either.',
+          'But a missing limb, a dried wing or a blinded eye rules a bird out.',
+        ], check: { q: 'A grown turtledove has a scar on its beak. Can it be brought?', yes: 'Yes', no: ['No'], why: 'That’s an ordinary blemish, so it’s fine for a bird.' } },
+      ],
       journal: 'Turtledove: fit only grown (after tzihuv). Pigeon: fit only young (before tzihuv). Start of tzihuv: both unfit. Sex and ordinary blemishes do not matter for birds; a missing limb, dried wing or blinded eye does.' },
     calendar: { who: 'Rivka the record-keeper', title: 'Counting an animal\'s age', src: 'MK 1:11',
-      lines: [
-        'Let’s mark the important dates on my calendar.',
-        'From day eight, we may bring the animal as a korban.',
-        'Usually we wait a month, until day thirty.',
-        'In its first year, the animal is young.',
-        'Suppose it was born at noon. On its first birthday, it finishes its first year at noon.',
-        'The second year is its adult year.',
-        'Cattle get a third year, too.',
-        'Once an animal is too old to offer, we call it zaken.',
+      parts: [
+        { lines: [
+          'Shalom! I keep track of how old the animals are.',
+          'On day 8, an animal can be a korban.',
+          'By day 30 it’s even better. We usually wait until then.',
+        ], check: { q: 'A lamb is 5 days old. Can it be a korban?', yes: 'Not yet', no: ['Yes'], why: 'It has to wait for day 8.' } },
+        { lines: [
+          'In year one, the animal is young.',
+          'In year two, it’s an adult.',
+          'Only cattle get a third year.',
+          'After that it’s ZAKEN {he:זָקֵן}, too old.',
+        ], check: { q: 'A goat is two and a half. Can it be a korban?', yes: 'No, it’s too old', no: ['Yes'], why: 'Only cattle get a third year.' } },
       ],
       journal: 'We may offer an animal from day 8. Usually we wait until day 30. Birthdays count to the hour of birth. The first year is for young animals, the second for adults. Only cattle get a third year. Zaken means too old to offer.' },
     mum: { who: 'Mevaker Shimon', title: 'A mum disqualifies', src: 'Vayikra 22:20',
-      lines: ['I am the mevaker, the inspector. Every animal passes my eyes before the gate.', 'A blind eye, a broken leg, a split ear: any MUM {he:מוּם} the Torah lists, and the animal is pasul, however fine its age.', '"Anything that has a blemish you shall not offer."'],
+      parts: [
+        { lines: [
+          'I’m the mevaker, the inspector.',
+          'I look for a MUM {he:מוּם}, a blemish: a blind eye, a broken leg, a split ear.',
+          'An animal with a mum can’t be a korban, at any age.',
+        ], check: { q: 'This ram is the right age, but his ear is split. Can he be brought?', yes: 'No', no: ['Yes'], why: 'A split ear is a mum.' } },
+      ],
       journal: 'Any mum (blemish) disqualifies an animal at any age: blind, broken limb, and the rest.' },
     four_kinds: { who: 'Kohen Nechunya', title: 'The four kinds', src: 'MK 1:2',
-      lines: [
-        'You know the animals. Now let’s learn the four main kinds of korban.',
-        'An OLAH is a burnt offering. Its meat goes up on the mizbeach.',
-        'A CHATAS is a sin offering. We’ll learn which mistakes call for one.',
-        'An ASHAM is a guilt offering. It has its own cases and comes from sheep.',
-        'A SHELAMIM is a peace offering. The person bringing it shares in the meal.',
-        'Three more offerings belong to individuals: pesach, bechor and maaser.',
+      parts: [
+        { lines: [
+          'There are four main kinds of korban. Here are two.',
+          'An OLAH is a burnt offering. All its meat goes up on the mizbeach.',
+          'A CHATAS is a sin offering, for certain mistakes.',
+        ], check: { q: 'Which one goes up completely?', yes: 'The olah', no: ['The chatas'], why: 'A chatas is a sin offering.' } },
+        { lines: [
+          'An ASHAM is a guilt offering. It’s always a sheep.',
+          'A SHELAMIM is a peace offering. The person who brings it gets to eat from it.',
+          'Three more are only for individuals: pesach, bechor and maaser.',
+        ], check: { q: 'Which one does the owner eat from?', yes: 'The shelamim', no: ['The asham'], why: 'An asham is a guilt offering.' } },
       ],
       journal: 'Four kinds: olah, chatas, asham, shelamim. Plus three individual ones: pesach, bechor, maaser.' },
     olah_rules: { who: 'Kohen Yishmael', title: 'The olah', src: 'MK 1:8',
-      lines: ['An OLAH goes up entirely: it is flayed, cut, and then every piece burned on the mizbeach. Nobody eats it. Only the hide is ours, that is, the kohanim\'s.', 'All five species can be an olah.', 'A mammal must be MALE: a par or egel, an ayil or keves, a sa\'ir or gedi.', 'From birds, that is, an adult turtledove or a young pigeon, the olah can be male or female alike.'],
+      parts: [
+        { lines: [
+          'An OLAH is burned completely. Nobody eats it.',
+          'Only the hide is left, and it goes to the kohanim.',
+          'Any of the five kinds can be an olah.',
+          'Cattle, sheep and goats must be MALE. Birds can be male or female.',
+        ], check: { q: 'Can a parah be an olah?', yes: 'No, she’s female', no: ['Yes'], why: 'Cattle for an olah must be male.' } },
+      ],
       journal: 'Olah: entirely burned, hide to the kohanim. Animal olah is male only; bird olah either sex.' },
     chatat_rules: { who: 'Kohen Yishmael', title: 'The chatas', src: 'MK 1:15',
-      lines: ['A CHATAS is a sin-offering, a korban usually brought by someone who has done something wrong and needs "atonement."', 'Usually this is for an inadvertent sin that would carry kares if done deliberately.', 'For a standard chatas, an ordinary person brings a FEMALE in her FIRST YEAR from the flock.', 'The choices are a se\'iras izim or a kivsah, "a she-goat in her first year" or female lamb. No cattle, though.', 'A few special cases use birds instead. You will meet them in the Court of the Pilgrims.', 'But! That\'s only true for a regular person. The nasi brings a male goat in its first year (se\'ir izim), and the kohen gadol brings a par, a bull.', 'The fats of the CHATAS animal are burned, but most of the meat is eaten by male kohanim in the Azarah. They have only that one day and that night to finish eating it.'],
+      parts: [
+        { lines: [
+          'A CHATAS is for certain sins done by mistake.',
+          'These are sins that carry KARES when someone does them on purpose.',
+          'An ordinary person brings a FEMALE in her first year: a goat or a sheep.',
+          'Never cattle.',
+        ], check: { q: 'Which one works for a standard chatas?', yes: 'A kivsah', no: ['A keves', 'An eglah'], why: 'It has to be female, and never cattle.' } },
+        { lines: [
+          'Some people bring something else.',
+          'The NASI, the king, brings a male goat in its first year.',
+          'The kohen gadol brings a PAR, a bull.',
+          'In a few special cases it’s a bird. You’ll meet those later.',
+        ], check: { q: 'Who brings a male goat?', yes: 'The nasi', no: ['The kohen gadol'], why: 'The kohen gadol brings a bull.' } },
+        { lines: [
+          'The fats are burned on the mizbeach.',
+          'Male kohanim eat the meat of an ordinary chatas, in the Azarah.',
+          'They have that day and that night to finish.',
+        ], check: { q: 'How long do they have to eat it?', yes: 'One day and one night', no: ['Two days and one night'], why: 'They have to finish that same night.' } },
+      ],
       journal: 'Standard chatas of an individual: a female sheep or goat in its first year (kivsah or se\'irah), never cattle. Exceptions: nasi (first-year male goat), kohen mashiach (bull), kohen gadol on Yom Kippur (bull). Eaten by male kohanim in the Azarah, a day and a night.' },
     asham_rules: { who: 'Merchant Baruch', title: 'The asham', src: 'MK 1:10',
-      lines: ['Need an ASHAM? Then you need a SHEEP, and a MALE one. Nothing else will do: no goat, no bull, no bird.', 'Most ashamos take a grown ram, an ayil. The nazir and the metzora bring a keves, a lamb.', 'It is kodshei kodashim: the kohanim eat it in the Azarah, for one day and one night.'],
+      parts: [
+        { lines: [
+          'Need an ASHAM? It has to be a MALE SHEEP.',
+          'No goats, no cattle, no birds.',
+          'Usually it’s an ayil. A nazir or a metzora brings a keves.',
+          'Male kohanim eat it in the Azarah, for one day and one night.',
+        ], check: { q: 'Which one can be an asham?', yes: 'An ayil', no: ['A sa\'ir', 'A par'], why: 'It has to be a male sheep.' } },
+      ],
       journal: 'Asham: male sheep only (ayil for most; keves for nazir and metzora). Kodshei kodashim.' },
     shelamim_rules: { who: 'Devorah', title: 'The shelamim', src: 'MK 10:6',
-      lines: ['Mmm... Smell that? Our SHELAMIM, roasting. We eat it ourselves, anywhere in the city, anyone who is tahor.', 'We have two days, with one night in between, to eat a regular shelamim. But there is also a subcategory of shelamim, the TODAH, which comes with bread and must be eaten within one day and night.', 'Shelamim can be any mammal at all! I mean, from the animals that are kosher for sacrificing, at least: cattle, sheep or goats, male or female, young or adult. But never a bird.', 'The kohanim get the chazeh and the shok; the eimurin burn on the mizbeach; the rest is ours.'],
+      parts: [
+        { lines: [
+          'Mmm, smell that? Our SHELAMIM is roasting!',
+          'It can be cattle, a sheep or a goat. Male or female, young or grown.',
+          'But never a bird.',
+        ], check: { q: 'Can a rachel be a shelamim?', yes: 'Yes', no: ['No, it must be male'], why: 'A shelamim can be male or female.' } },
+        { lines: [
+          'The eimurin burn on the mizbeach. The kohanim get the CHAZEH and SHOK, the breast and thigh.',
+          'We eat the rest, anywhere in Yerushalayim. You just have to be TAHOR.',
+          'We have two days, with the night between.',
+          'A TODAH, a thanksgiving shelamim, gets only one day and one night.',
+        ], check: { q: 'How long do you have to eat a todah?', yes: 'One day and one night', no: ['Two days and one night'], why: 'That’s for a regular shelamim. A todah gets less time.' } },
+      ],
       journal: 'Shelamim: cattle/sheep/goats, male or female, no birds. Eaten anywhere in Yerushalayim by anyone tahor, two days and a night (todah: one day and a night). Kohanim get chazeh and shok.' },
     kedushah: { who: 'Levi Asaf', title: 'Two levels of holiness', src: 'MK 1:17',
-      lines: ['Every korban has a rank. KODSHEI KODASHIM {he:קָדְשֵׁי קָדָשִׁים}: the olos, the chataos, the ashamos, and the two shelamim lambs of Shavuos.', 'KODASHIM KALIM {he:קָדָשִׁים קַלִּים}: an individual\'s shelamim, the bechor, the maaser and the pesach.', 'Kodshei kodashim are slaughtered only NORTH of the mizbeach and eaten by male kohanim in the Azarah.', 'Kodashim kalim are slaughtered anywhere in the Azarah and eaten anywhere in Yerushalayim.', 'Who eats them? Shelamim and maaser: anyone tahor. A bechor: kohanim and their households. A pesach: only those registered for it, that night until midnight.'],
+      parts: [
+        { lines: [
+          'Some korbanos are holier than others.',
+          'KODSHEI KODASHIM {he:קָדְשֵׁי קָדָשִׁים} are the most holy: every olah, chatas and asham, and the two lambs of Shavuos.',
+          'KODASHIM KALIM {he:קָדָשִׁים קַלִּים} are less holy: a person’s shelamim, a bechor, maaser and pesach.',
+        ], check: { q: 'Which one is kodshei kodashim?', yes: 'An asham', no: ['A bechor'], why: 'A bechor is kodashim kalim.' } },
+        { lines: [
+          'Kodshei kodashim are slaughtered only NORTH of the mizbeach.',
+          'Male kohanim eat them in the Azarah. Nobody eats the olah.',
+          'Kodashim kalim are slaughtered anywhere in the Azarah, and eaten anywhere in Yerushalayim.',
+        ], check: { q: 'Where is a chatas slaughtered?', yes: 'North of the mizbeach', no: ['Anywhere in the Azarah'], why: 'A chatas is kodshei kodashim.' } },
+        { lines: [
+          'So who eats kodashim kalim?',
+          'Shelamim and maaser: anyone who is tahor.',
+          'A bechor: kohanim and their households.',
+          'A pesach: only the people registered for it, that night until midnight.',
+        ], check: { q: 'Who eats a bechor?', yes: 'Kohanim and their households', no: ['Anyone who is tahor'], why: 'That’s for shelamim and maaser.' } },
+      ],
       journal: 'Kodshei kodashim (olah, chatas, asham, Shavuos lambs): north; eaten by male kohanim in the Azarah. Kodashim kalim (shelamim, bechor, maaser, pesach): anywhere in the Azarah; eaten anywhere in the city. Shelamim and maaser: anyone tahor. Bechor: kohanim and their households. Pesach: only those registered for it, that night until midnight.' },
     eimurin: { who: 'Kohen Yishmael', title: 'Eimurin and the alyah', src: 'MK 1:18',
-      lines: ['For a chatas, asham or shelamim, certain parts burn on the mizbeach. We call them EIMURIN.', 'First, the fat on the innards. Add the two kidneys with their fat and the fat on the flanks.', 'Finally, add the lobe of the liver.', 'From a SHEEP, one more: the whole fat tail, the ALYAH {he:אַלְיָה}. Goats and cattle have no alyah.'],
+      parts: [
+        { lines: [
+          'Some parts of a chatas, asham or shelamim burn on the mizbeach. They’re called EIMURIN.',
+          'They are the fat inside and on the flanks, the two kidneys with their fat, and the lobe of the liver.',
+          'A SHEEP adds one more: its fat tail, the ALYAH {he:אַלְיָה}.',
+        ], check: { q: 'Which animal adds the alyah?', yes: 'A sheep', no: ['A goat', 'A cow'], why: 'The alyah is a sheep’s fat tail.' } },
+      ],
       journal: 'Eimurin: fat on the innards, two kidneys with their fat and the flank fat, lobe of the liver. Sheep add the alyah.' },
     tzibur: { who: 'Levi Asaf', title: 'What the community brings', src: 'MK 1:4',
-      lines: ['Who brings a korban? Sometimes one person. Sometimes the whole Jewish people. But the community brings only OLOS and CHATAOS.', 'The community never brings an asham.', 'The only communal shelamim are the two lambs brought on Shavuos.', 'And every communal korban is male: its chatas from a goat or a bull, its olah from a sheep or a bull.', 'Also, the community never brings any bird sacrifices.'],
+      parts: [
+        { lines: [
+          'Sometimes the whole Jewish people brings a korban together.',
+          'It’s an OLAH or a CHATAS, and it’s always male.',
+          'There’s one more: the two shelamim lambs of Shavuos.',
+          'The community never brings an asham, and never a bird.',
+        ], check: { q: 'Can the community bring an asham?', yes: 'Never', no: ['Yes'], why: 'It brings an olah or a chatas, and the two Shavuos lambs.' } },
+      ],
       journal: 'Community: only olah and chatas (plus the two Shavuos shelamim lambs). Never asham, never birds. All male.' },
     seals: { who: 'Mevaker Shimon', title: 'The seals of the Mikdash', src: 'Shekalim 5:3',
-      lines: ['Carry this seal with you. In the Mikdash they use four seals: EGEL, ZACHAR, GEDI, CHOTEI (and Ben Azzai counts five, because he splits CHOTEI into two).', 'Hold onto these seals, but it is ok if you do not yet understand why. For now, let this seal be a token of what you learned at my gate.'],
+      parts: [
+        { lines: [
+          'Keep this seal safe. In the Mikdash they used four: EGEL, ZACHAR, GEDI and CHOTEI.',
+          'You don’t need to know why yet.',
+        ] },
+      ],
       journal: 'The Mikdash\'s seals (Shekalim 5:3): egel, zachar, gedi, chotei (Ben Azzai: chotei dal, chotei ashir).' },
   };
 
@@ -324,8 +530,8 @@ window.Content = (function () {
   // player has heard, and a miss points back to the teacher.
   const LESSON_QUESTIONS = {
     five_species: ['q1_species_count', 'q1_mammals', 'q1_birds'],
-    calendar: ['q1_min_age', 'q1_lechatchilah', 'q1_hours_birthday', 'q1_zaken'],
-    ages: ['q1_exceptions30'],
+    calendar: ['q1_min_age', 'q1_lechatchilah', 'q1_zaken'],
+    ages: ['q1_exceptions30', 'q1_hours_birthday'],
     names_sheep: ['q1_keves', 'q1_ayil_from', 'q1_pilgas', 'q1_name_ram', 'q1_name_kivsah'],
     names_goats: ['q1_goat_second', 'q1_name_gedi'],
     names_cattle: ['q1_max_cattle', 'q1_max_tzon', 'q1_egel', 'q1_name_cow'],

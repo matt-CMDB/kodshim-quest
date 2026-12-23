@@ -53,10 +53,10 @@ window.Maps = (function () {
       { id: 'yoav', kind: 'shepherd2', x: 7, y: 21, dir: 'right', lesson: 'names_goats', name: 'Shepherd Yoav', wander: 1 },
       { id: 'nachum', kind: 'shepherd', x: 33, y: 10, dir: 'down', lesson: 'names_cattle', name: 'Cowherd Nachum', wander: 1 },
       { id: 'chanah', kind: 'woman', x: 32, y: 8, dir: 'down', lesson: 'birds', name: 'Bird-seller Chanah' },
-      { id: 'yair', kind: 'levi', x: 7, y: 34, dir: 'down', name: 'Yair, a fellow trainee', wander: 1, say: ['Elazar is inside if you need to rest. He always says the same thing: learn the names before the laws.', 'Talk to Rivka first, the one with the records next to the sign. Then you can talk to the shepherds by the pens who will each tell you about one kind of animal. Chanah at the stall up the road knows the birds.', 'The pilgrims on the road will stop you with questions if they see you. Press B to open your Sefer, even while they are asking.', 'Don\'t forget to do some exploring of your own in the tall grasses near the center of the Migrash! That\'s how you find the animals.'] },
+      { id: 'yair', kind: 'levi', x: 7, y: 34, dir: 'down', name: 'Yair, a fellow trainee', wander: 1 },
       { id: 'pilgrim_a', kind: 'pilgrim', x: 13, y: 9, dir: 'right', trainer: { name: 'Pilgrim Reuven', sight: 5, intro: 'You there! I am bringing an olah to the Mikdash. Do you even know what counts as fit? Let us see.', lose: 'Hm. You know the pastures well.', after: 'A mum disqualifies at any age. I check my animals twice now.', questions: ['q1_species_count', 'q1_min_age', 'q1_mum'] } },
       { id: 'pilgrim_b', kind: 'pilgrim2', x: 27, y: 22, dir: 'left', trainer: { name: 'Pilgrim Shimi', sight: 5, intro: 'A trainee of Elazar? He taught me too. Let me test what he taught you.', lose: 'Well answered. Elazar will be proud.', after: 'Day thirty-one of the second year. That is when a keves becomes an ayil.', questions: ['q1_pilgas', 'q1_max_tzon', 'q1_tor_age'] } },
-      { id: 'rivka', kind: 'woman2', x: 10, y: 33, dir: 'down', role: 'calendar', name: 'Rivka the record-keeper' },
+      { id: 'rivka', kind: 'woman2', x: 13, y: 26, dir: 'down', role: 'calendar', name: 'Rivka the record-keeper' },
       { id: 'boy_a', kind: 'boy', x: 29, y: 30, dir: 'left', trainer: { name: 'Shepherd boy Dan', sight: 4, intro: 'I know every animal in these fields! Bet you do not!', lose: 'Aww. You do know them.', after: 'Goats have no pilgas. Sheep do. I always mix that up.', questions: ['q1_goat_second', 'q1_name_ram', 'q1_lechatchilah'] } },
     ],
     animals: [

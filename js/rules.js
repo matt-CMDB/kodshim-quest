@@ -153,7 +153,7 @@ window.Rules = (function () {
     if (ans === 'species') {
       const opts = shuffle(['zaken', 'fit', 'young', 'species']).map(key =>
         ({ key, label: key === 'fit' ? 'Yes' : FIT[key].label }));
-      return { kind: 'fit', prompt: 'Is this animal fit for the mizbeach?', opts, answer: ans,
+      return { kind: 'fit', prompt: 'Can this animal be a korban?', opts, answer: ans,
         why: C.PASTURE_ONLY[a.species], src: FIT[ans].src, lesson: 'five_species' };
     }
     const bird = isBird(a.species);

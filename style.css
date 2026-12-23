@@ -275,25 +275,50 @@ b, strong { font-weight: 700; }
   .book-close { bottom: 2px; right: 2px; }
 }
 
-/* Keep the animal facts still while the frame and pixel pointer pulse. */
-#battle .info.flash { --pulses: 2; }
-#battle .info.flash.first-sighting { --pulses: 20; }
-#battle .info.flash::before, #battle .info.flash::after {
-  content: ''; position: absolute; pointer-events: none; opacity: 0;
-  animation: animalCue 1.5s ease-in-out var(--pulses);
+/* Animal details: spotlit for the introduction, then calm. After 30 idle seconds the scene dims,
+   the frame pulses and an arrow points at them until the next key or click (.flash). */
+#battle .veil { position: absolute; inset: 0; background: #070a18; opacity: 0; transition: opacity .35s; pointer-events: none; }
+#battle .veil.on { opacity: .72; }
+#battle.wild .veil { z-index: 1; }
+#battle.wild :is(.mon.enemy, .box) { z-index: 2; }
+#battle.wild .info.enemy { z-index: 3; font-size: 1.12em; }
+#battle.wild .info .tag { font-size: 1em; font-weight: 700; background-color: #46527c; }
+#battle.wild .info .tag.m { background-color: #2f74d0; }
+#battle.wild .info .tag.f { background-color: #c24a80; }
+#battle.wild .info .tag.warn { background-color: #d23f3a; }
+#battle.wild .info .lbl { font-size: .85em; }
+#battle .info.staged { z-index: 4; }
+#battle .info.flash { --pulses: infinite; animation: cuePanel .8s ease-in-out var(--pulses); transform-origin: left top; }
+#battle .info:is(.flash, .staged)::before {
+  content: ''; position: absolute; pointer-events: none;
+  inset: calc(-1 * var(--fb) - 7px);
+  border: 7px solid #ffe14d;
+  box-shadow: 0 0 0 3px #633919, 0 0 34px 14px #ffbd32;
 }
-#battle .info.flash::before {
-  inset: calc(-1 * var(--fb) - 4px);
-  border: 4px solid #ffe56a;
-  box-shadow: 0 0 0 2px #633919, 0 0 18px 5px #ffbd32db;
-}
+#battle .info.flash::before { opacity: 0; animation: cueFrame .8s ease-in-out var(--pulses); }
 #battle .info.flash::after {
-  width: 1.8em; height: 1.6em; top: calc(100% + var(--fb) + 10px);
-  left: calc(50% - .9em); background: #ffe56a;
-  clip-path: polygon(40% 0,60% 0,60% 18%,80% 18%,80% 36%,100% 36%,100% 55%,65% 55%,65% 100%,35% 100%,35% 55%,0 55%,0 36%,20% 36%,20% 18%,40% 18%);
+  content: ''; position: absolute; pointer-events: none; opacity: 0;
+  width: 5em; height: 4em; left: calc(100% + var(--fb) + 16px); top: calc(50% - 2em);
+  background: #ffe14d; filter: drop-shadow(0 0 0 #633919) drop-shadow(0 3px 0 #633919) drop-shadow(0 0 10px #ffbd32);
+  clip-path: polygon(0 50%, 45% 0, 45% 28%, 100% 28%, 100% 72%, 45% 72%, 45% 100%);
+  animation: cueArrow .8s ease-in-out var(--pulses);
 }
-@keyframes animalCue { 0%, 100% { opacity: .22; } 25%, 50% { opacity: 1; } }
+@keyframes cuePanel { 50% { transform: scale(1.06); } }
+@keyframes cueFrame { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes cueArrow { 0%, 100% { opacity: 1; transform: translateX(28px); } 50% { opacity: 1; transform: none; } }
+@media (max-width: 819px), (max-height: 550px) {
+  #battle .info.flash::after { width: 3em; height: 2.5em; top: calc(50% - 1.25em); left: calc(100% + var(--fb) + 9px); }
+}
+/* Phones: a compact card, so the details never cover the question */
+@media (max-width: 600px) {
+  #battle.wild .info.enemy { font-size: 13px; max-width: 60%; min-width: 0; left: .8em; top: .8em; padding: .15em .35em .25em; }
+  #battle.wild .info .row, #battle.wild .info .lbl { display: none; }
+  #battle.wild .info .tags { margin-top: 0; }
+  #battle.wild .info .tag { line-height: 1.25; }
+  #battle .status .hearts img { width: 1.1em; height: 1.1em; }
+}
 @media (prefers-reduced-motion: reduce) {
+  #battle .info.flash { animation: none; }
   #battle .info.flash::before, #battle .info.flash::after { animation: none; opacity: 1; }
 }
 
@@ -403,7 +428,7 @@ b, strong { font-weight: 700; }
   #sefer .detail .sub { font-size: 13px; }
 }
 @media(max-width: 600px) {
-  #guide:not([hidden]) { font-size: 14px; display: grid; grid-template-columns: 1fr auto auto; height: 78px; }
+  #guide:not([hidden]) { font-size: 14px; display: grid; grid-template-columns: 1fr auto auto auto; height: 78px; }
   #guide span { grid-column: 1 / -1; text-align: center; }
   #guide button { padding: 5px 12px; }
   #sefer .page.left { flex-basis: 30%; }
@@ -466,3 +491,10 @@ b, strong { font-weight: 700; }
   #battle .opts:not(.cards):has(.good) .item:not(.good, .bad) { display: none; }
   #dlg .text { font-size: 15px; }
 }
+
+/* The hint line lights up once when the next step changes. */
+#guide span.new { animation: newgoal 1.6s ease-out; }
+@keyframes newgoal { 0%, 45% { color: #2a1c10; background: #ffd23f; box-shadow: 0 0 0 6px #ffd23f; } }
+#guide button[hidden] { display: none; }
+#dlg.top { bottom: auto; top: calc(92px * var(--ui)); }
+#ui:has(#dlg.top) #choice { bottom: auto; top: calc(232px * var(--ui)); }
