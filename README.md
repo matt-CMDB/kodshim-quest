@@ -23,10 +23,18 @@ Click a dialogue box to finish the current line, then click again to advance.
 Choose answers directly with the mouse. Click a wild animal peeking through the grass to approach it. The touch buttons use Z and X.
 
 Keyboard controls: arrows / WASD walk, Z / Space / Enter talk and confirm, X cancel
-(hold to run), Esc opens the menu, J opens the Lessons chapter of the Sefer even during tests.
+(hold to run), Esc opens the menu, B (Book) opens the Sefer even during tests.
+About one in five grass encounters features a chicken, duck, deer, gazelle or American buffalo. These have one fitness question and earn bonus Sefer pages outside the gate count.
 Gold books mark unread lessons. The arrows below the map point toward the next teacher or gate.
-With the Zachar seal, walk through the northern arch in the city to enter Level 3. Progress is
-saved in `localStorage` under `kodshim.quest.v1`.
+With the Zachar seal, walk through the northern arch in the city to enter Level 3. In a wild encounter the Sefer opens the corresponding lesson, which stays hidden until its teacher is heard. The Cases tab collects the six Level 3 stories as you learn them.
+In Level 3, hear the stories, then choose the right offerings for three pilgrims from picture cards before taking the test.
+A pilgrim's challenge allows one miss, and starts only after you have heard the lessons behind it. Every test goes back over what you missed.
+Every correct answer earns one point, including retries. The menu tracks correct and total answers.
+
+The title offers three local save slots. New Game uses a free slot or asks before replacing
+an occupied one. Save & Exit returns to the title. Loading resumes on the map, so an
+unfinished conversation or test starts over. Saves use localStorage keys `kodshim.quest.v1`,
+`kodshim.quest.v1.2` and `kodshim.quest.v1.3`. Older saves use slot 1 and begin at zero points.
 
 ## Layout
 

@@ -15,7 +15,7 @@ window.Game = (function () {
   const SAVE_KEY = 'kodshim.quest.v1';
 
   // ------------------------------------------------------------ state
-  const fresh = () => ({ map: 'home', x: 5, y: 6, dir: 'up', hp: 6, maxHp: 6, xp: 0, flags: {}, seen: {}, reg: {}, seals: [], journal: [], beaten: {}, taught: {}, music: true, musicLevel: 'medium', steps: 0, wins: 0, losses: 0, encounters: 0, moved: {} });
+  const fresh = () => ({ map: 'home', x: 5, y: 6, dir: 'up', hp: 6, maxHp: 6, points: 0, answered: 0, flags: {}, seen: {}, reg: {}, seals: [], journal: [], beaten: {}, taught: {}, music: true, musicLevel: 'medium', steps: 0, wins: 0, losses: 0, encounters: 0, helped: 0, missed: {}, moved: {} });
   let S = fresh();
   let map = null, npcs = [], anims = [], player = null, cam = { x: 0, y: 0 }, tick = 0;
   let mode = 'title';          // title | world | script
@@ -76,6 +76,15 @@ window.Game = (function () {
       return Object.assign({}, n, { tx: pos.x ?? n.x, ty: pos.y ?? n.y, px: (pos.x ?? n.x) * T, py: (pos.y ?? n.y) * T, dir: pos.dir || n.dir || 'down', moving: false, prog: 0, frame: 0, timer: Math.random() * 90, home: { x: n.x, y: n.y } });
     });
     anims = (map.animals || []).map(a => Object.assign({}, a, { tx: a.x, ty: a.y, px: a.x * T, py: a.y * T, dir: 'left', moving: false, prog: 0, timer: Math.random() * 120, home: { x: a.x, y: a.y } }));
+    // A teacher may have walked off their starting tile when the player saved.
+    if (isSolid(x, y, player)) {
+      const safe = Object.values(DIRS).map(d => [x+d.x, y+d.y]).find(([u,v]) =>
+        !isSolid(u,v,player) && !map.warps?.[u + ',' + v]);
+      if (safe) {
+        S.x = player.tx = safe[0]; S.y = player.ty = safe[1];
+        player.px = S.x * T; player.py = S.y * T;
+      }
+    }
     particles = []; emotes = [];
     clouds = map.outdoor ? [0, 1, 2].map(i => ({ x: Math.random() * map.w * T, y: Math.random() * map.h * T, r: 70 + Math.random() * 60, vx: .12 + Math.random() * .1, vy: .04 })) : [];
     snapCamera();
@@ -84,7 +93,7 @@ window.Game = (function () {
   }
 
   // ------------------------------------------------------------ input
-  const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right', KeyJ: 'journal', KeyZ: 'a', Space: 'a', Enter: 'a', KeyX: 'b', Backspace: 'b', Escape: 'start', Tab: 'start', ShiftLeft: 'run', ShiftRight: 'run' };
+  const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right', KeyB: 'book', PageDown: 'pageDown', PageUp: 'pageUp', KeyZ: 'a', Space: 'a', Enter: 'a', KeyX: 'b', Backspace: 'b', Escape: 'start', Tab: 'start', ShiftLeft: 'run', ShiftRight: 'run' };
   window.addEventListener('keydown', e => {
     const act = KEYMAP[e.code]; if (!act || e.ctrlKey || e.altKey || e.metaKey) return;
     e.preventDefault();
@@ -95,16 +104,10 @@ window.Game = (function () {
   window.addEventListener('keyup', e => { const act = KEYMAP[e.code]; if (act) keys[act] = false; });
   window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   let menuOpen = false;
-  async function journal() {
+  async function openBook() {
     menuOpen = true;
-    try {
-      const q = document.getElementById('battle') && window.Battle.run.current;
-      const chapter = q && q.id?.startsWith('q3_') && q.src.split(':')[0];
-      const relevant = q && S.journal.find(id => chapter
-        ? C.LESSONS[id].src.startsWith(chapter + ':')
-        : C.LESSONS[id].src === q.src);
-      await window.Sefer.open(3, relevant ? S.journal.indexOf(relevant) : Math.max(0, S.journal.length - 1));
-    } finally { menuOpen = false; }
+    try { await window.Sefer.open(); }
+    finally { menuOpen = false; }
   }
   const guide = document.getElementById('guide');
   const hint = guide.querySelector('span');
@@ -113,14 +116,15 @@ window.Game = (function () {
   }
   function press(act) {
     if (mode === 'world' && act !== 'run') destination = null;
-    if (act === 'journal') {
+    if (act === 'book') {
+      if (document.getElementById('startmenu')) { modal.at(-1)?.('book'); return; }
       if (mode === 'title') return;
-      if (!menuOpen) return journal();
+      if (!menuOpen) return openBook();
       if (!document.getElementById('sefer')) return;
       act = 'b';
     }
     // the main menu opens on any screen except the title; nothing underneath is interrupted
-    if (act === 'start' && mode !== 'title' && !menuOpen) { openMenu(); return; }
+    if (act === 'start' && mode !== 'title' && !menuOpen && !fadeEl.classList.contains('on')) { openMenu(); return; }
     const stack = modal.length ? modal : handlers;
     const h = stack[stack.length - 1];
     if (h) h(act);
@@ -262,14 +266,17 @@ window.Game = (function () {
     for (const s of S.seals) h += `<img class="seal" src="${SP.get('seal:' + s).toDataURL()}" title="${C.SEALS[s].en}">`;
     h += `<span class="area">${map ? esc(map.name) : ''}</span>`;
     hud.innerHTML = h;
+    document.getElementById('score').textContent = '★ ' + S.points + (S.points === 1 ? ' pt' : ' pts');
+    document.getElementById('score').title = S.points + ' correct out of ' + S.answered + ' answers';
     guide.hidden = mode === 'title';
   }
 
   const tasks = {
-    pasture: ['names_sheep', 'names_goats', 'names_cattle', 'birds'],
-    city: ['four_kinds', 'olah_rules', 'chatat_rules', 'asham_rules', 'shelamim_rules', 'kedushah'],
-    court: ['birth', 'rank', 'means'],
+    pasture: ['five_species', 'calendar', 'names_sheep', 'names_goats', 'names_cattle', 'birds', 'mum'],
+    city: ['four_kinds', 'olah_rules', 'chatat_rules', 'eimurin', 'asham_rules', 'shelamim_rules', 'kedushah', 'tzibur'],
+    court: ['birth', 'rank', 'means', 'nazir', 'metzora', 'meilah'],
   };
+  const HELP_GOAL = 3;   // pilgrims to serve correctly before the court test
   function unread(n) {
     return (n.lessons || [n.lesson || (n.role === 'calendar' && 'calendar')]).some(id => id && !S.taught[id]);
   }
@@ -277,9 +284,14 @@ window.Game = (function () {
     const dx = x - player.tx, dy = y - player.ty;
     return (dy < 0 ? '↑' : dy > 0 ? '↓' : '') + (dx < 0 ? '←' : dx > 0 ? '→' : '');
   }
+  function teacherOf(id) {
+    return npcs.find(n => n.lesson === id || n.lessons?.includes(id) || n.role === id) ||
+      (map.id === 'pasture' && id === 'five_species' ? { tx: 4, ty: 33, name: 'Elazar’s house' } : null);
+  }
   function objective() {
-    if (document.getElementById('sefer')) return '← → Chapters  ·  ↑ ↓ Entries  ·  X to close';
-    if (menuOpen) return '↑ ↓ Choose  ·  Enter select  ·  X back';
+    if (document.getElementById('sefer')) return '← → Chapters · ↑ ↓ Entries · Scroll or PgDn · X closes';
+    if (document.getElementById('help')) return 'Scroll to read · X returns to menu';
+    if (menuOpen) return '↑ ↓ Choose · Enter / Z select · X back';
     if (ui.querySelector('#choice, #battle .opts:not(.hidden)') && (!ui.querySelector('#battle') || window.Battle.run.current))
       return 'Click an option or use arrows and Enter / Z';
     if (busy) return 'Click or press Enter / Z to continue';
@@ -289,33 +301,67 @@ window.Game = (function () {
     const action = n ? 'Talk to ' + (n.name || n.trainer?.name || 'pilgrim') :
       ch === 'B' ? 'Study the boards' : ch === 's' ? 'Read sign' :
       ch === 'k' || (ch === 'm' && map.id === 'home') ? 'Read scrolls' : '';
+    if (map.id === 'home' && S.taught.five_species && (ch === 'm' || ch === 'k')) return '↓ Click the door to leave · Click scrolls to review';
+    if (n && n.lessons && unread(n)) return 'New · ' + C.LESSONS[n.lessons.find(id => !S.taught[id])].title + ' · Click or Enter';
+    if (n && unread(n)) return 'Gold book · New lesson from ' + n.name + ' · Click or Enter';
+    if (n && !n.role?.startsWith('gatekeeper') && (n.lesson || n.lessons || n.role === 'calendar')) return 'Review with ' + n.name + ' · Click or Enter';
     if (action) return 'Click or Enter / Z  ·  ' + action + (map.id === 'home' && S.taught.five_species ? '  ·  ↓ Exit' : '');
     if (map.id === 'home' && !S.taught.five_species) return direction(5,5) + ' Click the table or face it and press Enter / Z';
     if (!tasks[map.id]) return '↓ Leave through the door  ·  Arrows / WASD to walk';
     if (map.id === 'pasture' && S.seals.includes('egel')) return direction(19,3) + ' Sheep Gate  ·  Enter the city';
+    if (map.id === 'city' && S.seals.includes('gedi')) return 'Three seals earned · Explore or practice at the north gate';
     if (map.id === 'city' && S.seals.includes('zachar')) return direction(19,3) + ' Azarah gate  ·  Enter Level 3';
     if (map.id === 'court' && S.seals.includes('gedi')) return 'Three seals earned!  ·  Talk to Avner to practice';
     const ids = tasks[map.id], next = ids.find(id => !S.taught[id]);
     if (next) {
-      const teacher = npcs.find(n => n.lesson === next || n.lessons?.includes(next));
-      return direction(teacher.tx, teacher.ty) + ' ' + teacher.name + '  ·  ' + C.LESSONS[next].title;
+      const teacher = teacherOf(next);
+      const count = ids.filter(id => S.taught[id]).length;
+      return direction(teacher.tx, teacher.ty) + ' ' + teacher.name + ' · ' + C.LESSONS[next].title + ' · ' + count + '/' + ids.length;
     }
     if (map.id === 'pasture' && regCount() < 8) return 'Walk in tall grass  ·  ' + regCount() + '/8 names recorded';
+    if (map.id === 'court' && S.helped < HELP_GOAL) return 'Talk to the pilgrims and choose their offerings  ·  ' + S.helped + '/' + HELP_GOAL + ' helped';
     const keeper = npcs.find(n => n.role?.startsWith('gatekeeper'));
     return direction(keeper.tx, keeper.ty) + ' Ready for the test  ·  ' + keeper.name;
   }
 
   // ------------------------------------------------------------ progress helpers
-  function addXp() { /* no XP in this game */ }
+  function recordAnswer(correct) {
+    S.answered++;
+    if (correct) S.points++;
+    updateHud();
+    save();
+  }
   function damage(n = 1) { S.hp = Math.max(0, S.hp - n); updateHud(); }
   function healOne() { S.hp = Math.min(S.maxHp, S.hp + 1); updateHud(); }
   function heal() { S.hp = S.maxHp; updateHud(); }
   function markSeen(key) { if (!S.seen[key]) { S.seen[key] = true; } }
-  function register(key) { markSeen(key); if (!S.reg[key]) { S.reg[key] = Date.now(); return true; } return false; }
+  function register(key) { markSeen(key); if (!S.reg[key]) { S.reg[key] = Date.now(); save(); return true; } return false; }
   function regCount() { return C.ANIMAL_ORDER.filter(k => !C.ANIMALS[k].bonus && S.reg[k]).length; }
-  function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
-  function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
-  function load() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); if (d) S = Object.assign(fresh(), d); } catch (e) { /* ignore */ } }
+  // Keep the original key for slot one, including saves from earlier versions.
+  let slot = 1, saveWarning = false;
+  const slotKey = n => n === 1 ? SAVE_KEY : SAVE_KEY + '.' + n;
+  function save() {
+    if (!slot) return false;
+    try {
+      const snapshot = { ...S, savedAt: Date.now() };
+      if (!S.hp) Object.assign(snapshot, { map: 'home', x: 5, y: 6, dir: 'up', hp: S.maxHp });
+      localStorage.setItem(slotKey(slot), JSON.stringify(snapshot));
+      saveWarning = false;
+      return true;
+    } catch {
+      if (!saveWarning) toast('Saving unavailable. Keep this page open.');
+      saveWarning = true;
+      return false;
+    }
+  }
+  function readSlot(n) {
+    try {
+      const d = JSON.parse(localStorage.getItem(slotKey(n)));
+      if (!d) return null;
+      if (!window.Maps[d.map] || !Array.isArray(d.seals)) return { unavailable: true };
+      return Object.assign(fresh(), d);
+    } catch { return { unavailable: true }; }
+  }
 
   // ------------------------------------------------------------ scripts
   async function runScript(fn) {
@@ -343,7 +389,7 @@ window.Game = (function () {
     }
     if (!S.taught[id]) {
       S.taught[id] = true; S.journal.push(id);
-      toast('✎ Sefer · ' + L.title);
+      toast('Sefer · ' + (tasks.court.includes(id) ? 'Cases' : 'Lessons') + ' · ' + L.title);
       A.sfx('save');
     }
     save();
@@ -405,13 +451,13 @@ window.Game = (function () {
       <tr><th>Sheep</th><td class="y">♂ only</td><td class="y">♀ first year (kivsah)</td><td class="y">♂ only (ayil; keves for nazir, metzora)</td><td class="y">♂ or ♀</td></tr>
       <tr><th>Goats</th><td class="y">♂ only</td><td class="y">♀ first year (se'irah)</td><td class="n">no</td><td class="y">♂ or ♀</td></tr>
       <tr><th>Birds</th><td class="y">♂ or ♀</td><td class="y">in the cases the Torah names</td><td class="n">no</td><td class="n">no</td></tr></table>
-      <p>*An individual's chatas is a female in its first year ("ez bas shenasah", Bamidbar 15:27) and not cattle, except the nasi (male goat), the kohen mashiach (bull) and the kohen gadol on Yom Kippur (bull).</p>`,
+      <p>*An individual's standard chatas is a female in its first year ("ez bas shenasah", Bamidbar 15:27) and not cattle, except the nasi (first-year male goat), the kohen mashiach (bull) and the kohen gadol on Yom Kippur (bull).</p>`,
     kedushah: `<h3>Kodshei kodashim and kodashim kalim (1:17, 5:2, 10:3–10:7)</h3><table><tr><th></th><th>Kodshei kodashim</th><th>Kodashim kalim</th></tr>
       <tr><th>Which</th><td>olah, chatas, asham, the two Shavuos lambs</td><td>an individual's shelamim (and todah), bechor, maaser, pesach</td></tr>
       <tr><th>Shechitah</th><td>north of the mizbeach only</td><td>anywhere in the Azarah</td></tr>
-      <tr><th>Eaten by</th><td>male kohanim (olah: no one; hide to kohanim)</td><td>anyone tahor; kohanim get chazeh and shok of shelamim</td></tr>
+      <tr><th>Eaten by</th><td>male kohanim (olah: no one; hide to kohanim)</td><td>shelamim, maaser: anyone tahor (kohanim get chazeh and shok of shelamim)<br>bechor: kohanim and their households<br>pesach: only those registered for it</td></tr>
       <tr><th>Where</th><td>in the Azarah</td><td>anywhere in Yerushalayim</td></tr>
-      <tr><th>How long</th><td>that day and the night after</td><td>two days and a night (todah: a day and a night)</td></tr></table>
+      <tr><th>How long</th><td>that day and the night after</td><td>two days and a night (todah: a day and a night; pesach: that night until midnight)</td></tr></table>
       <p>Eimurin (burned on the mizbeach from chatas, asham, shelamim): the fat on the innards, the two kidneys with their fat and the flank fat, the lobe of the liver; from a sheep also the alyah.</p>`,
   };
 
@@ -438,6 +484,7 @@ window.Game = (function () {
     if (n.role === 'gatekeeper1') return gatekeeper1(n);
     if (n.role === 'gatekeeper2') return gatekeeper2(n);
     if (n.role === 'gatekeeper3') return gatekeeper3(n);
+    if (n.role === 'customer') return helpPilgrim();
     if (n.role === 'calendar') return teach('calendar', name);
     if (n.role === 'board') {
       await say('Welcome to the Beis Midrash. The boards hold what the teachers taught. Which would you like to see?', { name });
@@ -447,11 +494,13 @@ window.Game = (function () {
     }
     if (n.trainer) {
       if (S.beaten[n.id]) return say(n.trainer.after, { name: n.trainer.name });
+      const unheard = trainerNeeds(n);
+      if (unheard.length) return say(`I have some questions for you, but first learn from ${teachers(unheard)}. Then come back to me.`, { name: n.trainer.name });
       return trainerBattle(n);
     }
     if (n.lesson) return teach(n.lesson, name);
     if (n.lessons) {
-      const titles = n.lessons.map(id => C.LESSONS[id].title);
+      const titles = n.lessons.map(id => (S.taught[id] ? 'Review · ' : 'New · ') + C.LESSONS[id].title);
       await say('Shalom, trainee. What shall I teach you?', { name });
       const i = await choice([...titles, 'Nothing now']);
       if (i < titles.length) await teach(n.lessons[i], name);
@@ -460,15 +509,37 @@ window.Game = (function () {
     if (n.say) { for (const line of n.say) await say(line, { name, keep: true }); closeDlg(); }
   }
 
+  const teachers = ids => [...new Set(ids.map(id => C.LESSONS[id].who))].join(', ');
+  // A pilgrim challenges only once the lessons behind the questions have been heard.
+  const trainerNeeds = n => [...new Set(n.trainer.questions.map(id => R.byId(id).lesson))].filter(id => !S.taught[id]);
+  // After a test, name the lessons behind the misses.
+  async function reviewTip(res, name) {
+    const ids = [...new Set(res.missed)];
+    if (!ids.length) return;
+    await say('Look these up in your Sefer: ' + ids.map(id => C.LESSONS[id].title + ' (' + C.LESSONS[id].who + ')').join('; ') + '.', { name });
+  }
+  async function helpPilgrim() {
+    const heard = tasks.court.filter(id => S.taught[id]);
+    if (!heard.length) return say('I need help choosing my offering. Hear the stories of the people with gold books first, then come and find me.', { name: 'Pilgrim' });
+    const order = R.pilgrimCase(heard);
+    const res = await window.Battle.run({ type: 'case', arena: 'city', name: order.who.toUpperCase(), kind: order.who === 'The king' ? 'gadol' : R.WOMEN.includes(order.who) ? 'woman2' : 'pilgrim2', questions: order.questions, level: 3,
+      intro: 'The stall has four choices. Read each one, then pick the one that fits.' });
+    if (res.correct === res.total) {
+      S.helped++; save();
+      await say(S.helped === HELP_GOAL ? 'Exactly right! That makes three. If you have heard every story, Kohen Avner is ready for you.' : 'Exactly right! Thank you, trainee.', { name: 'Pilgrim' });
+    } else { save(); await say('Now I know which one to bring. Thank you! Ask another pilgrim and try again.', { name: 'Pilgrim' }); }
+  }
+
   async function mentor(n) {
     const name = 'Elazar HaKohen';
     if (!S.flags.intro) {
       await say('So you’re the new trainee! Click this box or press Enter / Z to turn the page.', { name, keep: true });
       await say('Click where you want to walk. Click a person to walk over and talk.', { name, keep: true });
       await say('You can also walk with the arrow keys. Face someone and press Enter / Z to talk.', { name, keep: true });
-      await say('Here’s your Sefer HaKorbanos. Name animals in the tall grass to fill its pages.', { name, keep: true });
-      await say('Gold books mark teachers. Click Sefer or press J to review Lessons, even during a test.', { name, keep: true });
-      await say('Start with the scroll on my table. Then go outside and meet the shepherds.', { name });
+      await say('Here’s your Sefer HaKorbanos. Register animals in the tall grass to unlock their portraits.', { name, keep: true });
+      await say('A gold book floats above someone with a new lesson. It disappears when you’ve heard all their lessons.', { name, keep: true });
+      await say('Press B for Book or click Sefer. Teachers fill in Lessons. Register animals to unlock their pages.', { name, keep: true });
+      await say('Check Seals to see what each gate requires. Start with the scroll on my table.', { name });
       S.flags.intro = true; save(); updateHud();
       return;
     }
@@ -476,10 +547,10 @@ window.Game = (function () {
     if (!S.taught.five_species) { await say('Have you read the scrolls yet? They are on my table and on the shelves.', { name }); return; }
     const rc = regCount();
     if (!S.seals.includes('egel')) {
-      if (rc < 8) await say(`Your Sefer holds ${rc} of 14 animal names. Keep walking the tall grass; the shepherds by the pens can teach you the rest. Press ESC and open the Sefer to see which names you have and which you are missing.`, { name });
+      if (rc < 8) await say(`Your Sefer holds ${rc} of 14 animal names. Keep walking the tall grass; the shepherds by the pens can teach you the rest. Press B to open the Sefer to see which names you have and which you are missing.`, { name });
       else await say('Your Sefer is filling well. Go to Shimon at the Sheep Gate and show him what you know.', { name });
     } else if (!S.seals.includes('zachar')) {
-      await say('You carry the Egel seal. In the city, Kohen Yishmael and Levi Asaf will teach you the four kinds of korban. Then the gate of the Azarah.', { name });
+      await say('You carry the Egel seal. Find Kohen Nechunya near the city entrance. He teaches the four kinds of korban.', { name });
     } else {
       await say(S.seals.includes('gedi') ? 'Three seals! You can always return to Avner to practice.' : 'Two seals! Walk through the north gate of the city to hear the stories of the pilgrims.', { name });
     }
@@ -488,18 +559,22 @@ window.Game = (function () {
   async function gatekeeper1(n) {
     const name = n.name;
     if (S.seals.includes('egel')) return say('The gate is open to you, trainee. Keep the seal close.', { name });
+    if (!S.taught.mum) {
+      await say('Halt. Nothing passes this gate uninspected, and no trainee passes untested. First, learn what I look for.', { name });
+      await teach('mum', name);
+    }
     const need = tasks.pasture.filter(id => !S.taught[id]);
     const rc = regCount();
     if (need.length || rc < 8) {
-      await say('Halt. Nothing passes this gate uninspected, and no trainee passes untested.', { name, keep: true });
-      if (need.length) await say(`You have not yet spoken to ${need.map(id => C.LESSONS[id].who).join(', ')}. Go and listen first.`, { name, keep: true });
+      if (need.length) await say(`Before I test you, learn from ${teachers(need)}.`, { name, keep: true });
       if (rc < 8) await say(`Your Sefer holds ${rc} names. Bring me at least eight. The tall grass is full of animals; go out to find and name them.`, { name, keep: true });
       closeDlg();
       return;
     }
     await say('So. Elazar\'s new trainee. Eight names and more in the Sefer, the shepherds all heard. Then let us see if you can inspect as I inspect.', { name, keep: true });
-    await say('Five questions, then three animals to inspect. Three mistakes and you go back to the pastures; fewer, and the gate is yours.', { name });
-    const qs = [...R.curatedSet(1, 5)];
+    if (!S.taught.ages) await say('Avigdor the Elder, in the cowherd\'s hut, knows more about ages. You can hear him first or start now.', { name, keep: true });
+    await say('Five questions, then three animals to inspect. Three mistakes end the test and cost one heart. We go back over anything you miss.', { name });
+    const qs = R.curatedSet(1, 5, S.taught, S.missed);
     const res = await window.Battle.run({ type: 'gate', arena: 'gate', name: 'MEVAKER SHIMON', kind: 'gadol', questions: qs, animals: 3, level: 1, intro: 'Mevaker Shimon wants to see your inspection!' });
     if (res.won) {
       S.seals.push('egel'); S.wins++; S.moved[n.id] = { x: 17, y: 4, dir: 'right' }; n.tx = 17; n.px = 17 * T; n.dir = 'right';
@@ -508,10 +583,11 @@ window.Game = (function () {
       await say('✦ You received the EGEL SEAL {he:עֵגֶל}!', { keep: true });
       closeDlg();
       await teach('seals', name);
-      await say('The gate is open. Beyond it, Yerushalayim. Find Kohen Yishmael in the market; he will teach you what the animals are FOR.', { name });
+      await say('The gate is open. Beyond it, Yerushalayim. Start with Kohen Nechunya near the city entrance.', { name });
       heal(); save();
     } else {
       await say('Not yet. Walk the pastures again, listen to the shepherds, and come back.', { name });
+      await reviewTip(res, name);
       if (S.hp <= 0) await faint(); else save();
     }
   }
@@ -521,45 +597,49 @@ window.Game = (function () {
     const need = tasks.city.filter(id => !S.taught[id]);
     if (need.length) {
       await say('The Azarah gate. Before I let you argue with a kohen about an animal, I want you to know the four kinds.', { name, keep: true });
-      await say(`Still missing: ${need.map(id => C.LESSONS[id].title).join('; ')}. Ask around the market and the Beis Midrash.`, { name });
+      await say(`Next, ask ${C.LESSONS[need[0]].who} about ${C.LESSONS[need[0]].title}. Follow the arrows below the map.`, { name });
       return;
     }
-    await say('You have been thorough. Then answer as a kohen on duty must: quickly and correctly. Eight questions; three mistakes and you go back to the Beis Midrash.', { name });
-    const qs = R.curatedSet(2, 6);
+    await say('Eight questions. Three mistakes end the test and cost one heart. We go back over anything you miss.', { name });
+    const qs = R.curatedSet(2, 6, S.taught, S.missed);
     const res = await window.Battle.run({ type: 'gate', arena: 'gate', name: 'KOHEN GAMLIEL', kind: 'gadol', questions: qs, generated: 2, level: 2, intro: 'Kohen Gamliel tests you at the gate of the Azarah!' });
     if (res.won) {
       S.seals.push('zachar'); S.wins++; A.sfx('fanfare'); updateHud();
       await say('Olah, chatas, asham, shelamim: you know them. Take the second seal.', { name, keep: true });
       await say('✦ You received the ZACHAR SEAL {he:זָכָר}!', { keep: true });
-      await say('Step through the arch just north of me. Three people in the court need your help choosing their offerings.', { name });
+      await say('Step through the arch just north of me. Listen to the stories in the court, then help the pilgrims choose their offerings.', { name });
       heal(); save();
     } else {
       await say('Go to the Beis Midrash, read the boards, and return.', { name });
+      await reviewTip(res, name);
       if (S.hp <= 0) await faint(); else save();
     }
   }
   async function gatekeeper3({ name }) {
     const missing = tasks.court.filter(id => !S.taught[id]);
-    if (missing.length) return say('Hear these stories first: ' + missing.map(id => C.LESSONS[id].who).join(', ') + '.', { name });
+    if (missing.length) return say('Hear these stories first: ' + teachers(missing) + '.', { name });
     const repeat = S.seals.includes('gedi');
-    await say('Nine cases. Three mistakes end the test. You can use your Sefer throughout.', { name });
-    if (await choice([repeat ? 'Practice again' : 'Take the test', 'Review first'])) return;
+    if (!repeat && S.helped < HELP_GOAL) return say(`Now put the stories to use. Help ${HELP_GOAL} pilgrims in this court without a mistake, then come to me. So far: ${S.helped}.`, { name });
+    await say('Nine cases: six offerings to choose and three questions. Three mistakes end the test and cost one heart. We go back over anything you miss.', { name });
     const result = await window.Battle.run({ type: 'gate', arena: 'gate', name: 'KOHEN AVNER', kind: 'gadol',
-      questions: R.curatedSet(3, 9), level: 3, intro: 'Kohen Avner unfolds the list of offerings.' });
+      questions: [...R.caseSet(tasks.court), ...R.curatedSet(3, 3, S.taught, S.missed)], level: 3, intro: 'Kohen Avner unfolds the list of offerings.' });
     if (result.won) {
       if (!repeat) S.seals.push('gedi');
       S.wins++; heal(); save(); A.sfx('fanfare');
       await say(repeat ? 'Well judged, trainee!' : 'You earned the GEDI SEAL {he:גדי}! All three seals are yours. You can practice here or return to the city through the south door.', { name });
-    } else if (!S.hp) await faint();
-    else { save(); await say('Review the three stories in your Sefer, then try again.', { name }); }
+    } else {
+      await say('Come back when you’re ready to try again.', { name });
+      await reviewTip(result, name);
+      if (!S.hp) await faint(); else save();
+    }
   }
   async function trainerBattle(n) {
     const tr = n.trainer;
     await say(tr.intro, { name: tr.name });
     const qs = tr.questions.map(id => R.byId(id));
-    const res = await window.Battle.run({ type: 'trainer', arena: map.id === 'city' ? 'city' : 'pasture', name: tr.name.toUpperCase(), kind: n.kind, questions: qs, level: map.encounters === 'l2' ? 2 : 1, intro: `${tr.name} challenges you!` });
+    const res = await window.Battle.run({ type: 'trainer', arena: map.id === 'city' ? 'city' : 'pasture', name: tr.name.toUpperCase(), kind: n.kind, questions: qs, maxStrikes: 2, level: map.encounters === 'l2' ? 2 : 1, intro: `${tr.name} challenges you!` });
     if (res.won) { S.beaten[n.id] = true; S.wins++; await say(tr.lose, { name: tr.name }); save(); }
-    else { n.cooldown = 480; await say('Come back when you have learned more. Go on, I will give you time.', { name: tr.name }); if (S.hp <= 0) await faint(); else save(); }
+    else { n.cooldown = 480; await say('Come back when you have learned more. Go on, I will give you time.', { name: tr.name }); await reviewTip(res, tr.name); if (S.hp <= 0) await faint(); else save(); }
   }
   // One visible animal at a time. A selected animal waits for the player.
   let sighting = null, peekDelay = 110;
@@ -585,7 +665,7 @@ window.Game = (function () {
     }
     if (!spots.length) { peekDelay = 45; return; }
     const { x, y } = R.pick(spots);
-    const animal = R.randomAnimal();
+    const animal = R.pastureAnimal();
     const kind = R.isBird(animal.species) ? 'bird' : animal.species;
     sighting = { x, y, animal, kind, age: 0 };
     spawnRustle(x*T + 8, y*T + 12);
@@ -596,7 +676,8 @@ window.Game = (function () {
     const dx = x*T - ox, dy = y*T - oy;
     const rise = Math.min(1, age / 20, (peekDuration - age) / 20);
     const lift = Math.round(((kind === 'bird' ? 12 : 10) + Math.sin(age / 14)) * rise);
-    const sprite = SP.get('small:' + kind + (player.tx > x ? ':r' : ':l'));
+    const sprite = C.PASTURE_ONLY[kind] ? window.Art.peek(kind, player.tx > x)
+      : SP.get('small:' + kind + (player.tx > x ? ':r' : ':l'));
     // Crop at the grass line, with a few foreground blades across the chest.
     g.save();
     g.beginPath(); g.rect(dx, dy - 6, T, T); g.clip();
@@ -612,7 +693,7 @@ window.Game = (function () {
     A.sfx('encounter');
     await flash(2);
     if (map.encounters === 'l1') {
-      const animal = seen || R.randomAnimal();
+      const animal = seen || R.pastureAnimal();
       const res = await window.Battle.run({ type: 'wild', arena: 'pasture', animal, level: 1 });
       if (res.registered) { /* toast shown in battle */ }
     } else {
@@ -738,7 +819,9 @@ window.Game = (function () {
     if (ch === '"' || ch === 'C') { A.sfx('rustle'); spawnRustle(player.px + 8, player.py + 14); }
     else if (ch === '=' || ch === '*') spawnDust(player.px + 8, player.py + 15);
     // warps
-    const wp = map.warps && map.warps[key];
+    let wp = map.warps?.[key];
+    if (wp?.map === 'home2') S.houseDoor = { x: player.tx, y: player.ty + 1 };
+    if (wp && map.id === 'home2' && S.houseDoor) wp = { ...wp, ...S.houseDoor };
     if (wp) {
       if (wp.requires && !S.seals.includes(wp.requires.replace('seal_', ''))) {
         runScript(async () => { await say(wp.locked); const back = { up: 'down', down: 'up', left: 'right', right: 'left' }[player.dir]; tryMove(player, back); });
@@ -756,7 +839,7 @@ window.Game = (function () {
     // trainers' line of sight
     for (const n of npcs) {
       if (!n.trainer || S.beaten[n.id] || n.cooldown > 0) continue;
-      if (inSight(n)) { runScript(() => trainerApproach(n)); return; }
+      if (inSight(n) && !trainerNeeds(n).length) { runScript(() => trainerApproach(n)); return; }
     }
     // encounters
     if (!destination?.sighting && TILE[ch] && TILE[ch].encounter && map.encounters && S.steps - lastEncounterStep > 3 && Math.random() < 0.16) {
@@ -798,8 +881,14 @@ window.Game = (function () {
     if (player && tick % 4 === 0) {
       const label = objective();
       if (hint.textContent !== label) hint.textContent = label;
+      const bookButton = guide.querySelector('[data-act=book]');
+      const bookLabel = ui.querySelector('#sefer') ? 'Close · B' : 'Sefer · B';
+      if (bookButton.textContent !== bookLabel) bookButton.textContent = bookLabel;
+      const menuButton = guide.querySelector('[data-act=start]');
+      const menuLabel = menuOpen ? 'Back · Esc' : 'Menu · Esc';
+      if (menuButton.textContent !== menuLabel) menuButton.textContent = menuLabel;
     }
-    if (!map || !player) return;
+    if (!map || !player || menuOpen) return;
     if (mode === 'world' && !busy && !modal.length && !menuOpen) {
       updateGrass();
       if (!player.moving) {
@@ -1041,37 +1130,116 @@ window.Game = (function () {
     try { await startMenu(); } catch (e) { console.error(e); }
     menuOpen = false;
   }
-  async function startMenu() {
-    const inBattle = !!document.getElementById('battle');
-    const box = el('div', 'panel'); box.id = 'startmenu';
-    const items = [['SEFER', 'animals, korbanos, seals, lessons', false], ['SAVE', inBattle ? 'not during a test' : 'write progress', inBattle], ['MUSIC: ' + A.level.toUpperCase(), 'off · low · medium · loud', false], ['HOW TO PLAY', 'controls and goals', false], ['CLOSE MENU', 'back to the game', false]];
-    const menu = el('div', 'menu'); box.appendChild(menu);
-    items.forEach(([t, d, dim], i) => menu.appendChild(el('div', 'item' + (i === 0 ? ' sel' : '') + (dim ? ' dim' : ''), `${t}<small>${d}</small>`)));
-    ui.appendChild(box);
-    let sel = 0; const its = [...menu.children];
-    const render = () => its.forEach((it, i) => it.classList.toggle('sel', i === sel));
-    its.forEach((it, i) => it.addEventListener('click', () => { sel = i; render(); press('a'); }));
-    const i = await new Promise(resolve => {
-      const pop = pushHandler(act => {
-        if (act === 'up') { sel = (sel + 4) % 5; render(); A.sfx('blip'); }
-        else if (act === 'down') { sel = (sel + 1) % 5; render(); A.sfx('blip'); }
-        else if (act === 'a') { pop(); A.sfx('confirm'); resolve(sel); }
-        else if (act === 'b' || act === 'start') { pop(); A.sfx('cancel'); resolve(4); }
-      }, true);
+  // Shared mouse, touch and keyboard behavior for title and pause menus.
+  function menuPick(menu, rows, cancel, modalMenu = false) {
+    menu.replaceChildren();
+    const items = rows.map(([title, desc]) => {
+      const item = el('div', 'item', esc(title) + (desc ? '<small>' + esc(desc) + '</small>' : ''));
+      menu.appendChild(item);
+      return item;
     });
-    box.remove();
-    if (i === 0) { S.flags.sefer_opened = true; updateHud(); await window.Sefer.open(); }
-    else if (i === 1) { if (inBattle) { toast('Finish the test first.'); } else { save(); A.sfx('save'); toast('Progress saved.'); } }
-    else if (i === 2) { const order = ['off', 'low', 'medium', 'loud']; const next = order[(order.indexOf(A.level) + 1) % order.length]; A.setLevel(next); S.musicLevel = next; S.music = next !== 'off'; save(); toast('Music: ' + next + '.'); if (next !== 'off' && map) A.play(map.music); }
-    else if (i === 3) await helpPanel();
+    let sel = 0;
+    const render = () => {
+      items.forEach((it, i) => it.classList.toggle('sel', i === sel));
+      items[sel].scrollIntoView({ block: 'nearest' });
+    };
+    render();
+    return new Promise(resolve => {
+      function choose(i) {
+        pop();
+        items.forEach(it => it.onclick = null);
+        A.ensure(); A.sfx(i === cancel ? 'cancel' : 'confirm');
+        resolve(i);
+      }
+      const pop = pushHandler(act => {
+        if (act === 'up' || act === 'down') {
+          sel = (sel + items.length + (act === 'up' ? -1 : 1)) % items.length;
+          render(); A.sfx('blip');
+        } else if (act === 'a') choose(sel);
+        else if (act === 'book' && modalMenu) choose(0);
+        else if ((act === 'b' || act === 'start') && cancel >= 0) choose(cancel);
+      }, modalMenu);
+      items.forEach((it, i) => it.onclick = () => choose(i));
+    });
+  }
+
+  function progressLine() {
+    if (!S.seals.includes('egel')) return 'Sheep Gate · ' + tasks.pasture.filter(id => S.taught[id]).length +
+      '/' + tasks.pasture.length + ' lessons · ' + Math.min(8, regCount()) + '/8 names';
+    if (!S.seals.includes('zachar')) return 'Azarah gate · ' + tasks.city.filter(id => S.taught[id]).length + '/' + tasks.city.length + ' lessons';
+    if (!S.seals.includes('gedi')) return 'Pilgrims · ' + tasks.court.filter(id => S.taught[id]).length + '/' + tasks.court.length + ' stories · ' + Math.min(HELP_GOAL, S.helped) + '/' + HELP_GOAL + ' helped';
+    return 'All three seals earned';
+  }
+
+  async function startMenu() {
+    const box = el('div', 'panel'); box.id = 'startmenu';
+    const stats = el('div', 'stats');
+    const menu = el('div', 'menu');
+    box.append(stats, menu);
+    ui.appendChild(box);
+    try {
+      while (true) {
+        const inTest = !!document.getElementById('battle');
+        stats.innerHTML = 'Slot ' + slot + ' · ' + S.points + ' correct / ' + S.answered + ' answered<br>' + progressLine();
+        const items = [
+          ['SEFER · B', 'Animals, korbanos, seals, lessons and cases'],
+          ['SAVE GAME', 'Save progress in slot ' + slot],
+          ['MUSIC · ' + A.level.toUpperCase(), 'Click to change volume'],
+          ['HOW TO PLAY', 'Controls, gold books, points and hearts'],
+          ['SAVE & EXIT', 'Return to the title screen'],
+          ['RESUME', 'Close menu · Esc or X'],
+        ];
+        const i = await menuPick(menu, items, 5, true);
+        if (i === 0) { box.remove(); await window.Sefer.open(); return; }
+        if (i === 1) {
+          if (save()) { A.sfx('save'); toast('Saved in slot ' + slot + (busy ? ' · Resume on the map' : '')); }
+          else toast('Save failed. Keep this page open.');
+          return;
+        }
+        if (i === 2) {
+          const order = ['off', 'low', 'medium', 'loud'];
+          const next = order[(order.indexOf(A.level) + 1) % order.length];
+          A.setLevel(next); S.musicLevel = next; S.music = next !== 'off'; save();
+          if (next !== 'off' && map && !inTest) A.play(map.music);
+          continue;
+        }
+        if (i === 3) {
+          box.hidden = true;
+          const action = await helpPanel();
+          if (action === 'book') { box.remove(); await window.Sefer.open(); return; }
+          box.hidden = false;
+          continue;
+        }
+        if (i === 4) {
+          if (busy) {
+            stats.textContent = 'Resume on the map. Points and completed lessons are saved.';
+            const exit = await menuPick(menu, [['KEEP PLAYING'], ['SAVE & EXIT', inTest ? 'Leave this encounter' : 'Leave this conversation']], 0, true);
+            if (!exit) return;
+          }
+          if (!save()) { toast('Save failed. Your game is still open.'); return; }
+          // Reload clears pending dialogue, animation and encounter handlers.
+          window.location.reload();
+        }
+        return;
+      }
+    } finally { box.remove(); }
   }
   async function helpPanel() {
-    const b = el('div', 'panel', '<b>How to play</b><br>Click to walk, talk, read or choose. Arrow keys / WASD move. Enter / Z or Space confirms. X cancels or runs while held. The touch pad uses Z to confirm and X to cancel. ESC: this menu, on any screen, even during a test.<br><br>Walk through the tall grass and name the animals you meet to fill your Sefer. Listen to the teachers (their lessons go into the Lessons chapter of your Sefer). Then face the kohen at the gate.<br><br>Hearts: in any test you may miss two questions. A third mistake ends the test and costs one heart. Three correct answers in one test earn a heart back. Entering a house restores all hearts. A test cannot be left once it starts, but the Sefer can be read during it.<br><br><span style="color:#6b4a1a">Click here or press Enter / Z to close.</span>');
-    b.id = 'board'; b.style.bottom = 'auto'; b.style.top = '50%'; b.style.transform = 'translate(-50%, -50%)'; b.style.width = 'min(700px, calc(100% - 48px))'; b.style.backgroundImage = `url(${window.Sefer.parchment()})`; b.style.backgroundSize = '512px 512px';
+    const b = el('div', 'panel', `<h3>How to play</h3>
+      <p><b>Walk and talk</b> · Click a destination or a person. Or walk with arrows / WASD, face someone and press Enter / Z. Hold X to run.</p>
+      <p><b>Gold book</b> · This teacher has a lesson you haven’t heard. The book disappears after their last new lesson.</p>
+      <p><b>Sefer · B for Book</b> · Register animals to fill their pages. Teachers unlock charts in Lessons. Level 3 stories go in Cases: hear them, then choose offerings for the pilgrims. Seals lists each goal and tracks your progress. Use the book during any question.</p>
+      <p><b>Grass</b> · Name sheep and cattle correctly to register them. For birds and goats, judge whether they can be offered.</p>
+      <p><b>Points</b> · Every correct answer earns one point, including practice and retries. Wrong answers never subtract points.</p>
+      <p><b>Hearts</b> · Wild animals and city crowds are practice. In a gate test, three misses cost a heart and end the test. A pilgrim’s challenge allows only one miss. Whatever you miss comes back at the end. Pass with three correct to regain a heart. Rest in a house to refill all hearts.</p>
+      <p><b>Save &amp; Exit</b> · Return to the title. Your save resumes on the map. An unfinished test or lesson starts over.</p>
+      <button>Back to menu · X</button>`);
+    b.id = 'help';
     ui.appendChild(b);
-    b.onclick = () => press('a');
-    await waitPress(['a', 'b', 'start'], true);
+    b.querySelector('button').onclick = () => press('b');
+    const action = await waitPress(['a', 'b', 'start', 'book'], true);
     b.remove();
+    return action;
   }
 
   // world-mode handler
@@ -1095,32 +1263,35 @@ window.Game = (function () {
     const place = (name, x, y) => { sh(x + 8, y + 15, 10, 4); ag.drawImage(SP.get(name), x, y); };
     place('small:sheep:l', cx - 130, 56); place('small:sheep:r', cx - 104, 62); place('small:goat:l', cx + 100, 58); place('small:cattle:r', cx + 52, 50); place('small:bird:l', cx - 60, 40);
     sh(cx + 2, 71, 12, 5); ag.drawImage(SP.person('player', 'down', 'stand'), cx - 6, 52); sh(cx - 22, 67, 12, 5); ag.drawImage(SP.person('kohen', 'side', 'stand', true), cx - 30, 48);
-    t.innerHTML = `<div class="logo"><span class="he">מַסַּע קָדָשִׁים</span>KODSHIM QUEST</div><div class="tag">Learn the basics, fill your Sefer, and pass through the gates to get to the Heichal.</div>`;
+    t.innerHTML = `<div class="logo"><span class="he">מַסַּע קָדָשִׁים</span>KODSHIM QUEST</div><div class="tag">Learn the animals, test your knowledge and earn three seals.</div>`;
     t.appendChild(art);
     const menu = el('div', 'menu');
-    const opts = hasSave() ? ['CONTINUE', 'NEW GAME'] : ['NEW GAME'];
-    opts.forEach((o, i) => menu.appendChild(el('div', 'item' + (i === 0 ? ' sel' : ''), o)));
     t.appendChild(menu);
-    t.appendChild(el('div', 'foot', 'Content Sources: Rambam, Hilchos Maaseh HaKorbanos ch. 1, 5, 10 · Vayikra · Mishnah Chullin 1:5, Shekalim 5:3'));
     ui.appendChild(t); updateHud();
-    let sel = 0; const its = [...menu.children];
-    const render = () => its.forEach((it, i) => it.classList.toggle('sel', i === sel));
-    its.forEach((it, i) => it.addEventListener('click', () => { sel = i; render(); press('a'); }));
-    const i = await new Promise(resolve => {
-      const pop = pushHandler(act => {
-        A.ensure();
-        if (act === 'up' || act === 'down') { sel = (sel + 1) % opts.length; render(); A.sfx('blip'); }
-        else if (act === 'a') { pop(); A.sfx('confirm'); resolve(sel); }
-      });
-    });
-    let newGame = opts[i] === 'NEW GAME';
-    if (newGame && hasSave()) {
-      const c = await choice(['Keep my save', 'Erase and start over'], { cancel: true, cancelIndex: 0 });
-      if (c === 0) newGame = false;
+    const slots = [1, 2, 3].map(n => ({ n, data: readSlot(n) }));
+    const saves = slots.filter(s => s.data && !s.data.unavailable)
+      .sort((a, b) => (b.data.savedAt || 0) - (a.data.savedAt || 0));
+    const empty = slots.find(s => !s.data);
+    const describe = ({ n, data }) => ['LOAD · SLOT ' + n,
+      window.Maps[data.map].name.split(':')[0] + ' · ' + data.seals.length + (data.seals.length === 1 ? ' seal' : ' seals') + ' · ' + data.points + ' pts'];
+    let chosen, newGame = false;
+    while (!chosen) {
+      const rows = saves.map(describe);
+      rows.push(['NEW GAME', empty ? 'Start in slot ' + empty.n : 'Choose a save to replace']);
+      const i = await menuPick(menu, rows, -1);
+      if (i < saves.length) { chosen = saves[i]; break; }
+      if (empty) { chosen = empty; newGame = true; break; }
+      if (!saves.length) { toast('Storage unavailable. Playing without saves.'); chosen = { n: 0 }; newGame = true; break; }
+      const replace = await menuPick(menu, [['BACK'], ...saves.map(s => ['REPLACE SLOT ' + s.n, describe(s)[1]])], 0);
+      if (replace && await menuPick(menu, [['KEEP SAVE'], ['ERASE SLOT ' + saves[replace-1].n, 'Start over in this slot']], 0)) {
+        chosen = saves[replace-1]; newGame = true;
+      }
     }
+    slot = chosen.n;
     await fadeOut();
     t.remove();
-    if (newGame) { S = fresh(); save(); } else load();
+    S = newGame ? fresh() : chosen.data;
+    if (newGame) save();
     A.setLevel(S.musicLevel || (S.music === false ? 'off' : 'medium'));
     loadMap(S.map, S.x, S.y, S.dir);
     mode = 'world'; updateHud(); resize();
@@ -1138,8 +1309,8 @@ window.Game = (function () {
   }
 
   return {
-    boot, get S() { return S; }, get map() { return map; }, say, choice, toast, board, sleep, fadeOut, fadeIn, flash, pushHandler, waitPress, press,
-    addXp, damage, healOne, heal, markSeen, register, regCount, save, updateHud, markup, esc, el, teach, T,
+    boot, tasks, get S() { return S; }, get map() { return map; }, say, choice, toast, board, sleep, fadeOut, fadeIn, flash, pushHandler, waitPress, press,
+    recordAnswer, damage, healOne, heal, markSeen, register, regCount, save, updateHud, markup, esc, el, teach, T,
     debug: { encounter: () => runScript(wildEncounter), warpTo: (m, x, y, d) => runScript(() => warp({ map: m, x, y, dir: d })), get busy() { return busy; } },
   };
 })();

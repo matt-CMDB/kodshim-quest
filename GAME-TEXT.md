@@ -14,14 +14,18 @@ Notes on reading it:
 
 ## 1. Title screen
 
-- `engine.js:1098`
+- `engine.js:1266`
   > מַסַּע קָדָשִׁים KODSHIM QUEST
-  > Learn the basics, fill your Sefer, and pass through the gates to get to the Heichal.
-- `engine.js:1101` CONTINUE
-- `engine.js:1101` NEW GAME
-- `engine.js:1104` Content Sources: Rambam, Hilchos Maaseh HaKorbanos ch. 1, 5, 10 · Vayikra · Mishnah Chullin 1:5, Shekalim 5:3
-- `engine.js:1118` Keep my save
-- `engine.js:1118` Erase and start over
+  > Learn the animals, test your knowledge and earn three seals.
+- `engine.js:1275` LOAD · SLOT
+- `engine.js:1280` NEW GAME
+- `engine.js:1280` Start in slot
+- `engine.js:1280` Choose a save to replace
+- `engine.js:1284` Storage unavailable. Playing without saves.
+- `engine.js:1285` REPLACE SLOT
+- `engine.js:1286` KEEP SAVE
+- `engine.js:1286` ERASE SLOT
+- `engine.js:1286` Start over in this slot
 
 ## 2. Elazar's house (the start)
 
@@ -31,41 +35,42 @@ Inside his house, where the game begins.
 
 First visit:
 
-- `engine.js:466` So you’re the new trainee! Click this box or press Enter / Z to turn the page.
-- `engine.js:467` Click where you want to walk. Click a person to walk over and talk.
-- `engine.js:468` You can also walk with the arrow keys. Face someone and press Enter / Z to talk.
-- `engine.js:469` Here’s your Sefer HaKorbanos. Name animals in the tall grass to fill its pages.
-- `engine.js:470` Gold books mark teachers. Click Sefer or press J to review Lessons, even during a test.
-- `engine.js:471` Start with the scroll on my table. Then go outside and meet the shepherds.
+- `engine.js:536` So you’re the new trainee! Click this box or press Enter / Z to turn the page.
+- `engine.js:537` Click where you want to walk. Click a person to walk over and talk.
+- `engine.js:538` You can also walk with the arrow keys. Face someone and press Enter / Z to talk.
+- `engine.js:539` Here’s your Sefer HaKorbanos. Register animals in the tall grass to unlock their portraits.
+- `engine.js:540` A gold book floats above someone with a new lesson. It disappears when you’ve heard all their lessons.
+- `engine.js:541` Press B for Book or click Sefer. Teachers fill in Lessons. Register animals to unlock their pages.
+- `engine.js:542` Check Seals to see what each gate requires. Start with the scroll on my table.
 
 Every later visit:
 
-- `engine.js:475` Enter here to rest and regain your strength. Your hearts have returned.
-- `engine.js:476` Have you read the scrolls yet? They are on my table and on the shelves.
-- `engine.js:479` Your Sefer holds {number of names} of 14 animal names. Keep walking the tall grass; the shepherds by the pens can teach you the rest. Press ESC and open the Sefer to see which names you have and which you are missing.
-- `engine.js:480` Your Sefer is filling well. Go to Shimon at the Sheep Gate and show him what you know.
-- `engine.js:482` You carry the Egel seal. In the city, Kohen Yishmael and Levi Asaf will teach you the four kinds of korban. Then the gate of the Azarah.
-- `engine.js:484` Three seals! You can always return to Avner to practice.
-- `engine.js:484` Two seals! Walk through the north gate of the city to hear the stories of the pilgrims.
+- `engine.js:546` Enter here to rest and regain your strength. Your hearts have returned.
+- `engine.js:547` Have you read the scrolls yet? They are on my table and on the shelves.
+- `engine.js:550` Your Sefer holds {number of names} of 14 animal names. Keep walking the tall grass; the shepherds by the pens can teach you the rest. Press B to open the Sefer to see which names you have and which you are missing.
+- `engine.js:551` Your Sefer is filling well. Go to Shimon at the Sheep Gate and show him what you know.
+- `engine.js:553` You carry the Egel seal. Find Kohen Nechunya near the city entrance. He teaches the four kinds of korban.
+- `engine.js:555` Three seals! You can always return to Avner to practice.
+- `engine.js:555` Two seals! Walk through the north gate of the city to hear the stories of the pilgrims.
 
 ### The scrolls
 
 On the table and the shelves in Elazar's house. The shelves in the Beis Midrash also teach this lesson if it has not been read yet.
 
-- `engine.js:627` A scroll lies open. Its heading reads: "The five species."
-- `engine.js:631` Scrolls of Vayikra and the Mishnah, well thumbed.
-- `engine.js:632` The scroll on the five species. Read it again?
-- `engine.js:633` Read it again
-- `engine.js:633` Not now
+- `engine.js:708` A scroll lies open. Its heading reads: "The five species."
+- `engine.js:712` Scrolls of Vayikra and the Mishnah, well thumbed.
+- `engine.js:713` The scroll on the five species. Read it again?
+- `engine.js:714` Read it again
+- `engine.js:714` Not now
 
 **Lesson: The five species** (taught by the scrolls in Elazar's house)
 
-- `content.js:154` Of every creature alive, the Torah lets only FIVE onto the mizbeach.
+- `content.js:180` Of every creature alive, the Torah lets only FIVE onto the mizbeach.
 - `…` Three from the herd and flock: cattle {he:בָּקָר}, sheep {he:כְּבָשִׂים} and goats {he:עִזִּים}.
 - `…` And two birds: turtledoves {he:תּוֹרִים} and young pigeons {he:בְּנֵי יוֹנָה}.
 - `…` No deer, no chicken, no dove but these. Five. Remember it.
-- `content.js:155` *Sefer summary:* Five species only: cattle, sheep, goats, turtledoves, young pigeons.
-- `content.js:153` *Lesson title:* The five species
+- `content.js:181` *Sefer summary:* Five species only: cattle, sheep, goats, turtledoves, young pigeons.
+- `content.js:179` *Lesson title:* The five species
 
 ## 3. Migrash: the pastures by Sha'ar HaTzon
 
@@ -77,7 +82,7 @@ Just outside Elazar's door, by the house sign.
 
 **Lesson: Counting an animal's age** (taught by Rivka the record-keeper)
 
-- `content.js:173` Let’s mark the important dates on my calendar.
+- `content.js:199` Let’s mark the important dates on my calendar.
 - `…` From day eight, we may bring the animal as a korban.
 - `…` Usually we wait a month, until day thirty.
 - `…` In its first year, the animal is young.
@@ -85,13 +90,13 @@ Just outside Elazar's door, by the house sign.
 - `…` The second year is its adult year.
 - `…` Cattle get a third year, too.
 - `…` Once an animal is too old to offer, we call it zaken.
-- `content.js:182` *Sefer summary:* We may offer an animal from day 8. Usually we wait until day 30. Birthdays count to the hour of birth. The first year is for young animals, the second for adults. Only cattle get a third year. Zaken means too old to offer.
-- `content.js:171` *Lesson title:* Counting an animal's age
+- `content.js:208` *Sefer summary:* We may offer an animal from day 8. Usually we wait until day 30. Birthdays count to the hour of birth. The first year is for young animals, the second for adults. Only cattle get a third year. Zaken means too old to offer.
+- `content.js:197` *Lesson title:* Counting an animal's age
 
 
 **The calendar board** (fills in during her lesson):
 
-- `engine.js:371`
+- `engine.js:417`
   > **calendar:** Rivka’s calendar
   > First month
   > Day 8 — Allowed
@@ -107,7 +112,7 @@ Outside Elazar's house.
 
 - `maps.js:56` Elazar is inside if you need to rest. He always says the same thing: learn the names before the laws.
 - `maps.js:56` Talk to Rivka first, the one with the records next to the sign. Then you can talk to the shepherds by the pens who will each tell you about one kind of animal. Chanah at the stall up the road knows the birds.
-- `maps.js:56` The pilgrims on the road will stop you with questions if they see you. Press ESC any time to look at your Sefer, even while they are asking.
+- `maps.js:56` The pilgrims on the road will stop you with questions if they see you. Press B to open your Sefer, even while they are asking.
 - `maps.js:56` Don't forget to do some exploring of your own in the tall grasses near the center of the Migrash! That's how you find the animals.
 
 #### Shepherd Tziviya
@@ -116,12 +121,12 @@ By the sheep pen, on the west side of the pasture.
 
 **Lesson: Keves, ayil and the pilgas** (taught by Shepherd Tziviya)
 
-- `content.js:157` See my flock? A male in its first year is a KEVES {he:כֶּבֶשׂ}. A female: KIVSAH {he:כִּבְשָׂה} or KISBAH {he:כִּשְׂבָּה}.
+- `content.js:183` See my flock? A male in its first year is a KEVES {he:כֶּבֶשׂ}. A female: KIVSAH {he:כִּבְשָׂה} or KISBAH {he:כִּשְׂבָּה}.
 - `…` When the Torah says AYIL {he:אַיִל}, it means a male in its SECOND year... but not right away.
 - `…` For the first thirty days of the second year he is a PILGAS {he:פִּלְגָּס}: no longer a keves, not yet an ayil, fit as neither!
 - `…` From day thirty-one of the second year: an ayil. A grown female we call a RACHEL {he:רָחֵל}. In English, by the way, a RACHEL is called a "ewe," which is pronounced like "you."
-- `content.js:158` *Sefer summary:* Keves/kivsah = first year. Ayil = male from day 31 of second year. Days 1–30 of year two = pilgas, fit as neither. Rachel = grown ewe.
-- `content.js:156` *Lesson title:* Keves, ayil and the pilgas
+- `content.js:184` *Sefer summary:* Keves/kivsah = first year. Ayil = male from day 31 of second year. Days 1–30 of year two = pilgas, fit as neither. Rachel = grown ewe.
+- `content.js:182` *Lesson title:* Keves, ayil and the pilgas
 
 #### Shepherd Yoav
 
@@ -129,14 +134,13 @@ By the goat pen, below the sheep pen.
 
 **Lesson: Gedi and sa'ir** (taught by Shepherd Yoav)
 
-- `content.js:160` Goats are simpler than sheep. The Torah uses the term SE'IR IZIM {he:שְׂעִיר עִזִּים} or the like, such as EZ {he:עֵז} or SA'IR {he:שָׂעִיר}, for pretty much any goat.
+- `content.js:186` Goats are simpler than sheep. When the Torah says SE'IR IZIM {he:שְׂעִיר עִזִּים}, it means a male in its first year.
 - `…` In English, a young goat is called a 'kid', or in Hebrew, a GEDI {he:גְּדִי}. A female would be called a GEDIYAH {he:גְּדִיָּה}.
 - `…` And don't forget, when I say "young," I mean in its first year. Make sure you get Rivka's calendar to keep track of all the timing!
 - `…` In the second year the male is a SA'IR {he:שָׂעִיר}, some say TAYISH {he:תַּיִשׁ}. This starts right after their first birthday.
-- `…` And the grown female is also just an EZ {he:עֵז} or SE'IRAS IZIM {he:שְׂעִירַת עִזִּים}.
-- `…` Ok, maybe not so simple. But still easier than sheep!
-- `content.js:161` *Sefer summary:* Gedi / gediyah (se'irah) = first year. Sa'ir (tayish) = all of second year, no pilgas. Ez = she-goat.
-- `content.js:159` *Lesson title:* Gedi and sa'ir
+- `…` And the grown female is an EZ {he:עֵז}. No thirty days in between, no pilgas. I told you it was simpler!
+- `content.js:187` *Sefer summary:* Gedi / gediyah (se'irah) = first year. Sa'ir (tayish) = all of second year, no pilgas. Ez = she-goat.
+- `content.js:185` *Lesson title:* Gedi and sa'ir
 
 #### Cowherd Nachum
 
@@ -144,12 +148,12 @@ By the cattle pen, on the east side.
 
 **Lesson: Egel and par** (taught by Cowherd Nachum)
 
-- `content.js:163` Big ones, eh? A calf in its first year: EGEL {he:עֵגֶל} if male, EGLAH {he:עֶגְלָה} if female.
+- `content.js:189` Big ones, eh? A calf in its first year: EGEL {he:עֵגֶל} if male, EGLAH {he:עֶגְלָה} if female.
 - `…` From the second year the male is a PAR {he:פַּר}, also called SHOR {he:שׁוֹר}. The grown female is a PARAH {he:פָּרָה}.
 - `…` Cattle stay fit longer than the flock: until THREE full years. Sheep and goats only until TWO.
 - `…` If one of the cattle is older than three years though, it is a ZAKEN {he:זָקֵן}, too old, and cannot be offered as a korban.
-- `content.js:164` *Sefer summary:* Egel/eglah = first year; par (shor)/parah = grown. Cattle fit until 3 full years; sheep and goats until 2. Older = zaken.
-- `content.js:162` *Lesson title:* Egel and par
+- `content.js:190` *Sefer summary:* Egel/eglah = first year; par (shor)/parah = grown. Cattle fit until 3 full years; sheep and goats until 2. Older = zaken.
+- `content.js:188` *Lesson title:* Egel and par
 
 #### Bird-seller Chanah
 
@@ -157,14 +161,14 @@ At her bird stall, north-east, near the gate.
 
 **Lesson: Torim and bnei yonah** (taught by Bird-seller Chanah)
 
-- `content.js:169` Birds go by LOOKS, not by their birthdays. We check on the neck feathers.
+- `content.js:195` Birds go by LOOKS, not by their birthdays. We check on the neck feathers.
 - `…` A turtledove {he:תּוֹר} is fit only once it is GROWN, after the feathers turn golden.
 - `…` A pigeon {he:בֶּן יוֹנָה} is the opposite: it is fit only while YOUNG, before the gold appears.
 - `…` And right at the start of the yellowing, both are unfit.
 - `…` Bird offerings can always be male or female, it doesn't matter.
 - `…` Also, ordinary blemishes do not disqualify a bird; only a missing limb, a dried wing or a blinded eye.
-- `content.js:170` *Sefer summary:* Turtledove: fit only grown (after tzihuv). Pigeon: fit only young (before tzihuv). Start of tzihuv: both unfit. Sex and ordinary blemishes do not matter for birds; a missing limb, dried wing or blinded eye does.
-- `content.js:168` *Lesson title:* Torim and bnei yonah
+- `content.js:196` *Sefer summary:* Turtledove: fit only grown (after tzihuv). Pigeon: fit only young (before tzihuv). Start of tzihuv: both unfit. Sex and ordinary blemishes do not matter for birds; a missing limb, dried wing or blinded eye does.
+- `content.js:194` *Lesson title:* Torim and bnei yonah
 
 #### Pilgrim Reuven
 
@@ -174,23 +178,23 @@ On the path north-west of the sheep pen. Spots you from 5 tiles away.
 
 Questions (shown in random order; the correct answer is marked ✓):
 
-- `content.js:236` **From how many species (mammals and birds) may a korban of a living creature be brought?**
+- `content.js:262` **From how many species (mammals and birds) may a korban of a living creature be brought?**
   - ✓ Five
   - ✗ Three
   - ✗ Seven
   - ✗ Two
   - *Explanation:* Five: cattle, sheep, goats, turtledoves and young pigeons.
-- `content.js:242` **From what age is an animal valid as a korban?**
+- `content.js:268` **From what age is an animal valid as a korban?**
   - ✓ From the eighth day
   - ✗ From the first day
   - ✗ From the thirtieth day
   - ✗ From one year
   - *Explanation:* Valid from day eight; although for most korbanot, ideally you'd wait for day thirty.
-- `content.js:251` **A ram in its second year has a broken leg. Is it fit?**
-  - ✓ No: a mum (blemish) disqualifies
+- `content.js:277` **A ram in its second year has a broken leg. Is it fit?**
+  - ✓ No: it has a blemish
   - ✗ No: it is too old
-  - ✗ Yes, for an olah
-  - ✗ Yes, for a shelamim
+  - ✗ Yes, but only as an olah
+  - ✗ Yes, but only as a shelamim
   - *Explanation:* "Anything that has a blemish you shall not offer."
 
 - `maps.js:57` *If you pass:* Hm. You know the pastures well.
@@ -204,19 +208,19 @@ East side of the pasture, south of the cattle pen. Spots you from 5 tiles away.
 
 Questions (shown in random order; the correct answer is marked ✓):
 
-- `content.js:249` **A male sheep is one year and twenty days old. What is it?**
+- `content.js:275` **A male sheep is one year and twenty days old. What is it?**
   - ✓ A pilgas
   - ✗ A keves
   - ✗ An ayil
   - ✗ A zaken
-  - *Explanation:* In the first thirty days of its second year it is a pilgas, and unfit to be brought as a korban.
-- `content.js:246` **Up to what age may sheep and goats be offered?**
+  - *Explanation:* In the first thirty days of its second year it is a pilgas: unfit as a keves and unfit as an ayil.
+- `content.js:272` **Up to what age may sheep and goats be offered?**
   - ✓ Two full years
   - ✗ Three full years
   - ✗ One year
   - ✗ Eighteen months
   - *Explanation:* The flock until two full years; beyond that it is zaken and is not offered.
-- `content.js:239` **When is a turtledove (tor) fit for the mizbeach?**
+- `content.js:265` **When is a turtledove (tor) fit for the mizbeach?**
   - ✓ Only when grown
   - ✗ Only when young
   - ✗ At any age
@@ -234,21 +238,21 @@ South-east of the pasture, on the way to the cowherd's hut. Spots you from 4 til
 
 Questions (shown in random order; the correct answer is marked ✓):
 
-- `content.js:250` **A male goat is one year and ten days old. What is it?**
+- `content.js:276` **A male goat is one year and ten days old. What is it?**
   - ✓ A sa'ir
   - ✗ A pilgas
   - ✗ A gedi
   - ✗ A zaken
   - *Explanation:* Goats have no pilgas: the whole second year it is called a sa'ir.
-- `content.js:255` **What is a grown male sheep called?**
+- `content.js:281` **What is a grown male sheep called?**
   - ✓ Ayil
   - ✗ Kisbah
   - ✗ Ez
   - ✗ Parah
   - *Explanation:* An ayil is a grown male sheep. Rachel is the ewe; kisbah (or kivsah) is a female in its first year.
-- `content.js:243` **An animal is 12 days old. May it be offered?**
-  - ✓ Valid, but lechatchilah wait until day 30
-  - ✗ Not at all until day 30
+- `content.js:269` **An animal is 12 days old. May it be offered?**
+  - ✓ Valid, but better to wait
+  - ✗ Not valid until day 30
   - ✗ Yes, with no reservation
   - ✗ Not until it is a year old
   - *Explanation:* From day eight it is valid, but for most sacrifices, one should ideally not offer an animal before day thirty, except for bechor, pesach and maaser.
@@ -262,11 +266,11 @@ Inside the cowherd's hut, south-east corner of the pasture.
 
 **Lesson: Eight days, thirty days, to the hour** (taught by Avigdor the Elder)
 
-- `content.js:166` An animal is fit from its EIGHTH day: "from the eighth day on it is acceptable".
+- `content.js:192` An animal is fit from its EIGHTH day: "from the eighth day on it is acceptable".
 - `…` But lechatchilah we wait until day THIRTY. The bechor, the pesach and the maaser are the exceptions: those may go up on day eight.
 - `…` And we count ages to the HOUR. One hour over the limit at the time of zerikah, and the korban is pasul!
-- `content.js:167` *Sefer summary:* Fit from day 8 (bedi'eved); lechatchilah from day 30, except bechor, pesach, maaser. Age is counted to the hour, through zerikah.
-- `content.js:165` *Lesson title:* Eight days, thirty days, to the hour
+- `content.js:193` *Sefer summary:* Fit from day 8 (bedi'eved); lechatchilah from day 30, except bechor, pesach, maaser. Age is counted to the hour, through zerikah.
+- `content.js:191` *Lesson title:* Eight days, thirty days, to the hour
 
 #### Signs
 
@@ -283,27 +287,28 @@ Inside the cowherd's hut, south-east corner of the pasture.
 
 At Sha'ar HaTzon, the gate at the top of the pasture.
 
-- `engine.js:490` The gate is open to you, trainee. Keep the seal close.
-- `engine.js:494` Halt. Nothing passes this gate uninspected, and no trainee passes untested.
-- `engine.js:495` You have not yet spoken to {teachers not yet heard}. Go and listen first.
-- `engine.js:496` Your Sefer holds {number of names} names. Bring me at least eight. The tall grass is full of animals; go out to find and name them.
-- `engine.js:500` So. Elazar's new trainee. Eight names and more in the Sefer, the shepherds all heard. Then let us see if you can inspect as I inspect.
-- `engine.js:501` Five questions, then three animals to inspect. Three mistakes and you go back to the pastures; fewer, and the gate is yours.
-- `engine.js:503` **name:** MEVAKER SHIMON
-- `engine.js:503` **intro:** Mevaker Shimon wants to see your inspection!
-- `engine.js:507` Well inspected! You have the eye. Take this.
-- `engine.js:508` ✦ You received the EGEL SEAL {he:עֵגֶל}!
-- `engine.js:511` The gate is open. Beyond it, Yerushalayim. Find Kohen Yishmael in the market; he will teach you what the animals are FOR.
-- `engine.js:514` Not yet. Walk the pastures again, listen to the shepherds, and come back.
+- `engine.js:561` The gate is open to you, trainee. Keep the seal close.
+- `engine.js:563` Halt. Nothing passes this gate uninspected, and no trainee passes untested. First, learn what I look for.
+- `engine.js:569` Before I test you, learn from {…}.
+- `engine.js:570` Your Sefer holds {number of names} names. Bring me at least eight. The tall grass is full of animals; go out to find and name them.
+- `engine.js:574` So. Elazar's new trainee. Eight names and more in the Sefer, the shepherds all heard. Then let us see if you can inspect as I inspect.
+- `engine.js:575` Avigdor the Elder, in the cowherd's hut, knows more about ages. You can hear him first or start now.
+- `engine.js:576` Five questions, then three animals to inspect. Three mistakes end the test and cost one heart. We go back over anything you miss.
+- `engine.js:578` **name:** MEVAKER SHIMON
+- `engine.js:578` **intro:** Mevaker Shimon wants to see your inspection!
+- `engine.js:582` Well inspected! You have the eye. Take this.
+- `engine.js:583` ✦ You received the EGEL SEAL {he:עֵגֶל}!
+- `engine.js:586` The gate is open. Beyond it, Yerushalayim. Start with Kohen Nechunya near the city entrance.
+- `engine.js:589` Not yet. Walk the pastures again, listen to the shepherds, and come back.
 
 The test itself: five questions drawn at random from the Level 1 question bank (section 9), then three animals to name and judge, generated the same way as the animals in the tall grass (section 7). Goats are only judged, not named. After you pass, Shimon gives this lesson:
 
 **Lesson: The seals of the Mikdash** (taught by Mevaker Shimon)
 
-- `content.js:218` Carry this seal with you. In the Mikdash they use four seals: EGEL, ZACHAR, GEDI, CHOTEI (and Ben Azzai counts five, because he splits CHOTEI into two).
+- `content.js:244` Carry this seal with you. In the Mikdash they use four seals: EGEL, ZACHAR, GEDI, CHOTEI (and Ben Azzai counts five, because he splits CHOTEI into two).
 - `…` Hold onto these seals, but it is ok if you do not yet understand why. For now, let this seal be a token of what you learned at my gate.
-- `content.js:219` *Sefer summary:* The Mikdash's seals (Shekalim 5:3): egel, zachar, gedi, chotei (Ben Azzai: chotei dal, chotei ashir).
-- `content.js:217` *Lesson title:* The seals of the Mikdash
+- `content.js:245` *Sefer summary:* The Mikdash's seals (Shekalim 5:3): egel, zachar, gedi, chotei (Ben Azzai: chotei dal, chotei ashir).
+- `content.js:243` *Lesson title:* The seals of the Mikdash
 
 ## 5. Yerushalayim: the market street
 
@@ -315,14 +320,14 @@ Just inside the city, by the entrance from the pasture.
 
 **Lesson: The four kinds** (taught by Kohen Nechunya)
 
-- `content.js:188` You know the animals. Now let’s learn the four main kinds of korban.
+- `content.js:214` You know the animals. Now let’s learn the four main kinds of korban.
 - `…` An OLAH is a burnt offering. Its meat goes up on the mizbeach.
 - `…` A CHATAS is a sin offering. We’ll learn which mistakes call for one.
 - `…` An ASHAM is a guilt offering. It has its own cases and comes from sheep.
 - `…` A SHELAMIM is a peace offering. The person bringing it shares in the meal.
 - `…` Three more offerings belong to individuals: pesach, bechor and maaser.
-- `content.js:195` *Sefer summary:* Four kinds: olah, chatas, asham, shelamim. Plus three individual ones: pesach, bechor, maaser.
-- `content.js:186` *Lesson title:* The four kinds
+- `content.js:221` *Sefer summary:* Four kinds: olah, chatas, asham, shelamim. Plus three individual ones: pesach, bechor, maaser.
+- `content.js:212` *Lesson title:* The four kinds
 
 #### Kohen Yishmael
 
@@ -332,32 +337,33 @@ Talking to them opens a menu of their lessons (section 6).
 
 **Lesson: The olah** (taught by Kohen Yishmael)
 
-- `content.js:197` An OLAH goes up entirely: it is flayed, cut, and then every piece burned on the mizbeach. Nobody eats it. Only the hide is ours, that is, the kohanim's.
+- `content.js:223` An OLAH goes up entirely: it is flayed, cut, and then every piece burned on the mizbeach. Nobody eats it. Only the hide is ours, that is, the kohanim's.
 - `…` All five species can be an olah.
 - `…` A mammal must be MALE: a par or egel, an ayil or keves, a sa'ir or gedi.
 - `…` From birds, that is, an adult turtledove or a young pigeon, the olah can be male or female alike.
-- `content.js:198` *Sefer summary:* Olah: entirely burned, hide to the kohanim. Animal olah is male only; bird olah either sex.
-- `content.js:196` *Lesson title:* The olah
+- `content.js:224` *Sefer summary:* Olah: entirely burned, hide to the kohanim. Animal olah is male only; bird olah either sex.
+- `content.js:222` *Lesson title:* The olah
 
 **Lesson: The chatas** (taught by Kohen Yishmael)
 
-- `content.js:200` A CHATAS is a sin-offering, a korban usually brought by someone who has done something wrong and needs "atonement."
+- `content.js:226` A CHATAS is a sin-offering, a korban usually brought by someone who has done something wrong and needs "atonement."
 - `…` Usually this is for an inadvertent sin that would carry kares if done deliberately.
-- `…` An ordinary person brings a FEMALE in her FIRST YEAR from the flock.
+- `…` For a standard chatas, an ordinary person brings a FEMALE in her FIRST YEAR from the flock.
 - `…` The choices are a se'iras izim or a kivsah, "a she-goat in her first year" or female lamb. No cattle, though.
-- `…` But! That's only true for a regular person. The nasi brings a male goat (sa'ir), and the kohen gadol brings a par, a bull.
+- `…` A few special cases use birds instead. You will meet them in the Court of the Pilgrims.
+- `…` But! That's only true for a regular person. The nasi brings a male goat in its first year (se'ir izim), and the kohen gadol brings a par, a bull.
 - `…` The fats of the CHATAS animal are burned, but most of the meat is eaten by male kohanim in the Azarah. They have only that one day and that night to finish eating it.
-- `content.js:201` *Sefer summary:* Chatas of an individual: a female sheep or goat in its first year (kivsah or se'irah), never cattle. Exceptions: nasi (male goat), kohen mashiach (bull), kohen gadol on Yom Kippur (bull). Eaten by male kohanim in the Azarah, a day and a night.
-- `content.js:199` *Lesson title:* The chatas
+- `content.js:227` *Sefer summary:* Standard chatas of an individual: a female sheep or goat in its first year (kivsah or se'irah), never cattle. Exceptions: nasi (first-year male goat), kohen mashiach (bull), kohen gadol on Yom Kippur (bull). Eaten by male kohanim in the Azarah, a day and a night.
+- `content.js:225` *Lesson title:* The chatas
 
 **Lesson: Eimurin and the alyah** (taught by Kohen Yishmael)
 
-- `content.js:212` For a chatas, asham or shelamim, certain parts burn on the mizbeach. We call them EIMURIN.
+- `content.js:238` For a chatas, asham or shelamim, certain parts burn on the mizbeach. We call them EIMURIN.
 - `…` First, the fat on the innards. Add the two kidneys with their fat and the fat on the flanks.
 - `…` Finally, add the lobe of the liver.
 - `…` From a SHEEP, one more: the whole fat tail, the ALYAH {he:אַלְיָה}. Goats and cattle have no alyah.
-- `content.js:213` *Sefer summary:* Eimurin: fat on the innards, two kidneys with their fat and the flank fat, lobe of the liver. Sheep add the alyah.
-- `content.js:211` *Lesson title:* Eimurin and the alyah
+- `content.js:239` *Sefer summary:* Eimurin: fat on the innards, two kidneys with their fat and the flank fat, lobe of the liver. Sheep add the alyah.
+- `content.js:237` *Lesson title:* Eimurin and the alyah
 
 #### Levi Asaf
 
@@ -367,22 +373,23 @@ Talking to them opens a menu of their lessons (section 6).
 
 **Lesson: Two levels of holiness** (taught by Levi Asaf)
 
-- `content.js:209` Every korban has a rank. KODSHEI KODASHIM {he:קָדְשֵׁי קָדָשִׁים}: the olos, the chataos, the ashamos, and the two shelamim lambs of Shavuos.
+- `content.js:235` Every korban has a rank. KODSHEI KODASHIM {he:קָדְשֵׁי קָדָשִׁים}: the olos, the chataos, the ashamos, and the two shelamim lambs of Shavuos.
 - `…` KODASHIM KALIM {he:קָדָשִׁים קַלִּים}: an individual's shelamim, the bechor, the maaser and the pesach.
 - `…` Kodshei kodashim are slaughtered only NORTH of the mizbeach and eaten by male kohanim in the Azarah.
-- `…` Kodashim kalim: slaughtered anywhere in the Azarah, and can be eaten anywhere in Yerushalayim.
-- `content.js:210` *Sefer summary:* Kodshei kodashim (olah, chatas, asham, Shavuos lambs): north; eaten by male kohanim in the Azarah. Kodashim kalim (shelamim, bechor, maaser, pesach): anywhere in the Azarah; eaten anywhere in the city.
-- `content.js:208` *Lesson title:* Two levels of holiness
+- `…` Kodashim kalim are slaughtered anywhere in the Azarah and eaten anywhere in Yerushalayim.
+- `…` Who eats them? Shelamim and maaser: anyone tahor. A bechor: kohanim and their households. A pesach: only those registered for it, that night until midnight.
+- `content.js:236` *Sefer summary:* Kodshei kodashim (olah, chatas, asham, Shavuos lambs): north; eaten by male kohanim in the Azarah. Kodashim kalim (shelamim, bechor, maaser, pesach): anywhere in the Azarah; eaten anywhere in the city. Shelamim and maaser: anyone tahor. Bechor: kohanim and their households. Pesach: only those registered for it, that night until midnight.
+- `content.js:234` *Lesson title:* Two levels of holiness
 
 **Lesson: What the community brings** (taught by Levi Asaf)
 
-- `content.js:215` Who brings a korban? Sometimes one person. Sometimes the whole Jewish people. But the community brings only OLOS and CHATAOS.
+- `content.js:241` Who brings a korban? Sometimes one person. Sometimes the whole Jewish people. But the community brings only OLOS and CHATAOS.
 - `…` The community never brings an asham.
 - `…` The only communal shelamim are the two lambs brought on Shavuos.
 - `…` And every communal korban is male: its chatas from a goat or a bull, its olah from a sheep or a bull.
-- `…` Also, the community never brings any bird sacrifices. Birds are small; it wouldn't be right to have the whole nation sacrificing a cheap little bird!
-- `content.js:216` *Sefer summary:* Community: only olah and chatas (plus the two Shavuos shelamim lambs). Never asham, never birds. All male.
-- `content.js:214` *Lesson title:* What the community brings
+- `…` Also, the community never brings any bird sacrifices.
+- `content.js:242` *Sefer summary:* Community: only olah and chatas (plus the two Shavuos shelamim lambs). Never asham, never birds. All male.
+- `content.js:240` *Lesson title:* What the community brings
 
 #### Merchant Baruch
 
@@ -390,11 +397,11 @@ At the market of korbanos, west side.
 
 **Lesson: The asham** (taught by Merchant Baruch)
 
-- `content.js:203` Need an ASHAM? Then you need a SHEEP, and a MALE one. Nothing else will do: no goat, no bull, no bird.
+- `content.js:229` Need an ASHAM? Then you need a SHEEP, and a MALE one. Nothing else will do: no goat, no bull, no bird.
 - `…` Most ashamos take a grown ram, an ayil. The nazir and the metzora bring a keves, a lamb.
 - `…` It is kodshei kodashim: the kohanim eat it in the Azarah, for one day and one night.
-- `content.js:204` *Sefer summary:* Asham: male sheep only (ayil for most; keves for nazir and metzora). Kodshei kodashim.
-- `content.js:202` *Lesson title:* The asham
+- `content.js:230` *Sefer summary:* Asham: male sheep only (ayil for most; keves for nazir and metzora). Kodshei kodashim.
+- `content.js:228` *Lesson title:* The asham
 
 #### Devorah
 
@@ -402,12 +409,12 @@ Outside her kitchen, east side.
 
 **Lesson: The shelamim** (taught by Devorah)
 
-- `content.js:206` Mmm... Smell that? Our SHELAMIM, roasting. We eat it ourselves, anywhere in the city, anyone who is tahor.
+- `content.js:232` Mmm... Smell that? Our SHELAMIM, roasting. We eat it ourselves, anywhere in the city, anyone who is tahor.
 - `…` We have two days, with one night in between, to eat a regular shelamim. But there is also a subcategory of shelamim, the TODAH, which comes with bread and must be eaten within one day and night.
 - `…` Shelamim can be any mammal at all! I mean, from the animals that are kosher for sacrificing, at least: cattle, sheep or goats, male or female, young or adult. But never a bird.
 - `…` The kohanim get the chazeh and the shok; the eimurin burn on the mizbeach; the rest is ours.
-- `content.js:207` *Sefer summary:* Shelamim: cattle/sheep/goats, male or female, no birds. Eaten anywhere in Yerushalayim by anyone tahor, two days and a night (todah: one day and a night). Kohanim get chazeh and shok.
-- `content.js:205` *Lesson title:* The shelamim
+- `content.js:233` *Sefer summary:* Shelamim: cattle/sheep/goats, male or female, no birds. Eaten anywhere in Yerushalayim by anyone tahor, two days and a night (todah: one day and a night). Kohanim get chazeh and shok.
+- `content.js:231` *Lesson title:* The shelamim
 
 #### Pilgrim Yonah
 
@@ -417,24 +424,24 @@ West side of the market street. Spots you from 5 tiles away.
 
 Questions (shown in random order; the correct answer is marked ✓):
 
-- `content.js:263` **What happens to the flesh of an olah?**
+- `content.js:289` **What happens to the flesh of an olah?**
   - ✓ Entirely burned on the mizbeach
   - ✗ Eaten by the kohanim
   - ✗ Eaten by the owner and guests
   - ✗ Part is eaten by the owner, part by kohanim
   - *Explanation:* The olah goes up entirely; nothing is eaten. Only the hide goes to the kohanim.
-- `content.js:265` **What kind of (mammal) animal can be brought as an olah?**
+- `content.js:291` **What kind of (mammal) animal can be brought as an olah?**
   - ✓ Only a male
   - ✗ Only a sheep
   - ✗ Only a goat
   - ✗ Only a young animal (lamb, kid, or calf)
   - *Explanation:* An animal olah comes only from males, but different circumstances call for different species. A bird olah may be either sex.
-- `content.js:261` **What are the four kinds of korban?**
+- `content.js:287` **What are the four main kinds of korban?**
   - ✓ Olah, chatas, asham, shelamim
   - ✗ Olah, minchah, pesach, bechor
   - ✗ Chatas, asham, todah, minchah
   - ✗ Olah, chatas, pesach, maaser
-  - *Explanation:* Every korban, communal or individual, is one of these four.
+  - *Explanation:* These are the four main kinds. Pesach, bechor and maaser are three more that only individuals bring.
 
 - `maps.js:126` *If you pass:* Gotta remember those four! Thank you.
 - `maps.js:126` *Talking to them afterwards:* An olah is burned entirely. I nearly tried to take some home!
@@ -447,19 +454,19 @@ East side of the market street, lower down. Spots you from 5 tiles away.
 
 Questions (shown in random order; the correct answer is marked ✓):
 
-- `content.js:268` **An ordinary Yisrael who brings a chatas must use...**
+- `content.js:294` **An ordinary Yisrael who brings a standard chatas must use...**
   - ✓ A female sheep or goat in its first year
   - ✗ A male sheep in its first year
   - ✗ A male sheep after its first year
   - ✗ A female sheep or goat after its first year
   - *Explanation:* Every individual's chatas is female and not from cattle, and the Torah asks for "a she-goat in her first year": a se'iras izim or a kivsah.
-- `content.js:271` **From which animals may an asham be brought?**
+- `content.js:297` **From which animals may an asham be brought?**
   - ✓ Male sheep only
   - ✗ Male sheep or goats
   - ✗ Female sheep in its first year
   - ✗ Female goat in its first year
   - *Explanation:* The asham comes only from male sheep.
-- `content.js:274` **A pair of turtledoves CAN be brought as...**
+- `content.js:300` **A pair of turtledoves CAN be brought as...**
   - ✓ Olah of an individual
   - ✗ Shelamim of an individual
   - ✗ Olah of the community
@@ -477,19 +484,19 @@ In the middle of the market street. Spots you from 3 tiles away.
 
 Questions (shown in random order; the correct answer is marked ✓):
 
-- `content.js:276` **Where may shelamim be eaten?**
+- `content.js:302` **Where may shelamim be eaten?**
   - ✓ Anywhere in Yerushalayim
-  - ✗ Only in the Azarah
-  - ✗ Only in the owner's home
+  - ✗ Only inside the Azarah
+  - ✗ Only in the owner's own house
   - ✗ Only on the Har HaBayis
   - *Explanation:* Kodashim kalim are eaten anywhere in the city.
-- `content.js:277` **For how long may shelamim be eaten?**
+- `content.js:303` **For how long may shelamim be eaten?**
   - ✓ Two days and one night
   - ✗ One day and one night
   - ✗ Three days
   - ✗ Until midnight
   - *Explanation:* The day of slaughter, the night, and the next day until sunset.
-- `content.js:282` **Which are kodashim kalim?**
+- `content.js:308` **Which are kodashim kalim?**
   - ✓ Shelamim of an individual, bechor, maaser, pesach
   - ✗ Olah, chatas, asham
   - ✗ Only chatas and asham
@@ -497,7 +504,7 @@ Questions (shown in random order; the correct answer is marked ✓):
   - *Explanation:* An individual's shelamim, the bechor, the maaser and the pesach are the only kodashim kalim.
 
 - `maps.js:128` *If you pass:* Two days and a night. Plenty of time for guests.
-- `maps.js:128` *Talking to them afterwards:* Kodashim kalim: anywhere in the city, anyone who is tahor.
+- `maps.js:128` *Talking to them afterwards:* Shelamim: anywhere in the city, anyone who is tahor.
 
 ### Inside the houses
 
@@ -514,29 +521,29 @@ Inside the houses of the city.
 
 Inside the Beis Midrash, by the boards.
 
-- `engine.js:443` Welcome to the Beis Midrash. The boards hold what the teachers taught. Which would you like to see?
-- `engine.js:444` Names and ages
-- `engine.js:444` The four kinds
-- `engine.js:444` Holiness, place, time
-- `engine.js:444` Nothing now
+- `engine.js:490` Welcome to the Beis Midrash. The boards hold what the teachers taught. Which would you like to see?
+- `engine.js:491` Names and ages
+- `engine.js:491` The four kinds
+- `engine.js:491` Holiness, place, time
+- `engine.js:491` Nothing now
 
 **The boards** (the same three boards are on the wall of the Beis Midrash):
 
-- `engine.js:382`
+- `engine.js:428`
   > **four_kinds:** The four kinds
   > Olahעוֹלָה Burnt offering
   > Chatasחַטָּאת Sin offering
   > Ashamאָשָׁם Guilt offering
   > Shelamimשְׁלָמִים Peace offering
   > Individual offerings · Pesach, Bechor, Maaser
-- `engine.js:389`
+- `engine.js:435`
   > **five_species:** The five species
   > Cattle
   > Sheep
   > Goats
   > Turtledove
   > Young pigeon
-- `engine.js:396`
+- `engine.js:442`
   > **names:** Names and ages (Maaseh HaKorbanos 1:11, 1:14)
   > | Cattle | Sheep | Goats
   > ♂ first year | egel עֵגֶל | keves כֶּבֶשׂ | gedi / se'ir izim גְּדִי
@@ -547,22 +554,24 @@ Inside the Beis Midrash, by the boards.
   > Too old (zaken) | after 3 full years | after 2 full years | after 2 full years
   > Valid from day 8; lechatchilah from day 30 (not bechor, pesach, maaser). Hours count, through zerikah. Any mum: pasul.
   > Turtledove: fit only grown. Pigeon: fit only young. Start of tzihuv: both unfit. Birds: sex and ordinary blemishes do not matter; a missing limb, dried wing or blinded eye does.
-- `engine.js:403`
+- `engine.js:449`
   > **kinds:** The four kinds (Maaseh HaKorbanos 1:8–1:11, 1:15)
   > | Olah עוֹלָה | Chatas חַטָּאת | Asham אָשָׁם | Shelamim שְׁלָמִים
   > Cattle | ♂ only | not for an individual* | no | ♂ or ♀
   > Sheep | ♂ only | ♀ first year (kivsah) | ♂ only (ayil; keves for nazir, metzora) | ♂ or ♀
   > Goats | ♂ only | ♀ first year (se'irah) | no | ♂ or ♀
   > Birds | ♂ or ♀ | in the cases the Torah names | no | no
-  > *An individual's chatas is a female in its first year ("ez bas shenasah", Bamidbar 15:27) and not cattle, except the nasi (male goat), the kohen mashiach (bull) and the kohen gadol on Yom Kippur (bull).
-- `engine.js:409`
+  > *An individual's standard chatas is a female in its first year ("ez bas shenasah", Bamidbar 15:27) and not cattle, except the nasi (first-year male goat), the kohen mashiach (bull) and the kohen gadol on Yom Kippur (bull).
+- `engine.js:455`
   > **kedushah:** Kodshei kodashim and kodashim kalim (1:17, 5:2, 10:3–10:7)
   > | Kodshei kodashim | Kodashim kalim
   > Which | olah, chatas, asham, the two Shavuos lambs | an individual's shelamim (and todah), bechor, maaser, pesach
   > Shechitah | north of the mizbeach only | anywhere in the Azarah
-  > Eaten by | male kohanim (olah: no one; hide to kohanim) | anyone tahor; kohanim get chazeh and shok of shelamim
+  > Eaten by | male kohanim (olah: no one; hide to kohanim) | shelamim, maaser: anyone tahor (kohanim get chazeh and shok of shelamim)
+  > bechor: kohanim and their households
+  > pesach: only those registered for it
   > Where | in the Azarah | anywhere in Yerushalayim
-  > How long | that day and the night after | two days and a night (todah: a day and a night)
+  > How long | that day and the night after | two days and a night (todah: a day and a night; pesach: that night until midnight)
   > Eimurin (burned on the mizbeach from chatas, asham, shelamim): the fat on the innards, the two kidneys with their fat and the flank fat, the lobe of the liver; from a sheep also the alyah.
 
 #### Signs
@@ -580,16 +589,16 @@ Inside the Beis Midrash, by the boards.
 
 At the gate of the Azarah, top of the street.
 
-- `engine.js:520` The Zachar seal! Well earned. Step through the arch just north of me to meet the pilgrims.
-- `engine.js:523` The Azarah gate. Before I let you argue with a kohen about an animal, I want you to know the four kinds.
-- `engine.js:524` Still missing: {lessons not yet heard}. Ask around the market and the Beis Midrash.
-- `engine.js:527` You have been thorough. Then answer as a kohen on duty must: quickly and correctly. Eight questions; three mistakes and you go back to the Beis Midrash.
-- `engine.js:529` **name:** KOHEN GAMLIEL
-- `engine.js:529` **intro:** Kohen Gamliel tests you at the gate of the Azarah!
-- `engine.js:532` Olah, chatas, asham, shelamim: you know them. Take the second seal.
-- `engine.js:533` ✦ You received the ZACHAR SEAL {he:זָכָר}!
-- `engine.js:534` Step through the arch just north of me. Three people in the court need your help choosing their offerings.
-- `engine.js:537` Go to the Beis Midrash, read the boards, and return.
+- `engine.js:596` The Zachar seal! Well earned. Step through the arch just north of me to meet the pilgrims.
+- `engine.js:599` The Azarah gate. Before I let you argue with a kohen about an animal, I want you to know the four kinds.
+- `engine.js:600` Next, ask {…} about {…}. Follow the arrows below the map.
+- `engine.js:603` Eight questions. Three mistakes end the test and cost one heart. We go back over anything you miss.
+- `engine.js:605` **name:** KOHEN GAMLIEL
+- `engine.js:605` **intro:** Kohen Gamliel tests you at the gate of the Azarah!
+- `engine.js:608` Olah, chatas, asham, shelamim: you know them. Take the second seal.
+- `engine.js:609` ✦ You received the ZACHAR SEAL {he:זָכָר}!
+- `engine.js:610` Step through the arch just north of me. Listen to the stories in the court, then help the pilgrims choose their offerings.
+- `engine.js:613` Go to the Beis Midrash, read the boards, and return.
 
 The test itself: six questions drawn at random from the Level 2 question bank (section 9), then two generated Level 2 questions (section 8).
 
@@ -597,423 +606,588 @@ The test itself: six questions drawn at random from the Level 2 question bank (s
 
 #### Ezra the scribe
 
+In the Court of the Pilgrims, west side.
+
 **Lesson: A king and a shepherd** (taught by Ezra the scribe)
 
-- `content.js:140` Two messages arrived together. A shepherd and a king each owe the standard chatas for an inadvertent sin. I mixed up their orders!
-- `…` The shepherd may bring a female goat or a ewe lamb. The king, called a nasi here, must bring a male goat. Now I know whose goat is whose.
-- `content.js:142` *Sefer summary:* Standard chatas in these cases • Ordinary individual: female goat or ewe lamb. Nasi (king): male goat. See Vayikra 4:22–35.
-- `content.js:139` *Lesson title:* A king and a shepherd
+- `content.js:149` Two messages arrived together. A shepherd and a king each owe the standard chatas for an inadvertent sin. I mixed up their orders!
+- `…` The shepherd may bring a female goat or a ewe lamb. The king, called a nasi here, must bring a se'ir izim, a male goat in its first year. Now I know whose goat is whose.
+- `…` And rich or poor, a standard chatas stays the same. Only certain offerings change with what a person can afford.
+- `content.js:151` *Sefer summary:* Standard chatas in these cases • Ordinary individual: female goat or ewe lamb. Nasi (king): male goat in its first year. The standard chatas does not change with a person's means. See Vayikra 4:22–35.
+- `content.js:148` *Lesson title:* A king and a shepherd
 
 #### Natan
 
+In the Court of the Pilgrims, east side.
+
 **Lesson: An oath and an empty purse** (taught by Natan)
 
-- `content.js:144` I forgot my oath and broke it. The kohen says I owe a korban oleh veyored. The offering changes with what I can afford.
+- `content.js:153` I forgot my oath and broke it. The kohen says I owe a korban oleh veyored. The offering changes with what I can afford.
 - `…` If I can pay for a female goat or a ewe lamb, I bring it as a chatas. Otherwise I bring two turtledoves or two young pigeons, one chatas and one olah.
 - `…` What if even birds cost too much? Then I bring a tenth of an ephah of fine flour as a chatas. No oil or frankincense.
-- `content.js:147` *Sefer summary:* Oath case • Female goat or ewe lamb as chatas. If too costly, two turtledoves or two young pigeons (chatas + olah). If even birds cost too much, 1/10 ephah fine flour without oil or frankincense. Vayikra 5:4–13.
-- `content.js:143` *Lesson title:* An oath and an empty purse
+- `content.js:156` *Sefer summary:* Oath case • Female goat or ewe lamb as chatas. If too costly, two turtledoves or two young pigeons (chatas + olah). If even birds cost too much, 1/10 ephah fine flour without oil or frankincense. Vayikra 5:4–13.
+- `content.js:152` *Lesson title:* An oath and an empty purse
 
 #### Miriam
 
+In the Court of the Pilgrims, near the entrance.
+
 **Lesson: After childbirth** (taught by Miriam)
 
-- `content.js:149` My sister has finished her days of purification after childbirth. I came to help her choose two offerings.
+- `content.js:158` My sister has finished her days of purification after childbirth. I came to help her choose two offerings.
 - `…` She brings a lamb in its first year for an olah and a young pigeon or turtledove for a chatas.
 - `…` If she cannot afford the lamb, she brings two young pigeons or two turtledoves. One is an olah and one a chatas. There is no flour option here.
-- `content.js:152` *Sefer summary:* After childbirth • First-year lamb as olah + young pigeon or turtledove as chatas. If the lamb is too costly, two young pigeons or two turtledoves (olah + chatas). No flour option. Vayikra 12:6–8.
-- `content.js:148` *Lesson title:* After childbirth
+- `content.js:161` *Sefer summary:* After childbirth • First-year lamb as olah + young pigeon or turtledove as chatas. If the lamb is too costly, two young pigeons or two turtledoves (olah + chatas). No flour option. Vayikra 12:6–8.
+- `content.js:157` *Lesson title:* After childbirth
+
+#### Elkanah the nazir
+
+In the Court of the Pilgrims, north-west.
+
+**Lesson: The end of a nazir's term** (taught by Elkanah the nazir)
+
+- `content.js:163` My term as a nazir is over, and I stayed tahor all the way through. Now I bring three animals.
+- `…` A male lamb in its first year is my olah. A ewe lamb in her first year is my chatas. A ram is my shelamim.
+- `…` It is different for a nazir who became tamei from a dead body. He brings two turtledoves or two young pigeons, one chatas and one olah.
+- `…` He also brings a male lamb in its first year as an asham. Then he starts his count again.
+- `content.js:167` *Sefer summary:* Nazir who finished • Male first-year lamb (olah), first-year ewe lamb (chatas), ram (shelamim). Nazir who became tamei • Two turtledoves or two young pigeons (chatas + olah), and a male first-year lamb (asham). Bamidbar 6:9–14.
+- `content.js:162` *Lesson title:* The end of a nazir's term
+
+#### Gershon
+
+In the Court of the Pilgrims, north-east.
+
+**Lesson: A metzora comes back** (taught by Gershon)
+
+- `content.js:169` My tzaraas has healed. On the eighth day of my purification I bring my offerings.
+- `…` I bring two male lambs, one as an asham and one as an olah, and a ewe lamb in her first year as a chatas.
+- `…` If I could not afford all that, I would still need the male lamb for the asham.
+- `…` But two turtledoves or two young pigeons would replace the other animals, one as a chatas and one as an olah.
+- `content.js:173` *Sefer summary:* Metzora • Two male lambs (asham + olah) and a first-year ewe lamb (chatas). If that is too costly: one male lamb (asham) and two turtledoves or two young pigeons (chatas + olah). The asham is always a lamb. Vayikra 14:10–22.
+- `content.js:168` *Lesson title:* A metzora comes back
+
+#### Peretz
+
+In the Court of the Pilgrims, by the south-east tables.
+
+**Lesson: Something that belonged to the Mikdash** (taught by Peretz)
+
+- `content.js:175` I used something that belonged to the Mikdash. I had no idea! That is called me'ilah.
+- `…` I pay back what it was worth and add a fifth. And I bring a ram as an asham.
+- `…` It must be a true ram, an ayil: male, in his second year, and past the pilgas days.
+- `content.js:178` *Sefer summary:* Me'ilah (using holy property by mistake) • Repay the value plus a fifth, and bring a ram as an asham. Vayikra 5:15–16.
+- `content.js:174` *Lesson title:* Something that belonged to the Mikdash
 
 #### Kohen Avner
 
-- `engine.js:543` Hear these stories first: 
-- `engine.js:545` Nine cases. Three mistakes end the test. You can use your Sefer throughout.
-- `engine.js:546` Practice again
-- `engine.js:546` Take the test
-- `engine.js:546` Review first
-- `engine.js:547` **name:** KOHEN AVNER
-- `engine.js:548` **intro:** Kohen Avner unfolds the list of offerings.
-- `engine.js:552` Well judged, trainee!
-- `engine.js:552` You earned the GEDI SEAL {he:גדי}! All three seals are yours. You can practice here or return to the city through the south door.
-- `engine.js:554` Review the three stories in your Sefer, then try again.
+At the north end of the Court of the Pilgrims.
+
+#### The pilgrims in the court
+
+Three pilgrims walk the court. Talking to one starts a case drawn from the stories already heard. The player picks each offering from four picture cards.
+
+- `engine.js:523` I need help choosing my offering. Hear the stories of the people with gold books first, then come and find me.
+- `engine.js:526` **intro:** The stall has four choices. Read each one, then pick the one that fits.
+- `engine.js:529` Exactly right! That makes three. If you have heard every story, Kohen Avner is ready for you.
+- `engine.js:529` Exactly right! Thank you, trainee.
+- `engine.js:530` Now I know which one to bring. Thank you! Ask another pilgrim and try again.
+
+The cases, with what fits each offering:
+
+- `rules.js:293` {who} cooked on Shabbos by mistake and owes a standard chatas.
+  - *chatas:* This chatas is a female goat or ewe lamb in her first year.
+- `rules.js:294` {who} ate forbidden fat by mistake and owes a standard chatas. Money is tight.
+  - *chatas:* This chatas is a female goat or ewe lamb in her first year.
+- `rules.js:295` {who} cooked on Shabbos by mistake and owes the standard chatas of a nasi.
+  - *chatas:* The nasi brings a se'ir izim, a male goat in its first year.
+- `rules.js:296` {who} forgot an oath and broke it, and can afford a sheep or goat.
+  - *chatas:* This chatas is a female goat or ewe lamb in her first year.
+- `rules.js:297` {who} forgot an oath and broke it, and can afford birds but no sheep or goat.
+  - *chatas and olah:* Two young pigeons or two grown turtledoves serve here, one as a chatas and one as an olah.
+- `rules.js:298` {who} forgot an oath and broke it, and cannot afford even birds.
+  - *chatas:* When even birds cost too much, this chatas is a tenth of an ephah of fine flour, with no oil or frankincense.
+- `rules.js:299` {who} gave birth, and her days of purification are over. She can afford a lamb.
+  - *olah:* This offering is a male lamb in its first year, a keves.
+  - *chatas:* This chatas is one bird: a young pigeon or a grown turtledove.
+- `rules.js:299` {who} gave birth, and her days of purification are over. She cannot afford a lamb.
+  - *chatas and olah:* Two young pigeons or two grown turtledoves serve here, one as a chatas and one as an olah.
+- `rules.js:301` {who} finished his term as a nazir and stayed tahor.
+  - *olah:* This offering is a male lamb in its first year, a keves.
+  - *chatas:* This offering is a ewe lamb in her first year, a kivsah.
+  - *shelamim:* This offering is a ram, an ayil: a male sheep in his second year, past the pilgas days.
+- `rules.js:302` {who} is a nazir who became tamei from a dead body.
+  - *chatas and olah:* Two young pigeons or two grown turtledoves serve here, one as a chatas and one as an olah.
+  - *asham:* This offering is a male lamb in its first year, a keves.
+- `rules.js:303` {who} was a metzora and has healed. He can afford the full offerings.
+  - *asham:* This offering is a male lamb in its first year, a keves.
+  - *olah:* This offering is a male lamb in its first year, a keves.
+  - *chatas:* This offering is a ewe lamb in her first year, a kivsah.
+- `rules.js:304` {who} was a metzora and has healed. He cannot afford the full offerings.
+  - *asham:* This offering is a male lamb in its first year, a keves.
+  - *chatas and olah:* Two young pigeons or two grown turtledoves serve here, one as a chatas and one as an olah.
+- `rules.js:305` {who} used something belonging to the Mikdash by mistake.
+  - *asham:* This offering is a ram, an ayil: a male sheep in his second year, past the pilgas days.
+
+Why a wrong card does not fit:
+
+- `rules.js:352` That costs more than this person has.
+- `rules.js:352` This flour chatas takes no oil.
+- `rules.js:353` Flour does not serve here.
+- `rules.js:356` This chatas is a bird.
+- `rules.js:357` When the neck just starts to yellow, neither kind of bird is fit.
+- `rules.js:358` Pigeons must be young.
+- `rules.js:359` Turtledoves must be grown.
+- `rules.js:360` Two birds are needed, one for each offering.
+- `rules.js:361` Only one bird is needed.
+- `rules.js:364` Birds do not serve for this offering.
+- `rules.js:365` It has a blemish: {a.mum}.
+- `rules.js:367` It must be a sheep or a goat.
+- `rules.js:367` It must be a goat.
+- `rules.js:367` It must be a sheep.
+- `rules.js:369` It must be a female.
+- `rules.js:369` It must be a male.
+- `rules.js:371` He is still a lamb, not yet a ram.
+- `rules.js:371` He is a pilgas: no longer a lamb, not yet a ram.
+- `rules.js:371` He is too old.
+- `rules.js:372` It is past its first year.
+
+#### The Level 3 test
+
+One offering to choose from each of the six stories, then three questions from the Level 3 bank.
+
+- `engine.js:620` Hear these stories first:
+- `engine.js:622` Now put the stories to use. Help {HELP_GOAL} pilgrims in this court without a mistake, then come to me. So far: {S.helped}.
+- `engine.js:623` Nine cases: six offerings to choose and three questions. Three mistakes end the test and cost one heart. We go back over anything you miss.
+- `engine.js:624` **name:** KOHEN AVNER
+- `engine.js:625` **intro:** Kohen Avner unfolds the list of offerings.
+- `engine.js:629` Well judged, trainee!
+- `engine.js:629` You earned the GEDI SEAL {he:גדי}! All three seals are yours. You can practice here or return to the city through the south door.
+- `engine.js:631` Come back when you’re ready to try again.
 ## 6. Lines used in many places
 
 ### Challenges against a character
 
-- `engine.js:560` **intro:** {challenger} challenges you!
-- `engine.js:562` Come back when you have learned more. Go on, I will give you time.
-- `battle.js:140` Not quite. The answer is: {right answer}. {explanation}
-- `battle.js:189` {challenger} challenges you!
-- `battle.js:195` That makes three mistakes. The test has cost you a heart.{"That was your last one..." or nothing}
-- `battle.js:197` You passed: {right} of {asked} right. Three right answers in one test earn a heart back!
-- `battle.js:198` You passed: {right} of {asked} right.
+- `engine.js:640` **intro:** {challenger} challenges you!
+- `engine.js:642` Come back when you have learned more. Go on, I will give you time.
+- `engine.js:519` Look these up in your Sefer:
+- `engine.js:498` I have some questions for you, but first learn from {…}. Then come back to me.
+- `battle.js:163` Correct! +1 point.
+- `battle.js:169` Not quite.
+- `battle.js:169` Not quite. {"The right choice:" or nothing}{right answer}. {explanation}
+- `battle.js:221` {challenger} challenges you!
+- `battle.js:225` Before we finish, try the one you missed again.
+- `battle.js:225` Before we finish, try the ones you missed again.
+- `battle.js:232` That makes {…} mistakes. The test has cost you a heart.{"That was your last one..." or nothing}
+- `battle.js:234` You passed: {right} of {asked} right. Three right answers in one test earn a heart back!
+- `battle.js:235` You passed: {right} of {asked} right.
 
 ### Teachers with more than one lesson
 
-- `engine.js:455` Shalom, trainee. What shall I teach you?
-- `engine.js:456` Nothing now
+- `engine.js:504` Shalom, trainee. What shall I teach you?
+- `engine.js:505` Nothing now
 
 ### Losing your last heart
 
-- `engine.js:360` Your head is spinning... You need to review before going on.
-- `engine.js:366` Elazar: "Sit, trainee. Drink. Then go out again. Every mistake you make here is one you will not make at the gate."
-- `engine.js:366` **name:** Elazar HaKohen
+- `engine.js:406` Your head is spinning... You need to review before going on.
+- `engine.js:412` Elazar: "Sit, trainee. Drink. Then go out again. Every mistake you make here is one you will not make at the gate."
+- `engine.js:412` **name:** Elazar HaKohen
 
 ### Messages that pop up
 
-- `engine.js:346` ✎ Sefer · 
-- `engine.js:355` You rest a moment. Your hearts are restored.
-- `engine.js:250` Click here or press Enter / Z to close the board.
+- `engine.js:392` Sefer ·
+- `engine.js:401` You rest a moment. Your hearts are restored.
+- `engine.js:254` Click here or press Enter / Z to close the board.
 
 ### Things you can look at
 
-- `engine.js:705` The bird tilts its head at you.
-- `engine.js:705` Baa. It chews, unbothered. (Name the ones in the tall grass; these belong to the shepherds.)
-- `engine.js:705` Meh-eh-eh. It tries to eat your sleeve.
-- `engine.js:705` Moo. It is enormous up close.
-- `engine.js:709` Names and ages
-- `engine.js:709` The four kinds
-- `engine.js:709` Holiness, place, time
-- `engine.js:709` Close
-- `engine.js:711` A bed. You could rest here. (Your hearts are restored whenever you enter a house.)
-- `engine.js:712` A table with a map of the Azarah scratched on it. "North" is marked with an arrow.
-- `engine.js:713` A well. The water is cold and sweet.
-- `engine.js:714` A stall selling animals for korbanos. "Fit for olah!" the merchant calls. "Check it yourself," says the sign.
-- `engine.js:714` Chanah's bird stall: turtledoves in one cage, young pigeons in another. "Look at the neck feathers," reads the sign.
-- `engine.js:715` Hay. Something is chewing on the other side of it.
+- `engine.js:786` The bird tilts its head at you.
+- `engine.js:786` Baa. It chews, unbothered. (Name the ones in the tall grass; these belong to the shepherds.)
+- `engine.js:786` Meh-eh-eh. It tries to eat your sleeve.
+- `engine.js:786` Moo. It is enormous up close.
+- `engine.js:790` Names and ages
+- `engine.js:790` The four kinds
+- `engine.js:790` Holiness, place, time
+- `engine.js:790` Close
+- `engine.js:792` A bed. You could rest here. (Your hearts are restored whenever you enter a house.)
+- `engine.js:793` A table with a map of the Azarah scratched on it. "North" is marked with an arrow.
+- `engine.js:794` A well. The water is cold and sweet.
+- `engine.js:795` A stall selling animals for korbanos. "Fit for olah!" the merchant calls. "Check it yourself," says the sign.
+- `engine.js:795` Chanah's bird stall: turtledoves in one cage, young pigeons in another. "Look at the neck feathers," reads the sign.
+- `engine.js:796` Hay. Something is chewing on the other side of it.
 
 ## 7. Animals in the tall grass (Level 1)
 
-Every encounter asks what the animal is called, then whether it can be offered. Birds and goats are not named: the sources use goat names loosely, so a goat or bird is written into the Sefer when you judge it correctly. Mistakes here never cost a heart. The panel with the animal's details pulses for up to 30 seconds on the first sighting, briefly on later sightings and again after a minute without an answer.
+Sheep and cattle are named and then judged. Chickens, ducks, deer, gazelles and buffalo get just one fitness question. Birds and goats are not named: the sources use goat names loosely, so a goat or bird is written into the Sefer when you judge it correctly. Mistakes here never cost a heart. The panel with the animal's details pulses for up to 30 seconds on the first sighting, briefly on later sightings and again after a minute without an answer.
 
 ### Encounter lines
 
-- `battle.js:160` A {species} wanders out of the grass!
-- `battle.js:166` ✦ {name} {Hebrew name} was written into your Sefer!
-- `battle.js:179` It trots back into the grass. Your Sefer grows.
-- `battle.js:179` It wanders off into the grass.
-- `battle.js:219` When is it brought? 
+- `battle.js:191` One of the CATTLE wanders out of the grass!
+- `battle.js:191` A {species} wanders out of the grass!
+- `battle.js:197` ✦ {name} {Hebrew name} was written into your Sefer!
+- `battle.js:210` It trots back into the grass. Your Sefer grows.
+- `battle.js:210` It wanders off into the grass.
+- `battle.js:256` When is it brought?
 - For the four animals the Torah never names for a particular korban, that list starts with ⚠ instead of "When is it brought?".
 
 After a new animal is written in, the game shows its "When is it brought?" list from the Sefer (section 10).
 
 ### What the animal panel shows
 
-- `rules.js:114` young plumage
-- `rules.js:114` grown: golden neck
-- `rules.js:114` neck just starting to yellow
-- `rules.js:78` *Blemishes an animal may have:* blind in one eye · a broken leg · a split ear · a torn eyelid · a broken horn to the root · a wart with hair on it
-- `rules.js:86` a blemish on the wing
-- `rules.js:86` a scar on the beak
-- `rules.js:87` missing a leg
+- `rules.js:125` young plumage
+- `rules.js:125` grown: golden neck
+- `rules.js:125` neck just starting to yellow
+- `rules.js:81` *Blemishes an animal may have:* blind in one eye · a broken leg · a split ear · a torn eyelid · a broken horn to the root · a wart with hair on it
+- `rules.js:96` a blemish on the wing
+- `rules.js:96` a scar on the beak
+- `rules.js:97` missing a leg
 
 ### Question: what is it called?
 
-- `rules.js:135` A male sheep in the first thirty days of its second year is a pilgas: no longer a keves, not yet an ayil.
-- `rules.js:137` pilgas פִּלְגָּס
-- `rules.js:138` **prompt:** What does the Torah call this animal? (Esc opens your Sefer if you want to check.)
+- `rules.js:146` A male sheep in the first thirty days of its second year is a pilgas: no longer a keves, not yet an ayil.
+- `rules.js:148` pilgas פִּלְגָּס
+- `rules.js:149` **prompt:** What is this animal called?
 
 The four options are names of the same species (other species fill in if needed):
 
-- `rules.js:122` *cattle:* egel עֵגֶל · eglah עֶגְלָה · par פַּר · parah פָּרָה
-- `rules.js:123` *sheep:* keves כֶּבֶשׂ · kivsah כִּבְשָׂה · ayil אַיִל · rachel רָחֵל · pilgas פִּלְגָּס
-- `rules.js:124` *goat:* gedi גְּדִי · gediyah גְּדִיָּה · sa'ir שָׂעִיר · ez עֵז
+- `rules.js:133` *cattle:* egel עֵגֶל · eglah עֶגְלָה · par פַּר · parah פָּרָה
+- `rules.js:134` *sheep:* keves כֶּבֶשׂ · kivsah כִּבְשָׂה · ayil אַיִל · rachel רָחֵל · pilgas פִּלְגָּס
+- `rules.js:135` *goat:* gedi גְּדִי · gediyah גְּדִיָּה · sa'ir שָׂעִיר · ez עֵז
 
 The explanation after answering is "{name}: {English}. {first fact from the animal's Sefer page}".
 
 
 ### Question: can this animal be offered on the mizbeach (altar)?
 
-- `rules.js:156` **prompt:** Can this animal be offered on the mizbeach (altar)?
+- `rules.js:156` **prompt:** Is this animal fit for the mizbeach?
+- `rules.js:179` **prompt:** Can this animal be offered on the mizbeach (altar)?
+- chicken — The only birds offered are turtledoves and young pigeons.
+- duck — A duck cannot be offered at any age. The two birds used are turtledoves and young pigeons.
+- deer — A deer is a kosher wild animal. The mammals offered are cattle, sheep and goats.
+- gazelle — A gazelle is a kosher wild animal. Its horns do not make it a goat.
+- buffalo — This is an American buffalo (bison). The game distinguishes it from the cattle brought as korbanos.
 
 Each question shows the right answer, exactly one "Yes" option, and "No" reasons to fill four slots. Every possible answer and the explanation shown after it:
 
-- `rules.js:41` **Yes, it can be offered** (counts as Yes)
+- `rules.js:42` **No, it is kosher to eat but not to sacrifice**
+  - *Explanation:* Only five species may be offered.
+- `rules.js:43` **Yes, it can be offered** (counts as Yes)
   - *Explanation:* Right kind of animal, right age, no blemish.
-- `rules.js:42` **Yes, but ideally one waits until it is 30 days old** (counts as Yes)
+- `rules.js:44` **Yes, but ideally one waits until it is 30 days old** (counts as Yes)
   - *Explanation:* From its eighth day an animal may be offered, but the proper practice is to wait until day 30 (except for a bechor, a pesach or a maaser).
-- `rules.js:43` **No, it is too young**
+- `rules.js:45` **No, it is too young**
   - *Explanation:* "From the eighth day on it is acceptable." Before that it cannot be offered at all.
-- `rules.js:44` **No, it is too old (zaken)**
+- `rules.js:46` **No, it is too old (zaken)**
   - *Explanation:* Cattle may be offered until they turn three, sheep and goats until they turn two. Older than that, the animal is zaken and is not offered.
-- `rules.js:45` **No, it has a blemish (mum)**
+- `rules.js:47` **No, it has a blemish (mum)**
   - *Explanation:* "Anything that has a blemish you shall not offer." A visible defect rules the animal out at any age.
-- `rules.js:46` **No, it is a pilgas**
-  - *Explanation:* In the first thirty days of its second year a male sheep is a pilgas. It cannot serve where the Torah asks for a keves, nor where it asks for an ayil.
-- `rules.js:47` **Yes, it can be offered** (counts as Yes)
+- `rules.js:48` **Not as a keves or an ayil: it is a pilgas**
+  - *Explanation:* In the first thirty days of its second year a male sheep is a pilgas. It cannot be brought where the Torah asks for a keves, nor where it asks for an ayil.
+- `rules.js:49` **Yes, it can be offered** (counts as Yes)
   - *Explanation:* A turtledove is offered grown, a pigeon young. For birds it makes no difference whether it is male or female.
-- `rules.js:48` **No, a turtledove must be grown**
+- `rules.js:50` **No, a turtledove must be grown**
   - *Explanation:* Turtledoves are offered only when grown; young ones are not.
-- `rules.js:49` **No, a pigeon must be young**
+- `rules.js:51` **No, a pigeon must be young**
   - *Explanation:* Pigeons are offered only while young; grown ones are not.
-- `rules.js:50` **No, when the neck just starts turning golden, neither bird is fit**
+- `rules.js:52` **No, when the neck just starts turning golden, neither bird is fit**
   - *Explanation:* At the very start of the yellowing, a turtledove is not yet grown and a pigeon is no longer young, so neither can be offered.
-- `rules.js:51` **Yes, a blemish does not disqualify a bird** (counts as Yes)
+- `rules.js:53` **Yes, a blemish does not disqualify a bird** (counts as Yes)
   - *Explanation:* The rule about blemishes applies to animals, not to birds. Only a missing limb, a dried wing or a blinded eye rules a bird out.
-- `rules.js:52` **No, a bird missing a limb cannot be offered**
+- `rules.js:54` **No, a bird missing a limb cannot be offered**
   - *Explanation:* Ordinary blemishes do not disqualify a bird, but a missing limb, a dried wing or a blinded eye does.
-- `rules.js:54` **No, it is too old**
+- `rules.js:56` **No, it is too old**
   - *Never the right answer; offered only as a wrong choice for birds.*
-- `rules.js:55` **No, it has a blemish**
+- `rules.js:57` **No, it has a blemish**
   - *Never the right answer; offered only as a wrong choice for birds.*
-- `rules.js:56` **No, a turtledove must be young**
+- `rules.js:58` **No, a turtledove must be young**
   - *Never the right answer; offered only as a wrong choice for birds.*
-- `rules.js:57` **No, a pigeon must be old**
+- `rules.js:59` **No, a pigeon must be old**
   - *Never the right answer; offered only as a wrong choice for birds.*
 
 ### Gate test: the generated animal
 
-- `battle.js:210` {examiner} shows you a {species, male/female, age, blemish}. May it go up on the mizbeach?
-- `battle.js:212` {examiner} shows you a {species, male/female, age, blemish}. What is it called?
-- `battle.js:213` The same animal ({♂/♀} {species}, {age}{, blemish}). May it go up on the mizbeach?
+- `battle.js:247` {examiner} shows you an animal: {species, male/female, age, blemish}. May it go up on the mizbeach?
+- `battle.js:249` {examiner} shows you an animal: {species, male/female, age, blemish}. What is it called?
+- `battle.js:250` The same animal ({♂/♀} {species}, {age}{, blemish}). May it go up on the mizbeach?
 
 ## 8. Pilgrims in the city crowd (Level 2)
 
 Walking through the crowd in the city starts one or two generated questions. They never cost a heart. The Azarah gate test uses the same generator.
 
-- `battle.js:181` has a question
-- `battle.js:183` A pilgrim steps out of the crowd. "Trainee! Settle something for me." (A pilgrim's question never costs a heart.)
-- `battle.js:183` A pilgrim points at you and shouts. "Hey you with the badge! Help me choose an animal." (A pilgrim's question never costs a heart.)
-- `battle.js:185` "Thank you! Elazar teaches well."
-- `battle.js:185` "Hm. Ask your teacher again, trainee."
+- `battle.js:213` has a question
+- `battle.js:215` A pilgrim steps out of the crowd. "Trainee! Settle something for me." (A pilgrim's question never costs a heart.)
+- `battle.js:215` A pilgrim points at you and shouts. "Hey you with the badge! Help me choose an animal." (A pilgrim's question never costs a heart.)
+- `battle.js:217` "Thank you! Elazar teaches well."
+- `battle.js:217` "Hm. Ask your teacher again, trainee."
 
 ### "Is that allowed?" questions
 
-- `rules.js:191` A {name} {Hebrew name} ({English}) may be brought as {korban}.
-- `rules.js:193` **prompt:** A pilgrim brings {a/an NAME} {Hebrew name} ({English}) as {korban}. Is that allowed?
+- `rules.js:242` {a/an NAME} {Hebrew name} ({…}) may be brought as {korban}.
+- `rules.js:244` **prompt:** A pilgrim brings {a/an NAME} {Hebrew name} ({…}) as {korban}. Is that allowed?
 
 How each korban is named inside the question:
 
-- `rules.js:161` *olah:* an OLAH (burnt-offering)
-- `rules.js:161` *chatat:* a CHATAS (sin-offering, for an unintentional sin)
-- `rules.js:161` *asham:* an ASHAM (guilt-offering)
-- `rules.js:161` *shelamim:* a SHELAMIM (peace-offering)
+- `rules.js:185` *olah:* an OLAH (burnt-offering)
+- `rules.js:185` *chatat:* a standard CHATAS (sin-offering)
+- `rules.js:185` *asham:* an ASHAM (guilt-offering)
+- `rules.js:185` *shelamim:* a SHELAMIM (peace-offering)
 
 Possible answers and their explanations:
 
-- `rules.js:172` **No, an olah from the herd or flock must be male**
+- `rules.js:196` **No, an olah from the herd or flock must be male**
   - *Explanation:* An animal olah comes only from males. Only a bird olah may be either sex.
-- `rules.js:173` **No, this chatas must be a female sheep or goat, not a bird**
-  - *Explanation:* An ordinary person's chatas for a sin is a female goat or a female lamb in its first year.
-- `rules.js:174` **No, an ordinary person's chatas is never from cattle**
+- `rules.js:197` **No, a standard chatas is never a bird**
+  - *Explanation:* An ordinary person's standard chatas is a female goat or a female lamb in its first year. Birds are used only in special cases, such as after childbirth.
+- `rules.js:198` **No, a standard chatas is never from cattle**
   - *Explanation:* Every individual's chatas is a female sheep or goat; the only cattle chataos are the bulls of the kohen mashiach, the community and the kohen gadol on Yom Kippur.
-- `rules.js:175` **No, an ordinary person's chatas must be female**
+- `rules.js:199` **No, a standard chatas must be female**
   - *Explanation:* Every individual's chatas is female. Only the nasi (a male goat), the kohen mashiach and the kohen gadol on Yom Kippur (bulls) bring males.
-- `rules.js:176` **No, the chatas must be a female in its first year**
-  - *Explanation:* The Torah asks for "a she-goat in her first year", and a keves means a sheep in its first year. A grown ewe or she-goat cannot be an ordinary person's chatas.
-- `rules.js:177` **No, an asham is brought only from sheep**
+- `rules.js:200` **No, a standard chatas must be in its first year**
+  - *Explanation:* The Torah asks for "a she-goat in her first year", and a keves means a sheep in its first year. A grown ewe or she-goat cannot be an ordinary person's standard chatas.
+- `rules.js:201` **No, an asham is brought only from sheep**
   - *Explanation:* The asham comes only from male sheep: never a goat, a bull or a bird.
-- `rules.js:178` **No, an asham must be a male sheep**
+- `rules.js:202` **No, an asham must be a male sheep**
   - *Explanation:* The asham comes only from male sheep.
-- `rules.js:179` **No, birds are never brought as shelamim**
+- `rules.js:203` **No, birds are never brought as shelamim**
   - *Explanation:* Shelamim come from cattle, sheep or goats; "no bird is brought as shelamim."
-- `rules.js:180` **Yes, that is allowed**
+- `rules.js:204` **Yes, that is allowed**
   - *Explanation when this is right:* "A {name} ({English}) may be brought as {korban}."
+- `rules.js:206` **No, an olah is never a bird**
+  - *Never the right answer; offered only as a wrong choice.*
+- `rules.js:207` **No, an olah must be in its first year**
+  - *Never the right answer; offered only as a wrong choice.*
+- `rules.js:208` **No, an olah comes only from cattle**
+  - *Never the right answer; offered only as a wrong choice.*
+- `rules.js:209` **No, a standard chatas must be male**
+  - *Never the right answer; offered only as a wrong choice.*
+- `rules.js:210` **No, a standard chatas must be past its first year**
+  - *Never the right answer; offered only as a wrong choice.*
+- `rules.js:211` **No, a standard chatas is never a sheep or goat**
+  - *Never the right answer; offered only as a wrong choice.*
+- `rules.js:212` **No, an asham must be a female**
+  - *Never the right answer; offered only as a wrong choice.*
+- `rules.js:213` **No, an asham is never a young animal**
+  - *Never the right answer; offered only as a wrong choice.*
+- `rules.js:214` **No, an asham is brought only from cattle**
+  - *Never the right answer; offered only as a wrong choice.*
+- `rules.js:215` **No, shelamim must be male**
+  - *Never the right answer; offered only as a wrong choice.*
+- `rules.js:216` **No, shelamim must be in their first year**
+  - *Never the right answer; offered only as a wrong choice.*
+- `rules.js:217` **No, shelamim come only from sheep**
+  - *Never the right answer; offered only as a wrong choice.*
 
 ### "Which ONE can it be?" questions
 
-- `rules.js:199` **olah:** Olah (burnt-offering)
-- `rules.js:199` **chatat:** Chatas (sin-offering) of an ordinary person
-- `rules.js:199` **asham:** Asham (guilt-offering)
-- `rules.js:199` **shelamim:** Shelamim (peace-offering)
-- `rules.js:201` **prompt:** {a/an NAME} {Hebrew name} ({English}). Which ONE of these korbanos can it be?
-- `rules.js:205` **prompt:** {a/an NAME} {Hebrew name} ({English}). Which ONE of these korbanos can it NOT be?
+- `rules.js:250` **olah:** Olah (burnt-offering)
+- `rules.js:250` **chatat:** Standard chatas (sin-offering)
+- `rules.js:250` **asham:** Asham (guilt-offering)
+- `rules.js:250` **shelamim:** Shelamim (peace-offering)
+- `rules.js:252` **prompt:** {a/an NAME} {Hebrew name} ({…}). Which ONE of these korbanos can it be?
+- `rules.js:256` **prompt:** {a/an NAME} {Hebrew name} ({…}). Which ONE of these korbanos can it NOT be?
 
 The explanation is the first fact on that korban's Sefer page (section 10), or the matching "No" explanation above.
 
 
 ### Holiness questions
 
-- `rules.js:211` *The offerings asked about:* An olah · A chatas · An asham · The two Shavuos lambs · An individual's shelamim · A todah · A bechor · Maaser beheimah · The korban pesach
-- `rules.js:217` **prompt:** {offering}: is it kodshei kodashim (most holy) or kodashim kalim (lesser holiness)?
-- `rules.js:217` **label:** Kodshei kodashim (most holy)
-- `rules.js:217` **label:** Kodashim kalim (lesser holiness)
-- `rules.js:217` Olos, chataos, ashamos and the two Shavuos lambs are kodshei kodashim.
-- `rules.js:217` An individual's shelamim (todah included), the bechor, the maaser and the pesach are kodashim kalim.
-- `rules.js:218` **prompt:** {offering}. Where is it slaughtered?
-- `rules.js:218` **label:** Only on the north side of the mizbeach (altar)
-- `rules.js:218` **label:** Anywhere in the Azarah (Temple courtyard)
-- `rules.js:218` **label:** Anywhere in Yerushalayim
-- `rules.js:218` **label:** Inside the Heichal (the Sanctuary building)
-- `rules.js:218` Kodshei kodashim are slaughtered only north of the mizbeach.
-- `rules.js:218` Kodashim kalim are slaughtered anywhere in the Azarah.
-- `rules.js:220` **prompt:** {offering}. Who eats it, and where?
-- `rules.js:220` **label:** No one: it is entirely burned on the altar
-- `rules.js:220` **label:** Male kohanim (priests), inside the Temple courtyard
-- `rules.js:220` **label:** Anyone who is ritually pure, anywhere in Yerushalayim
-- `rules.js:220` **label:** The owner, at home outside the city
-- `rules.js:220` The olah goes up entirely; only its hide goes to the kohanim.
-- `rules.js:220` Kodshei kodashim are eaten by male kohanim in the Azarah.
-- `rules.js:220` Kodashim kalim are eaten anywhere in the city by anyone tahor.
+- `rules.js:262` *The offerings asked about:* An olah · A chatas · An asham · The two Shavuos lambs · An individual's shelamim · A todah · A bechor · Maaser beheimah · The korban pesach
+- `rules.js:275` **prompt:** {offering}: is it kodshei kodashim (most holy) or kodashim kalim (lesser holiness)?
+- `rules.js:275` **label:** Kodshei kodashim (most holy)
+- `rules.js:275` **label:** Kodashim kalim (lesser holiness)
+- `rules.js:275` Olos, chataos, ashamos and the two Shavuos lambs are kodshei kodashim.
+- `rules.js:275` An individual's shelamim (todah included), the bechor, the maaser and the pesach are kodashim kalim.
+- `rules.js:276` **prompt:** {offering}. Where is it slaughtered?
+- `rules.js:276` **label:** Only on the north side of the mizbeach (altar)
+- `rules.js:276` **label:** Anywhere in the Azarah (Temple courtyard)
+- `rules.js:276` **label:** Anywhere in Yerushalayim
+- `rules.js:276` **label:** Inside the Heichal (the Sanctuary building)
+- `rules.js:276` Kodshei kodashim are slaughtered only north of the mizbeach.
+- `rules.js:276` Kodashim kalim are slaughtered anywhere in the Azarah.
+- `rules.js:277` An olah
+- `rules.js:277` The korban pesach
+- `rules.js:280` **prompt:** {offering}. Who eats it, and where?
+
+Who eats it, with the explanation for each:
+
+- `rules.js:266` **No one: it is entirely burned on the altar**
+  - *Explanation:* The olah goes up entirely; only its hide goes to the kohanim.
+- `rules.js:267` **Male kohanim (priests), inside the Temple courtyard**
+  - *Explanation:* Kodshei kodashim are eaten by male kohanim in the Azarah.
+- `rules.js:268` **Anyone who is ritually pure, anywhere in Yerushalayim**
+  - *Explanation:* Shelamim and maaser beheimah are eaten anywhere in the city by anyone tahor.
+- `rules.js:269` **Kohanim (priests) and their households, anywhere in Yerushalayim**
+  - *Explanation:* A bechor is given to a kohen. Kohanim and their households eat it anywhere in the city.
+- `rules.js:270` **Only those registered for it, in Yerushalayim, until midnight**
+  - *Explanation:* The pesach is eaten roasted, that night until midnight, and only by those who registered for it.
 
 ## 9. The question bank
 
-Written questions used by the characters who challenge you and by the three gate tests. The gate tests draw from every question of their level.
+Written questions used by the characters who challenge you and by the three gate tests. The gate tests draw from the lessons the player has heard, and bring back questions missed earlier.
 
 ### Level 1
 
-- `content.js:236` **From how many species (mammals and birds) may a korban of a living creature be brought?**
+- `content.js:262` **From how many species (mammals and birds) may a korban of a living creature be brought?**
   - ✓ Five
   - ✗ Three
   - ✗ Seven
   - ✗ Two
   - *Explanation:* Five: cattle, sheep, goats, turtledoves and young pigeons.
   - *Used by:* Pilgrim Reuven (Migrash)
-- `content.js:237` **Which three mammals may be brought as korbanos?**
+- `content.js:263` **Which three mammals may be brought as korbanos?**
   - ✓ Cattle, sheep, goats
   - ✗ Cattle, sheep, deer
   - ✗ Sheep, goats, camels
   - ✗ Cattle, goats, gazelles
   - *Explanation:* Only the domesticated herd and flock: bakar, kevasim, izim.
   - *Used by:* Sheep Gate test pool
-- `content.js:238` **Which species of birds may be brought as korbanos?**
+- `content.js:264` **Which species of birds may be brought as korbanos?**
   - ✓ Turtledoves and pigeons
-  - ✗ Doves and chickens
-  - ✗ Turtledoves and quail
+  - ✗ Turtledoves, pigeons and quail
+  - ✗ Chickens and ducks
   - ✗ Any kosher bird
   - *Explanation:* Torim and bnei yonah only.
   - *Used by:* Sheep Gate test pool
-- `content.js:239` **When is a turtledove (tor) fit for the mizbeach?**
+- `content.js:265` **When is a turtledove (tor) fit for the mizbeach?**
   - ✓ Only when grown
   - ✗ Only when young
   - ✗ At any age
   - ✗ After day 30
   - *Explanation:* Turtledoves must be grown; pigeons must be young.
   - *Used by:* Pilgrim Shimi (Migrash); Sheep Gate test pool
-- `content.js:240` **When is a pigeon (ben yonah) fit?**
+- `content.js:266` **When is a pigeon (ben yonah) fit?**
   - ✓ Only while young
   - ✗ Only when grown
   - ✗ At any age
   - ✗ From its eighth day
   - *Explanation:* A ben yonah is fit while young, before its neck feathers turn golden.
   - *Used by:* Sheep Gate test pool
-- `content.js:241` **A bird is right at the START of tzihuv (its neck feathers beginning to yellow). Is it fit?**
-  - ✓ Unfit, whether turtledove or pigeon
-  - ✗ Fit if a turtledove
-  - ✗ Fit if a pigeon
+- `content.js:267` **A bird is right at the START of tzihuv (its neck feathers beginning to yellow). Is it fit?**
+  - ✓ Unfit either way
+  - ✗ Fit if it is a turtledove
+  - ✗ Fit if it is a pigeon
   - ✗ Fit either way
   - *Explanation:* At the start of the yellowing, both species are unfit.
   - *Used by:* Sheep Gate test pool
-- `content.js:242` **From what age is an animal valid as a korban?**
+- `content.js:268` **From what age is an animal valid as a korban?**
   - ✓ From the eighth day
   - ✗ From the first day
   - ✗ From the thirtieth day
   - ✗ From one year
   - *Explanation:* Valid from day eight; although for most korbanot, ideally you'd wait for day thirty.
   - *Used by:* Pilgrim Reuven (Migrash); Sheep Gate test pool
-- `content.js:243` **An animal is 12 days old. May it be offered?**
-  - ✓ Valid, but lechatchilah wait until day 30
-  - ✗ Not at all until day 30
+- `content.js:269` **An animal is 12 days old. May it be offered?**
+  - ✓ Valid, but better to wait
+  - ✗ Not valid until day 30
   - ✗ Yes, with no reservation
   - ✗ Not until it is a year old
   - *Explanation:* From day eight it is valid, but for most sacrifices, one should ideally not offer an animal before day thirty, except for bechor, pesach and maaser.
   - *Used by:* Shepherd boy Dan (Migrash); Sheep Gate test pool
-- `content.js:244` **Which may be offered on day eight even lechatchilah?**
+- `content.js:270` **Which may be offered on day eight even lechatchilah?**
   - ✓ Bechor, pesach and maaser
-  - ✗ Olah and shelamim
+  - ✗ Olah, chatas and shelamim
   - ✗ Chatas and asham
   - ✗ None at all
   - *Explanation:* The bechor, the pesach and the maaser are the exceptions to waiting for day thirty.
   - *Used by:* Sheep Gate test pool
-- `content.js:245` **Up to what age may cattle be offered?**
+- `content.js:271` **Up to what age may cattle be offered?**
   - ✓ Three full years
   - ✗ Two full years
   - ✗ One year
   - ✗ Five years
   - *Explanation:* Cattle until three full years, day for day; beyond that it is zaken.
   - *Used by:* Sheep Gate test pool
-- `content.js:246` **Up to what age may sheep and goats be offered?**
+- `content.js:272` **Up to what age may sheep and goats be offered?**
   - ✓ Two full years
   - ✗ Three full years
   - ✗ One year
   - ✗ Eighteen months
   - *Explanation:* The flock until two full years; beyond that it is zaken and is not offered.
   - *Used by:* Pilgrim Shimi (Migrash); Sheep Gate test pool
-- `content.js:247` **Until when is a male sheep called a keves?**
-  - ✓ Until it completes its first year
-  - ✗ Until it is two
+- `content.js:273` **Until when is a male sheep called a keves?**
+  - ✓ Until its first birthday
+  - ✗ Until its second birthday
   - ✗ Until it grows horns
   - ✗ Until day 30
   - *Explanation:* Keves, kavsah, kevasim: first year.
   - *Used by:* Sheep Gate test pool
-- `content.js:248` **From when is a male sheep called an ayil?**
+- `content.js:274` **From when is a male sheep called an ayil?**
   - ✓ From day 31 of its second year
   - ✗ The day it turns one
   - ✗ From day 30 of its first year
   - ✗ From its third year
   - *Explanation:* An ayil from thirty-one days into the second year; the first thirty days are the pilgas.
   - *Used by:* Sheep Gate test pool
-- `content.js:249` **A male sheep is one year and twenty days old. What is it?**
+- `content.js:275` **A male sheep is one year and twenty days old. What is it?**
   - ✓ A pilgas
   - ✗ A keves
   - ✗ An ayil
   - ✗ A zaken
-  - *Explanation:* In the first thirty days of its second year it is a pilgas, and unfit to be brought as a korban.
+  - *Explanation:* In the first thirty days of its second year it is a pilgas: unfit as a keves and unfit as an ayil.
   - *Used by:* Pilgrim Shimi (Migrash); Sheep Gate test pool
-- `content.js:250` **A male goat is one year and ten days old. What is it?**
+- `content.js:276` **A male goat is one year and ten days old. What is it?**
   - ✓ A sa'ir
   - ✗ A pilgas
   - ✗ A gedi
   - ✗ A zaken
   - *Explanation:* Goats have no pilgas: the whole second year it is called a sa'ir.
   - *Used by:* Shepherd boy Dan (Migrash); Sheep Gate test pool
-- `content.js:251` **A ram in its second year has a broken leg. Is it fit?**
-  - ✓ No: a mum (blemish) disqualifies
+- `content.js:277` **A ram in its second year has a broken leg. Is it fit?**
+  - ✓ No: it has a blemish
   - ✗ No: it is too old
-  - ✗ Yes, for an olah
-  - ✗ Yes, for a shelamim
+  - ✗ Yes, but only as an olah
+  - ✗ Yes, but only as a shelamim
   - *Explanation:* "Anything that has a blemish you shall not offer."
   - *Used by:* Pilgrim Reuven (Migrash); Sheep Gate test pool
-- `content.js:252` **A turtledove has a blemish on its wing but no limb is missing. Is it fit?**
-  - ✓ Fit: blemishes do not disqualify birds
-  - ✗ Unfit: like any mum
+- `content.js:278` **A turtledove has a blemish on its wing but no limb is missing. Is it fit?**
+  - ✓ Fit, blemish and all
+  - ✗ Unfit: like any animal with a mum
   - ✗ Fit only as an olah
   - ✗ Unfit unless it is young
   - *Explanation:* Blemish-free and male/female apply to animals, not birds. Only a missing limb, a dried wing or a blinded eye disqualifies a bird.
   - *Used by:* Sheep Gate test pool
-- `content.js:253` **Wherever the Torah says egel, the animal is...**
+- `content.js:279` **Wherever the Torah says egel, the animal is...**
   - ✓ In its first year
   - ✗ In its second year
   - ✗ Any age under three
   - ✗ Under thirty days
   - *Explanation:* Egel: ben shanah. Par: from the second year.
   - *Used by:* Sheep Gate test pool
-- `content.js:254` **What is a grown female of the herd (cattle) called?**
+- `content.js:280` **What is a grown female of the herd (cattle) called?**
   - ✓ Parah
   - ✗ Eglah
   - ✗ Rachel
   - ✗ Ez
   - *Explanation:* Parah is the cow; eglah is the female calf.
   - *Used by:* Sheep Gate test pool
-- `content.js:255` **What is a grown male sheep called?**
+- `content.js:281` **What is a grown male sheep called?**
   - ✓ Ayil
   - ✗ Kisbah
   - ✗ Ez
   - ✗ Parah
   - *Explanation:* An ayil is a grown male sheep. Rachel is the ewe; kisbah (or kivsah) is a female in its first year.
   - *Used by:* Shepherd boy Dan (Migrash); Sheep Gate test pool
-- `content.js:256` **The Torah's se'ir izim is...**
+- `content.js:282` **The Torah's se'ir izim is...**
   - ✓ A male goat in its first year
   - ✗ A male sheep in its second year
   - ✗ A female goat in its first year
   - ✗ A female goat in its second year
-  - *Explanation:* Se'ir izim: ben shanah. Usually.
+  - *Explanation:* Se'ir izim: ben shanah, a goat in its first year.
   - *Used by:* Sheep Gate test pool
-- `content.js:257` **A goat is two years and one month old. Is it fit?**
+- `content.js:283` **A goat is two years and one month old. Is it fit?**
   - ✓ No: it is too old
   - ✗ Yes, until three years
   - ✗ Yes, as a sa'ir
   - ✗ Only as a shelamim
   - *Explanation:* Sheep and goats only until two full years.
   - *Used by:* Sheep Gate test pool
-- `content.js:258` **What is a female sheep in its first year called?**
-  - ✓ Kivsah (or kisbah)
+- `content.js:284` **What is a female sheep in its first year called?**
+  - ✓ Kivsah
   - ✗ Rachel
   - ✗ Eglah
-  - ✗ Ayil
+  - ✗ Gediyah
   - *Explanation:* A kivsah, also called kisbah, is a female sheep in its first year; grown, she is a rachel.
   - *Used by:* Sheep Gate test pool
-- `content.js:259` **A lamb was born at noon. When does it turn one year old?**
+- `content.js:285` **A lamb was born at noon. When does it turn one year old?**
   - ✓ At noon on its birthday
   - ✗ At sunrise on its birthday
   - ✗ At nightfall the evening before
@@ -1023,210 +1197,210 @@ Written questions used by the characters who challenge you and by the three gate
 
 ### Level 2
 
-- `content.js:261` **What are the four kinds of korban?**
+- `content.js:287` **What are the four main kinds of korban?**
   - ✓ Olah, chatas, asham, shelamim
   - ✗ Olah, minchah, pesach, bechor
   - ✗ Chatas, asham, todah, minchah
   - ✗ Olah, chatas, pesach, maaser
-  - *Explanation:* Every korban, communal or individual, is one of these four.
+  - *Explanation:* These are the four main kinds. Pesach, bechor and maaser are three more that only individuals bring.
   - *Used by:* Pilgrim Yonah (Yerushalayim); Azarah gate test pool
-- `content.js:262` **Which three further offerings belong to individuals alone?**
+- `content.js:288` **Which three further offerings belong to individuals alone?**
   - ✓ Pesach, bechor, maaser
-  - ✗ Tamid, musaf, omer
   - ✗ Todah, nazir, metzora
+  - ✗ Tamid, musaf, omer
   - ✗ Olah, chatas, asham
   - *Explanation:* The pesach, the bechor and the maaser.
   - *Used by:* Azarah gate test pool
-- `content.js:263` **What happens to the flesh of an olah?**
+- `content.js:289` **What happens to the flesh of an olah?**
   - ✓ Entirely burned on the mizbeach
   - ✗ Eaten by the kohanim
   - ✗ Eaten by the owner and guests
   - ✗ Part is eaten by the owner, part by kohanim
   - *Explanation:* The olah goes up entirely; nothing is eaten. Only the hide goes to the kohanim.
   - *Used by:* Pilgrim Yonah (Yerushalayim); Azarah gate test pool
-- `content.js:264` **Who receives the hide of an olah?**
+- `content.js:290` **Who receives the hide of an olah?**
   - ✓ The kohanim
   - ✗ The owner
   - ✗ It is burned
   - ✗ The Levi'im
   - *Explanation:* "The hide of the olah he offered shall be the kohen's."
   - *Used by:* Azarah gate test pool
-- `content.js:265` **What kind of (mammal) animal can be brought as an olah?**
+- `content.js:291` **What kind of (mammal) animal can be brought as an olah?**
   - ✓ Only a male
   - ✗ Only a sheep
   - ✗ Only a goat
   - ✗ Only a young animal (lamb, kid, or calf)
   - *Explanation:* An animal olah comes only from males, but different circumstances call for different species. A bird olah may be either sex.
   - *Used by:* Pilgrim Yonah (Yerushalayim); Azarah gate test pool
-- `content.js:266` **May a female turtledove be brought as an olah?**
+- `content.js:292` **May a female turtledove be brought as an olah?**
   - ✓ Yes: bird olos are either sex
   - ✗ No: olos are male only
   - ✗ No: birds are never olos
   - ✗ Only if it is young
   - *Explanation:* From turtledoves and young pigeons, "male and female alike".
   - *Used by:* Azarah gate test pool
-- `content.js:267` **A chatas is brought for...**
-  - ✓ An unintentional sin punishable by kares if deliberate
-  - ✗ Any sin, even deliberate
+- `content.js:293` **A chatas is brought for...**
+  - ✓ An unintentional sin of kares
+  - ✗ Any sin, even a deliberate one
   - ✗ A false oath about money
   - ✗ Thanksgiving after danger
   - *Explanation:* The chatas atones for a shogeg on a kares-level sin.
   - *Used by:* Azarah gate test pool
-- `content.js:268` **An ordinary Yisrael who brings a chatas must use...**
+- `content.js:294` **An ordinary Yisrael who brings a standard chatas must use...**
   - ✓ A female sheep or goat in its first year
   - ✗ A male sheep in its first year
   - ✗ A male sheep after its first year
   - ✗ A female sheep or goat after its first year
   - *Explanation:* Every individual's chatas is female and not from cattle, and the Torah asks for "a she-goat in her first year": a se'iras izim or a kivsah.
   - *Used by:* Pilgrim Tuvia (Yerushalayim); Azarah gate test pool
-- `content.js:269` **Who brings a MALE animal as a chatas?**
-  - ✓ The nasi, the kohen mashiach, the kohen gadol on Yom Kippur
-  - ✗ Anyone who is wealthy
-  - ✗ A nazir and a metzora
-  - ✗ Nobody
+- `content.js:295` **Which of these people bring a MALE animal as a chatas?**
+  - ✓ The nasi and the kohen mashiach
+  - ✗ The nazir and the metzora
+  - ✗ Anyone who is wealthy enough to afford it
+  - ✗ Nobody: every chatas is female
   - *Explanation:* Three exceptions: the nasi (male goat), the kohen mashiach (bull), the kohen gadol's Yom Kippur bull.
   - *Used by:* Azarah gate test pool
-- `content.js:270` **What chatas does a nasi bring?**
-  - ✓ A male goat (sa'ir izim)
+- `content.js:296` **What chatas does a nasi bring?**
+  - ✓ A male goat
   - ✗ A bull
   - ✗ A female goat
   - ✗ A ram
-  - *Explanation:* The nasi's chatas is a male goat, and it is eaten.
+  - *Explanation:* The nasi's chatas is a male goat in its first year, and it is eaten.
   - *Used by:* Azarah gate test pool
-- `content.js:271` **From which animals may an asham be brought?**
+- `content.js:297` **From which animals may an asham be brought?**
   - ✓ Male sheep only
   - ✗ Male sheep or goats
   - ✗ Female sheep in its first year
   - ✗ Female goat in its first year
   - *Explanation:* The asham comes only from male sheep.
   - *Used by:* Pilgrim Tuvia (Yerushalayim); Azarah gate test pool
-- `content.js:272` **Which asham is brought from a keves (lamb) rather than a ram?**
-  - ✓ The asham of a nazir and of a metzora
-  - ✗ The asham for me'ilah
+- `content.js:298` **Which asham is brought from a keves (lamb) rather than a ram?**
+  - ✓ The asham of a nazir or a metzora
+  - ✗ The asham for me'ilah or a false oath
   - ✗ The asham talui
-  - ✗ All ashamos are rams
+  - ✗ None: every asham is a ram
   - *Explanation:* Some ashamos come from grown sheep and some from young: the nazir's and the metzora's are lambs.
   - *Used by:* Azarah gate test pool
-- `content.js:273` **From which animals may shelamim be brought?**
+- `content.js:299` **From which animals may shelamim be brought?**
   - ✓ Cattle, sheep or goats, male or female
-  - ✗ Cattle, sheep or goats, male only
-  - ✗ Any of the five species
+  - ✗ Cattle, sheep or goats, but only males
+  - ✗ Cattle, sheep, goats or birds, male or female
   - ✗ Sheep and goats only
   - *Explanation:* Shelamim from the herd and flock, either sex; no bird shelamim.
   - *Used by:* Azarah gate test pool
-- `content.js:274` **A pair of turtledoves CAN be brought as...**
+- `content.js:300` **A pair of turtledoves CAN be brought as...**
   - ✓ Olah of an individual
   - ✗ Shelamim of an individual
   - ✗ Olah of the community
   - ✗ Shelamim of the community
   - *Explanation:* Birds can be an individual's olah. There are no bird shelamim, and the community never brings birds.
   - *Used by:* Pilgrim Tuvia (Yerushalayim); Azarah gate test pool
-- `content.js:275` **Who eats the shelamim?**
-  - ✓ The owners, after the kohanim take chazeh and shok
-  - ✗ Male kohanim only
+- `content.js:301` **Who eats the shelamim?**
+  - ✓ The owners, and kohanim get a share
+  - ✗ Male kohanim only, inside the Azarah
   - ✗ No one: it is burned
   - ✗ The Levi'im
   - *Explanation:* The eimurin burn, the chazeh and shok go to the kohanim, the rest is the owners'.
   - *Used by:* Azarah gate test pool
-- `content.js:276` **Where may shelamim be eaten?**
+- `content.js:302` **Where may shelamim be eaten?**
   - ✓ Anywhere in Yerushalayim
-  - ✗ Only in the Azarah
-  - ✗ Only in the owner's home
+  - ✗ Only inside the Azarah
+  - ✗ Only in the owner's own house
   - ✗ Only on the Har HaBayis
   - *Explanation:* Kodashim kalim are eaten anywhere in the city.
   - *Used by:* Miriam (Yerushalayim); Azarah gate test pool
-- `content.js:277` **For how long may shelamim be eaten?**
+- `content.js:303` **For how long may shelamim be eaten?**
   - ✓ Two days and one night
   - ✗ One day and one night
   - ✗ Three days
   - ✗ Until midnight
   - *Explanation:* The day of slaughter, the night, and the next day until sunset.
   - *Used by:* Miriam (Yerushalayim); Azarah gate test pool
-- `content.js:278` **For how long may a todah be eaten?**
+- `content.js:304` **For how long may a todah be eaten?**
   - ✓ One day and one night
   - ✗ Two days and one night
   - ✗ Seven days
   - ✗ Until sunset only
   - *Explanation:* The todah, though kodashim kalim, is eaten only that day and that night.
   - *Used by:* Azarah gate test pool
-- `content.js:279` **For how long may a chatas or asham be eaten?**
-  - ✓ The day of slaughter and the following night
+- `content.js:305` **For how long may a chatas or asham be eaten?**
+  - ✓ One day and one night
   - ✗ Two days and one night
   - ✗ Until the next morning's tamid
   - ✗ Seven days
   - *Explanation:* Chatas and asham: a day and a night.
   - *Used by:* Azarah gate test pool
-- `content.js:280` **Who eats an ordinary chatas, and where?**
+- `content.js:306` **Who eats an ordinary chatas, and where?**
   - ✓ Male kohanim, in the Azarah
   - ✗ The owners, in the city
   - ✗ Any kohen, anywhere
   - ✗ No one: every chatas is burned
   - *Explanation:* Chatas and asham are eaten only by male kohanim in the Azarah.
   - *Used by:* Azarah gate test pool
-- `content.js:281` **Which are kodshei kodashim?**
+- `content.js:307` **Which are kodshei kodashim?**
   - ✓ Olah, chatas, asham, the two Shavuos lambs
   - ✗ Shelamim, bechor, maaser, pesach
   - ✗ Olah and shelamim
   - ✗ Chatas and pesach
   - *Explanation:* Olos, chataos, ashamos and the two shelamim lambs of Shavuos.
   - *Used by:* Azarah gate test pool
-- `content.js:282` **Which are kodashim kalim?**
+- `content.js:308` **Which are kodashim kalim?**
   - ✓ Shelamim of an individual, bechor, maaser, pesach
   - ✗ Olah, chatas, asham
   - ✗ Only chatas and asham
   - ✗ Only bechor, maaser, pesach
   - *Explanation:* An individual's shelamim, the bechor, the maaser and the pesach are the only kodashim kalim.
   - *Used by:* Miriam (Yerushalayim); Azarah gate test pool
-- `content.js:283` **Where must kodshei kodashim be slaughtered?**
+- `content.js:309` **Where must kodshei kodashim be slaughtered?**
   - ✓ North of the mizbeach
   - ✗ Anywhere in the Azarah
   - ✗ At the entrance of the Heichal
   - ✗ East of the mizbeach
   - *Explanation:* "He shall slaughter it on the north side of the altar."
   - *Used by:* Azarah gate test pool
-- `content.js:284` **Where may kodashim kalim be slaughtered?**
+- `content.js:310` **Where may kodashim kalim be slaughtered?**
   - ✓ Anywhere in the Azarah
   - ✗ Only north of the mizbeach
   - ✗ Anywhere in Yerushalayim
   - ✗ Only on the mizbeach ramp
   - *Explanation:* Kodashim kalim are slaughtered anywhere in the Azarah.
   - *Used by:* Azarah gate test pool
-- `content.js:285` **What are the eimurin?**
+- `content.js:311` **What are the eimurin?**
   - ✓ The fats and organs burned on the mizbeach
-  - ✗ The kohen's portion of meat
+  - ✗ The breast and thigh given to the kohanim
   - ✗ The hide and the horns
-  - ✗ The wine libations
+  - ✗ The wine poured on the mizbeach
   - *Explanation:* The fat on the innards, the kidneys with their fat, the flank fat and the lobe of the liver.
   - *Used by:* Azarah gate test pool
-- `content.js:286` **Which species adds the alyah (fat tail) to its eimurin?**
+- `content.js:312` **Which species adds the alyah (fat tail) to its eimurin?**
   - ✓ Sheep
   - ✗ Goats
   - ✗ Cattle
   - ✗ All three
   - *Explanation:* Only sheep have the alyah; it is burned whole with the eimurin.
   - *Used by:* Azarah gate test pool
-- `content.js:287` **Which kinds of korban may the community bring?**
-  - ✓ Only olah and chatas (plus the two Shavuos shelamim lambs)
-  - ✗ All four kinds
-  - ✗ Olah, chatas and asham
+- `content.js:313` **Which kinds of korban may the community bring?**
+  - ✓ Olah and chatas, plus two Shavuos lambs
+  - ✗ Olah, chatas and asham, but never shelamim
   - ✗ Olah and shelamim
+  - ✗ All four kinds
   - *Explanation:* The community never brings an asham or a bird; its only shelamim are the two Shavuos lambs.
   - *Used by:* Azarah gate test pool
-- `content.js:288` **May the community bring a bird offering?**
+- `content.js:314` **May the community bring a bird offering?**
   - ✓ Never
   - ✗ Yes, as an olah
   - ✗ Yes, as a chatas
   - ✗ Only on Yom Kippur
   - *Explanation:* "The community never brings an asham, nor a bird."
   - *Used by:* Azarah gate test pool
-- `content.js:289` **The two Shavuos lambs are the community's only...**
+- `content.js:315` **The two Shavuos lambs are the community's only...**
   - ✓ Shelamim
   - ✗ Olah
   - ✗ Chatas
   - ✗ Asham
   - *Explanation:* The only communal shelamim: the two lambs that come with the loaves on Shavuos, and they are kodshei kodashim.
   - *Used by:* Azarah gate test pool
-- `content.js:290` **A bechor is...**
+- `content.js:316` **A bechor is...**
   - ✓ Kodashim kalim
   - ✗ Kodshei kodashim
   - ✗ Not a korban at all
@@ -1236,59 +1410,59 @@ Written questions used by the characters who challenge you and by the three gate
 
 ### Level 3
 
-- `content.js:226` **The king owes the standard chatas Ezra described. Which animal do you reserve?**
+- `content.js:252` **The king owes the standard chatas Ezra described. Which animal do you reserve?**
   - ✓ A male goat
   - ✗ A ewe lamb
   - ✗ A bull
   - ✗ A ram
-  - *Explanation:* The nasi brings a male goat for this chatas.
+  - *Explanation:* The nasi brings a male goat in its first year for this chatas.
   - *Used by:* Court test pool
-- `content.js:227` **The shepherd owes a standard chatas. There are no female goats left. What else can he bring?**
+- `content.js:253` **The shepherd owes a standard chatas. There are no female goats left. What else can he bring?**
   - ✗ A ram
   - ✓ A ewe lamb
   - ✗ A male goat
   - ✗ A calf
   - *Explanation:* An ordinary individual can choose a ewe lamb instead of a female goat.
   - *Used by:* Court test pool
-- `content.js:228` **A male goat and a female goat arrive for the two chataos in Ezra’s story. Who gets the female?**
+- `content.js:254` **A male goat and a female goat arrive for the two chataos in Ezra’s story. Who gets the female?**
   - ✗ The king
   - ✓ The shepherd
   - ✗ Either one
   - *Explanation:* The king needs the male goat. The shepherd can use the female.
   - *Used by:* Court test pool
-- `content.js:229` **Natan can afford a sheep for his oath offering. What should he bring?**
+- `content.js:255` **Natan can afford a sheep for his oath offering. What should he bring?**
   - ✗ Two pigeons
   - ✗ A ram
   - ✓ A ewe lamb
   - ✗ Fine flour
   - *Explanation:* The less expensive options apply only when the flock offering is beyond his means.
   - *Used by:* Court test pool
-- `content.js:230` **Natan can afford birds but no sheep or goat. How does he use his two young pigeons?**
+- `content.js:256` **Natan can afford birds but no sheep or goat. How does he use his two young pigeons?**
   - ✗ Both as olos
   - ✗ Both as chataos
   - ✓ One chatas, one olah
   - *Explanation:* One bird is his chatas and the other is his olah.
   - *Used by:* Court test pool
-- `content.js:231` **Even birds are beyond Natan’s means. What does he need for his oath offering?**
+- `content.js:257` **Even birds are beyond Natan’s means. What does he need for his oath offering?**
   - ✓ 1/10 ephah fine flour
   - ✗ Flour with oil
   - ✗ One young pigeon
   - ✗ Nothing
   - *Explanation:* His flour chatas takes neither oil nor frankincense.
   - *Used by:* Court test pool
-- `content.js:232` **After childbirth Miriam’s sister brings a lamb and a young pigeon. Which is the olah?**
+- `content.js:258` **After childbirth Miriam’s sister brings a lamb and a young pigeon. Which is the olah?**
   - ✗ The pigeon
   - ✓ The lamb
   - ✗ Both
   - *Explanation:* The first-year lamb is the olah. The bird is the chatas.
   - *Used by:* Court test pool
-- `content.js:233` **A new mother cannot afford a lamb. Which pair can she bring?**
+- `content.js:259` **A new mother cannot afford a lamb. Which pair can she bring?**
   - ✓ Two young pigeons
   - ✗ Two mature pigeons
   - ✗ A goat and a bird
   - *Explanation:* Two young pigeons or two turtledoves serve as olah and chatas.
   - *Used by:* Court test pool
-- `content.js:234` **Who has a fine flour option if even birds are too expensive?**
+- `content.js:260` **Who has a fine flour option if even birds are too expensive?**
   - ✗ The new mother
   - ✗ Both of them
   - ✓ Natan for his oath
@@ -1303,175 +1477,196 @@ Written questions used by the characters who challenge you and by the three gate
 - `sefer.js:7` KORBANOS
 - `sefer.js:7` SEALS
 - `sefer.js:7` LESSONS
-- `sefer.js:60`
-  > ?
-  > ? Unknown
-  > Walk the tall grass of the pastures to meet it.
-- `sefer.js:64` Seen, not yet written in. Name it correctly when you meet it in the tall grass to fill in this page.
-- `sefer.js:70`
-  > ?
-  > ? Not yet learned
-  > The kinds of korban are taught in the city, beyond the Sheep Gate (Level 2). {"Ask the kohanim and the Levi in the market." or "Earn the Egel seal first."}
-- `sefer.js:79`
-  > {lesson title}
-  > as taught by {teacher}
-  > {lesson summary}
-- `sefer.js:80` **label:** Nothing written yet
-- `sefer.js:80` Listen to the teachers; what they say is recorded here.
-- `sefer.js:86`
+- `sefer.js:7` CASES
+- `sefer.js:154` Look for this animal in the tall grass.
+- `sefer.js:159` Kosher species
+- `sefer.js:159` Fit for the mizbeach
+- `sefer.js:160` Judge it correctly to unlock this page.
+- `sefer.js:165` Explore the tall grass to meet this animal.
+- `sefer.js:166` Either sex
+- `sefer.js:172` Judge its fitness correctly
+- `sefer.js:172` Name it correctly
+- `sefer.js:175` {unlock} in the grass to unlock its portrait and notes.
+- `sefer.js:176` Offering age
+- `sefer.js:183` Speak to
+- `sefer.js:183`  in the market.
+- `sefer.js:183` Earn the Egel seal and learn from the teachers in the city.
+- `sefer.js:189` Male cattle, sheep or goats
+- `sefer.js:189` Grown turtledove or young pigeon, either sex
+- `sefer.js:191` Sheep or goat
+- `sefer.js:191` First year only
+- `sefer.js:192` Which animal
+- `sefer.js:192` First male to open the womb
+- `sefer.js:193` Every tenth animal of the herd or flock
+- `sefer.js:196` Kodshei kodashim
+- `sefer.js:196` Kodashim kalim
+- `sefer.js:209` Tall grass
+- `sefer.js:209` Register 8 names
+- `sefer.js:210` Help 3 choose every offering correctly
+- `sefer.js:211` Pass the test
+- `sefer.js:219` Earn the Zachar seal to enter the Court of the Pilgrims.
+- `sefer.js:220` Learn from
+- `sefer.js:220`  to fill this page.
+- `sefer.js:224` Feathers and fitness
+- `sefer.js:224` Names and ages
+- `sefer.js:233`
   > {chapter} · Index
   > Sefer HaKorbanos · {number of names}/14 names
-  > Entry {number}
+  > {"Animal guide" or "Korban guide" or "Seal progress" or "Lesson notes" or "Level 3 · Who brings what?"}
   > {number of seals} seal{s}
   > {chapter tabs}
   > ◀ ▶ chapters ▲ ▼ browse X close
-- `sefer.js:89` Close Sefer
+- `sefer.js:236` Close Sefer
+- `sefer.js:249`  cases learned
+- `sefer.js:249`  lessons learned
+- `engine.js:270`  correct out of
 
 ### Animals chapter
 
 #### egel עֵגֶל
 
-- `content.js:58` *Subtitle:* bull calf
-- `content.js:59` A male of the herd (cattle) in its first year ("ben shanah"), that is, from day 8 until its first birthday.
-- `content.js:59` From its second year it is a par.
+- `content.js:59` *Subtitle:* bull calf
+- `content.js:60` A male of the herd (cattle) in its first year ("ben shanah"), through its first birthday. It may be offered from day 8.
+- `content.js:60` From its second year it is a par.
 - *Box heading:* When is it brought?
-- `content.js:322` There is only a single instance where the Torah required a male calf to be sacrificed: on the eighth day of the Mishkan's inauguration: "take yourself a calf for a chatas..." (Vayikra 9:2).
-- `content.js:322` Otherwise a calf is still fit for plenty of sacrifices: a voluntary olah, a shelamim or todah, and a bechor or ma'aser.
+- `content.js:373` There is only a single instance where the Torah required a male calf to be sacrificed: on the eighth day of the Mishkan's inauguration: "take yourself a calf for a chatas..." (Vayikra 9:2).
+- `content.js:373` Otherwise a calf is still fit for plenty of sacrifices: a voluntary olah, a shelamim or todah, and a bechor or ma'aser.
 - *Sources quoted:* MK 1:14
 
 #### eglah עֶגְלָה
 
-- `content.js:60` *Subtitle:* heifer calf
-- `content.js:61` A female of the herd in its first year.
-- `content.js:61` She will grow up to be a parah.
+- `content.js:61` *Subtitle:* heifer calf
+- `content.js:62` A female of the herd in its first year.
+- `content.js:62` She will grow up to be a parah.
 - *Box heading:* Never named for a particular korban
-- `content.js:323` The Torah never names a first-year female calf for any particular korban. She may be brought as a shelamim or todah, which can be cattle of either sex and any age.
-- `content.js:323` The eglah arufah (the heifer of an unsolved murder), however, is not considered an altar offering at all.
+- `content.js:374` The Torah never names a first-year female calf for any particular korban. She may be brought as a shelamim or todah, which can be cattle of either sex and any age.
+- `content.js:374` The eglah arufah (the heifer of an unsolved murder), however, is not considered an altar offering at all.
 - *Sources quoted:* MK 1:14
 
 #### par פַּר
 
-- `content.js:62` *Subtitle:* bull · also shor — שׁוֹר
-- `content.js:63` A male of the herd from its second year.
-- `content.js:63` Cattle may be offered until three full years, day for day; older is zaken and is not offered.
+- `content.js:63` *Subtitle:* bull · also shor — שׁוֹר
+- `content.js:64` A male of the herd from its second year.
+- `content.js:64` Cattle may be offered until three full years, day for day; older is zaken and is not offered.
 - *Box heading:* When is it brought?
-- `content.js:324` The chatas of the kohen mashiach and the community's par he'elem davar MUST be bull offerings.
-- `content.js:324` This is also true of the kohen gadol's chatas on Yom Kippur, and of some number of the olos for every holiday (but the number of bulls depends on the holiday).
+- `content.js:375` The chatas of the kohen mashiach and the community's par he'elem davar MUST be bull offerings.
+- `content.js:375` This is also true of the kohen gadol's chatas on Yom Kippur, and of some number of the olos for every holiday (but the number of bulls depends on the holiday).
 - *Sources quoted:* MK 1:6, MK 1:5, MK 1:14, MK 1:11, Shegagos 1:4
 
 #### parah פָּרָה
 
-- `content.js:64` *Subtitle:* cow
-- `content.js:65` A grown female of the herd.
-- `content.js:65` Like male cattle, she may be offered until three full years.
+- `content.js:65` *Subtitle:* cow
+- `content.js:66` A grown female of the herd.
+- `content.js:66` Like male cattle, she may be offered until three full years.
 - *Box heading:* Never named for a particular korban
-- `content.js:325` The Torah never names a grown cow for any particular korban. She may be used as a shelamim (but not an olah, which must always be a male).
-- `content.js:325` The parah adumah (red heifer) is not an altar offering; it is burned outside to make purifying water.
+- `content.js:376` The Torah never names a grown cow for any particular korban. She may be used as a shelamim (but not an olah, which must always be a male).
+- `content.js:376` The parah adumah (red heifer) is not an altar offering; it is burned outside to make purifying water.
 - *Sources quoted:* MK 1:11
 
 #### keves כֶּבֶשׂ
 
-- `content.js:66` *Subtitle:* lamb (male, first year) · also kesev — כֶּשֶׂב
-- `content.js:67` Wherever the Torah says keves it means a sheep in its first year.
-- `content.js:67` After the year ends it is a pilgas for thirty days, then an ayil.
+- `content.js:67` *Subtitle:* lamb (male, first year) · also kesev — כֶּשֶׂב
+- `content.js:68` Wherever the Torah says keves it means a sheep in its first year.
+- `content.js:68` After the year ends it is a pilgas for thirty days, then an ayil.
 - *Box heading:* When is it brought?
-- `content.js:326` The daily tamid: two lambs every day, morning and afternoon.
-- `content.js:326` The korban pesach (a lamb or a kid).
-- `content.js:326` The olah of a wealthy yoledes; the asham of a nazir and of a metzora.
+- `content.js:377` The daily tamid: two lambs every day, morning and afternoon.
+- `content.js:377` The korban pesach (a lamb or a kid).
+- `content.js:377` The olah of a wealthy yoledes; the asham of a nazir and of a metzora.
 - *Sources quoted:* MK 1:14, Vayikra 22:27
 
 #### kivsah כִּבְשָׂה
 
-- `content.js:68` *Subtitle:* ewe lamb (female, first year) · also kisbah — כִּשְׂבָּה
-- `content.js:69` A female sheep in its first year.
+- `content.js:69` *Subtitle:* ewe lamb (female, first year) · also kisbah — כִּשְׂבָּה
+- `content.js:70` A female sheep in its first year.
 - *Box heading:* When is it brought?
-- `content.js:327` The Torah asks for a kivsah bas shnasah, for example, as the chatas of a nazir, and of a metzora who can afford it.
-- `content.js:327` The chatas of an ordinary person who sinned unintentionally (or a female kid).
+- `content.js:378` The Torah asks for a kivsah bas shnasah, for example, as the chatas of a nazir, and of a metzora who can afford it.
+- `content.js:378` The chatas of an ordinary person who sinned unintentionally (or a female kid).
 - *Sources quoted:* MK 1:14
 
 #### ayil אַיִל
 
-- `content.js:70` *Subtitle:* ram
-- `content.js:71` A male sheep in its second year, from day 31 of that year.
-- `content.js:71` Sheep may be offered until two full years; older is zaken.
-- `content.js:71` Most ashamos call for an ayil.
+- `content.js:71` *Subtitle:* ram
+- `content.js:72` A male sheep in its second year, from day 31 of that year.
+- `content.js:72` Sheep may be offered until two full years; older is zaken.
+- `content.js:72` Most ashamos call for an ayil.
 - *Box heading:* When is it brought?
-- `content.js:328` Most ashamos: for me'ilah, for a false oath about money, the asham talui.
-- `content.js:328` Many olos that are required to be brought by the community are rams: the musaf of Rosh Chodesh and of the festivals includes a ram.
+- `content.js:379` Most ashamos: for me'ilah, for a false oath about money, the asham talui.
+- `content.js:379` Many olos that are required to be brought by the community are rams: the musaf of Rosh Chodesh and of the festivals includes a ram.
 - *Sources quoted:* MK 1:14, MK 1:11
 
 #### rachel רָחֵל
 
-- `content.js:72` *Subtitle:* ewe
-- `content.js:73` A grown female sheep. Of the four kinds she can only be a shelamim: an olah and an asham are male, and the individual's chatas is a sheep in its first year (a keves is a first-year animal).
-- `content.js:73` The alyah (fat tail) of every sheep offering is burned with the eimurin.
+- `content.js:73` *Subtitle:* ewe
+- `content.js:74` A grown female sheep. Of the four kinds she can only be a shelamim: an olah and an asham are male, and the individual's chatas is a sheep in its first year (a keves is a first-year animal).
+- `content.js:74` The alyah (fat tail) of every sheep offering is burned with the eimurin.
 - *Box heading:* Never named for a particular korban
-- `content.js:329` The Torah never names a grown ewe for any particular korban. She may be used as a shelamim, which takes sheep of either sex and any age.
+- `content.js:380` The Torah never names a grown ewe for any particular korban. She may be used as a shelamim, which takes sheep of either sex and any age.
 - *Sources quoted:* MK 1:11, MK 1:14, MK 1:18
 
 #### gedi גְּדִי
 
-- `content.js:74` *Subtitle:* kid (male, first year) · also se'ir izim — שְׂעִיר עִזִּים
-- `content.js:75` A male goat in its first year; the Torah calls it se'ir izim.
-- `content.js:75` Goats have no pilgas stage: the whole second year it is simply a sa'ir.
+- `content.js:75` *Subtitle:* kid (male, first year) · also se'ir izim — שְׂעִיר עִזִּים
+- `content.js:76` A male goat in its first year; the Torah calls it se'ir izim.
+- `content.js:76` Goats have no pilgas stage: the whole second year it is simply a sa'ir.
 - *Box heading:* When is it brought?
-- `content.js:330` A male goat is brought as a chatas by each tribe when the beis din mistakenly ruled that idolatry was permitted (the se'irei avodah zarah).
-- `content.js:330` The korban pesach may be a kid instead of a lamb: "from the sheep or from the goats" (Shemos 12:5).
+- `content.js:381` The chatas of the nasi: a se'ir izim, a male goat in its first year.
+- `content.js:381` The community's musaf includes a goat on Rosh Chodesh and every festival. On Yom Kippur, two goats are brought together "for Hashem and for Azazel." On Shavuos, an additional goat comes with the two loaves.
+- `content.js:381` A male goat is brought as a chatas by each tribe when the beis din mistakenly ruled that idolatry was permitted (the se'irei avodah zarah).
+- `content.js:381` The korban pesach may be a kid instead of a lamb: "from the sheep or from the goats" (Shemos 12:5).
 - *Sources quoted:* MK 1:14, MK 1:5
 
 #### gediyah גְּדִיָּה
 
-- `content.js:76` *Subtitle:* kid (female, first year) · also se'irah — שְׂעִירָה
-- `content.js:77` A female goat in its first year: the se'iras izim of an ordinary person's chatas.
+- `content.js:77` *Subtitle:* kid (female, first year) · also se'irah — שְׂעִירָה
+- `content.js:78` A female goat in its first year: the se'iras izim of an ordinary person's chatas.
 - *Box heading:* When is it brought?
-- `content.js:331` The chatas of an ordinary person who sinned unintentionally: "a she-goat in her first year" (or a female lamb).
+- `content.js:382` The chatas of an ordinary person who sinned unintentionally: "a she-goat in her first year" (or a female lamb).
 - *Sources quoted:* MK 1:14, Vayikra 4:28
 
 #### sa'ir שָׂעִיר
 
-- `content.js:78` *Subtitle:* he-goat · also tayish — תַּיִשׁ
-- `content.js:79` A male goat in its second year, all of it.
-- `content.js:79` Goats may be offered until two full years; older is zaken.
+- `content.js:79` *Subtitle:* he-goat · also tayish — תַּיִשׁ
+- `content.js:80` A male goat in its second year, all of it.
+- `content.js:80` Goats may be offered until two full years; older is zaken.
 - *Box heading:* When is it brought?
-- `content.js:332` The chatas of the nasi.
-- `content.js:332` On holidays, the community's musaf includes a single goat on Rosh Chodesh and every festival. On Yom Kippur, a pair of two goats are brought together "for Hashem and for Azazel." On Shavuos, an additional goat is brought along with the sacrifices that accompany the two loaves.
+- `content.js:383` A voluntary olah, or a shelamim or todah. The goat chataos of the Torah are called se'ir izim, which the Rambam defines as a goat in its first year (see gedi).
 - *Sources quoted:* MK 1:14, MK 1:11
 
 #### ez עֵז
 
 - `content.js:22` *Subtitle:* she-goat · also se'irah — שְׂעִירָה
-- `content.js:81` A grown female goat. Of the four kinds she can only be a shelamim: the individual's chatas must be "a she-goat in her first year", ez bas shenasah.
-- `content.js:81` The word ez also names the goat species as a whole; the Rambam calls even the nasi's male goat "ez".
+- `content.js:82` A grown female goat. Of the four kinds she can only be a shelamim: the individual's chatas must be "a she-goat in her first year", ez bas shenasah.
+- `content.js:82` The word ez also names the goat species as a whole; the Rambam calls even the nasi's male goat "ez".
 - *Box heading:* Never named for a particular korban
-- `content.js:333` The Torah never names a grown she-goat for any particular korban. She may be a shelamim.
+- `content.js:384` The Torah never names a grown she-goat for any particular korban. She may be a shelamim.
 - *Sources quoted:* MK 1:11, Bamidbar 15:27, MK 1:15
 
 #### tor תּוֹר
 
-- `content.js:82` *Subtitle:* turtledove · also pl. torim — תּוֹרִים
-- `content.js:83` Fit only when grown: after the neck feathers turn golden (tzihuv).
-- `content.js:83` Male or female alike. Ordinary blemishes do not disqualify a bird; a missing limb, a dried wing or a blinded eye does.
+- `content.js:83` *Subtitle:* turtledove · also pl. torim — תּוֹרִים
+- `content.js:84` Fit only when grown: after the neck feathers turn golden (tzihuv).
+- `content.js:84` Male or female alike. Ordinary blemishes do not disqualify a bird; a missing limb, a dried wing or a blinded eye does.
 - *Box heading:* When is it brought?
-- `content.js:334` The olah and chatas of a poor yoledes, of a zav or zavah, and of a poor metzora. A yoledes always brings at least one bird as a chatas.
-- `content.js:334` The middle-income sinner's olah ve'yored; a convert's olah.
+- `content.js:385` The olah and chatas of a poor yoledes, of a zav or zavah, and of a poor metzora. A yoledes always brings at least one bird as a chatas.
+- `content.js:385` The middle-income sinner's olah ve'yored; a convert's olah.
 - *Sources quoted:* MK 1:14, Chullin 1:5, Issurei Mizbeach 3:1
 
 #### ben yonah בֶּן יוֹנָה
 
-- `content.js:84` *Subtitle:* young pigeon · also pl. bnei yonah — בְּנֵי יוֹנָה
-- `content.js:85` Fit only while young: before the neck feathers turn golden.
-- `content.js:85` At the very start of the yellowing, both turtledoves and pigeons are unfit.
+- `content.js:85` *Subtitle:* young pigeon · also pl. bnei yonah — בְּנֵי יוֹנָה
+- `content.js:86` Fit only while young: before the neck feathers turn golden.
+- `content.js:86` At the very start of the yellowing, both turtledoves and pigeons are unfit.
 - *Box heading:* When is it brought?
-- `content.js:335` The same bird offerings as the turtledove: whoever may bring a bird chooses either kind.
+- `content.js:386` The same bird offerings as the turtledove: whoever may bring a bird chooses either kind.
 - *Sources quoted:* Chullin 1:5, MK 1:8
 
 #### pilgas פִּלְגָּס (bonus entry)
 
-- `content.js:86` *Subtitle:* sheep in the first 30 days of its second year
-- `content.js:87` No longer a keves, not yet an ayil: fit as neither.
-- `content.js:87` From day 31 of the second year it is an ayil.
+- `content.js:87` *Subtitle:* sheep in the first 30 days of its second year
+- `content.js:88` No longer a keves, not yet an ayil: fit as neither.
+- `content.js:88` From day 31 of the second year it is an ayil.
 - *Box heading:* When is it brought?
-- `content.js:336` Never: a pilgas is fit neither as a keves nor as an ayil.
+- `content.js:387` It cannot be brought where the Torah asks for a keves or for an ayil.
 - *Sources quoted:* MK 1:14
 
 ### Korbanos chapter
@@ -1480,153 +1675,157 @@ Blank ("Not yet learned") until the lesson that opens each page has been heard.
 
 #### olah עוֹלָה
 
-- `content.js:102` *Subtitle:* burnt offering · kodshei kodashim (most holy)
-- `content.js:103` From the cattle, sheep or goats: males only, young or grown. Or from turtledoves and young pigeons, either sex.
-- `content.js:104` Entirely burned on the mizbeach; nothing is eaten. Only the hide goes to the kohanim.
-- `content.js:105` Kodshei kodashim: slaughtered north of the mizbeach.
+- `content.js:111` *Subtitle:* burnt offering · kodshei kodashim (most holy)
+- `content.js:112` From the cattle, sheep or goats: males only, young or grown. Or from turtledoves and young pigeons, either sex.
+- `content.js:113` Entirely burned on the mizbeach; nothing is eaten. Only the hide goes to the kohanim.
+- `content.js:114` Kodshei kodashim: slaughtered north of the mizbeach.
 - *Opens after the lesson:* The olah
 - *Sources quoted:* MK 1:8, Vayikra 1:3, MK 6:1, Vayikra 7:8, MK 5:2
 
 #### chatas חַטָּאת
 
-- `content.js:106` *Subtitle:* sin offering · kodshei kodashim (most holy)
-- `content.js:107` Brought for an unintentional sin whose deliberate violation carries kares.
-- `content.js:108` The category spans all five species, male or female; but an ordinary person's chatas is a female sheep or goat in its first year (a kivsah or a se'irah), never cattle. Three exceptions: the nasi (male goat), the kohen mashiach and the kohen gadol on Yom Kippur (bulls).
-- `content.js:109` Kodshei kodashim: slaughtered in the north; eaten by male kohanim in the Azarah, on the day of slaughter and that night.
+- `content.js:115` *Subtitle:* sin offering · kodshei kodashim (most holy)
+- `content.js:116` Brought for an unintentional sin whose deliberate violation carries kares.
+- `content.js:117` The category spans all five species, male or female; but an ordinary person's standard chatas is a female sheep or goat in its first year (a kivsah or a se'irah), never cattle. Three exceptions: the nasi (first-year male goat), the kohen mashiach and the kohen gadol on Yom Kippur (bulls).
+- `content.js:118` Kodshei kodashim: slaughtered in the north; eaten by male kohanim in the Azarah, on the day of slaughter and that night.
 - *Opens after the lesson:* The chatas
 - *Sources quoted:* MK 1:9, MK 1:15, Vayikra 4:28, Bamidbar 15:27, MK 10:3, MK 10:7
 
 #### asham אָשָׁם
 
-- `content.js:110` *Subtitle:* guilt offering · kodshei kodashim (most holy)
-- `content.js:111` Only from male sheep: a ram (ayil) for most ashamos, a lamb (keves) for the asham of a nazir and of a metzora.
-- `content.js:112` Brought for specific cases: me'ilah, a false oath over money, a doubtful chatas, a shifchah charufah, and in the purification of a nazir and a metzora.
-- `content.js:113` Kodshei kodashim: north; eaten by male kohanim in the Azarah, a day and a night.
+- `content.js:119` *Subtitle:* guilt offering · kodshei kodashim (most holy)
+- `content.js:120` Only from male sheep: a ram (ayil) for most ashamos, a lamb (keves) for the asham of a nazir and of a metzora.
+- `content.js:121` Brought for specific cases: me'ilah, a false oath over money, a doubtful chatas, a shifchah charufah, and in the purification of a nazir and a metzora.
+- `content.js:122` Kodshei kodashim: north; eaten by male kohanim in the Azarah, a day and a night.
 - *Opens after the lesson:* The asham
 - *Sources quoted:* MK 1:10, Vayikra 5:15, MK 10:3, MK 10:7
 
 #### shelamim שְׁלָמִים
 
-- `content.js:114` *Subtitle:* peace offering · kodashim kalim (lesser holiness)
-- `content.js:115` From cattle, sheep or goats, male or female, young or grown. Never from birds.
-- `content.js:116` The eimurin are burned; the chazeh and shok go to the kohanim; the rest is eaten by the owners.
-- `content.js:117` Kodashim kalim: slaughtered anywhere in the Azarah; eaten anywhere in Yerushalayim by anyone tahor, for two days and a night. A todah: only a day and a night.
+- `content.js:123` *Subtitle:* peace offering · kodashim kalim (lesser holiness)
+- `content.js:124` From cattle, sheep or goats, male or female, young or grown. Never from birds.
+- `content.js:125` The eimurin are burned; the chazeh and shok go to the kohanim; the rest is eaten by the owners.
+- `content.js:126` Kodashim kalim: slaughtered anywhere in the Azarah; eaten anywhere in Yerushalayim by anyone tahor, for two days and a night. A todah: only a day and a night.
 - *Opens after the lesson:* The shelamim
 - *Sources quoted:* MK 1:11, Vayikra 3:1, MK 5:2, MK 10:5, MK 10:6, MK 10:7
 
 #### pesach פֶּסַח
 
-- `content.js:118` *Subtitle:* paschal offering · kodashim kalim (lesser holiness)
-- `content.js:119` One of the three further individual offerings (with the bechor and the maaser).
-- `content.js:119` A male lamb or kid in its first year. Kodashim kalim.
+- `content.js:127` *Subtitle:* paschal offering · kodashim kalim (lesser holiness)
+- `content.js:128` One of the three further individual offerings (with the bechor and the maaser).
+- `content.js:128` A male lamb or kid in its first year. Kodashim kalim.
+- `content.js:128` Eaten roasted, only by those registered for it, that night until midnight.
 - *Opens after the lesson:* The four kinds
-- *Sources quoted:* MK 1:3, MK 1:17
+- *Sources quoted:* MK 1:3, MK 1:17, Zevachim 5:8
 
 #### bechor בְּכוֹר
 
-- `content.js:120` *Subtitle:* firstborn · kodashim kalim (lesser holiness)
-- `content.js:121` A male that opens its mother's womb; holy from birth; given to a kohen.
-- `content.js:121` Kodashim kalim. May be offered from the eighth day even lechatchilah.
+- `content.js:129` *Subtitle:* firstborn · kodashim kalim (lesser holiness)
+- `content.js:130` A male that opens its mother's womb; holy from birth; given to a kohen.
+- `content.js:130` Kodashim kalim. Eaten by kohanim and their households, anywhere in Yerushalayim, for two days and a night.
+- `content.js:130` May be offered from the eighth day even lechatchilah.
 - *Opens after the lesson:* The four kinds
-- *Sources quoted:* MK 1:3, MK 1:12, MK 1:17
+- *Sources quoted:* MK 1:3, MK 1:12, MK 1:17, Zevachim 5:8
 
 #### maaser beheimah מַעֲשֵׂר בְּהֵמָה
 
-- `content.js:122` *Subtitle:* animal tithe · kodashim kalim (lesser holiness)
-- `content.js:123` Every tenth animal born to the herd or flock.
-- `content.js:121` Kodashim kalim. May be offered from the eighth day even lechatchilah.
+- `content.js:131` *Subtitle:* animal tithe · kodashim kalim (lesser holiness)
+- `content.js:132` Every tenth animal born to the herd or flock.
+- `content.js:132` Kodashim kalim. Eaten by anyone tahor, anywhere in Yerushalayim, for two days and a night.
+- `content.js:130` May be offered from the eighth day even lechatchilah.
 - *Opens after the lesson:* The four kinds
-- *Sources quoted:* MK 1:3, MK 1:12, MK 1:17
+- *Sources quoted:* MK 1:3, MK 1:12, MK 1:17, Zevachim 5:8
 
 ### Seals chapter
 
-- `content.js:128` **Egel seal עֵגֶל:** Earned at Sha'ar HaTzon: the five species, their names and ages.
-- `content.js:129` **Zachar seal זָכָר:** Earned at the Azarah gate: the four korbanos, their species and sanctity.
-- `content.js:130` **Gedi seal גְּדִי:** Earned in the Court of the Pilgrims for matching people to offerings.
-- `content.js:131` **Chotei seal חוֹטֵא:** Olah, chatas and asham in detail. Coming soon.
-- `content.js:132` **Dal seal דַּל:** Communal offerings and kodashim kalim. Coming soon.
+- `content.js:137` **Egel seal עֵגֶל:** Earned at Sha'ar HaTzon: the five species, their names and ages.
+- `content.js:138` **Zachar seal זָכָר:** Earned at the Azarah gate: the four korbanos, their species and sanctity.
+- `content.js:139` **Gedi seal גְּדִי:** Earned in the Court of the Pilgrims for helping pilgrims choose the right offerings.
+- `content.js:140` **Chotei seal חוֹטֵא:** Olah, chatas and asham in detail. Coming soon.
+- `content.js:141` **Dal seal דַּל:** Communal offerings and kodashim kalim. Coming soon.
 
 ### Lessons chapter
 
 Each lesson adds its title and summary (shown with the lessons above). Lessons that no character currently teaches:
 
-**Lesson: A mum disqualifies** (taught by Mevaker Shimon)
-
-- `content.js:184` I am the mevaker, the inspector. Every animal passes my eyes before the gate.
-- `…` A blind eye, a broken leg, a split ear: any MUM {he:מוּם} the Torah lists, and the animal is pasul, however fine its age.
-- `…` "Anything that has a blemish you shall not offer."
-- `content.js:185` *Sefer summary:* Any mum (blemish) disqualifies an animal at any age: blind, broken limb, and the rest.
-- `content.js:183` *Lesson title:* A mum disqualifies
+- (none)
 
 ## 11. Menu and help
 
-- `engine.js:1047` SEFER
-- `engine.js:1047` animals, korbanos, seals, lessons
-- `engine.js:1047` SAVE
-- `engine.js:1047` not during a test
-- `engine.js:1047` write progress
-- `engine.js:1047` MUSIC: 
-- `engine.js:1047` off · low · medium · loud
-- `engine.js:1047` HOW TO PLAY
-- `engine.js:1047` controls and goals
-- `engine.js:1047` CLOSE MENU
-- `engine.js:1047` back to the game
-- `engine.js:1064` Finish the test first.
-- `engine.js:1064` Progress saved.
-- `engine.js:1065` Music: 
-- `engine.js:1069`
+- `engine.js:1185` Animals, korbanos, seals, lessons and cases
+- `engine.js:1186` SAVE GAME
+- `engine.js:1186` Save progress in slot
+- `engine.js:1187` Click to change volume
+- `engine.js:1188` HOW TO PLAY
+- `engine.js:1188` Controls, gold books, points and hearts
+- `engine.js:1189` SAVE & EXIT
+- `engine.js:1189` Return to the title screen
+- `engine.js:1190` Close menu · Esc or X
+- `engine.js:1195` Saved in slot
+- `engine.js:1195`  · Resume on the map
+- `engine.js:1196` Save failed. Keep this page open.
+- `engine.js:1215` Resume on the map. Points and completed lessons are saved.
+- `engine.js:1216` KEEP PLAYING
+- `engine.js:1216` Leave this encounter
+- `engine.js:1216` Leave this conversation
+- `engine.js:1219` Save failed. Your game is still open.
+- `engine.js:1228`
   > How to play
-  > Click to walk, talk, read or choose. Arrow keys / WASD move. Enter / Z or Space confirms. X cancels or runs while held. The touch pad uses Z to confirm and X to cancel. ESC: this menu, on any screen, even during a test.
-  > Walk through the tall grass and name the animals you meet to fill your Sefer. Listen to the teachers (their lessons go into the Lessons chapter of your Sefer). Then face the kohen at the gate.
-  > Hearts: in any test you may miss two questions. A third mistake ends the test and costs one heart. Three correct answers in one test earn a heart back. Entering a house restores all hearts. A test cannot be left once it starts, but the Sefer can be read during it.
-  > Click here or press Enter / Z to close.
+  > Walk and talk · Click a destination or a person. Or walk with arrows / WASD, face someone and press Enter / Z. Hold X to run.
+  > Gold book · This teacher has a lesson you haven’t heard. The book disappears after their last new lesson.
+  > Sefer · B for Book · Register animals to fill their pages. Teachers unlock charts in Lessons. Level 3 stories go in Cases: hear them, then choose offerings for the pilgrims. Seals lists each goal and tracks your progress. Use the book during any question.
+  > Grass · Name sheep and cattle correctly to register them. For birds and goats, judge whether they can be offered.
+  > Points · Every correct answer earns one point, including practice and retries. Wrong answers never subtract points.
+  > Hearts · Wild animals and city crowds are practice. In a gate test, three misses cost a heart and end the test. A pilgrim’s challenge allows only one miss. Whatever you miss comes back at the end. Pass with three correct to regain a heart. Rest in a house to refill all hearts.
+  > Save & Exit · Return to the title. Your save resumes on the map. An unfinished test or lesson starts over.
+  > Back to menu · X
 
 ## 12. Glossary
 
 Added in brackets after the first use of each term in a challenge question, option or explanation.
 
-- `content.js:298` **kodshei kodashim**: most holy offerings
-- `content.js:298` **kodashim kalim**: offerings of lesser holiness
-- `content.js:299` **kohen mashiach**: anointed High Priest
-- `content.js:299` **kohen gadol**: High Priest
-- `content.js:299` **se'iras izim**: female goat
-- `content.js:299` **se'ir izim**: male goat
-- `content.js:300` **mizbeach**: altar
-- `content.js:300` **chataos**: sin-offerings
-- `content.js:300` **chatas**: sin-offering
-- `content.js:300` **olos**: burnt-offerings
-- `content.js:125` **olah**: burnt-offering
-- `content.js:301` **ashamos**: guilt-offerings
-- `content.js:301` **asham**: guilt-offering
-- `content.js:301` **shelamim**: peace-offering
-- `content.js:301` **todah**: thanksgiving offering
-- `content.js:302` **Azarah**: Temple courtyard
-- `content.js:302` **tzihuv**: the neck feathers turning golden
-- `content.js:302` **zaken**: too old
-- `content.js:302` **lechatchilah**: ideally
-- `content.js:303` **mum**: blemish
-- `content.js:303` **eimurin**: the parts burned on the altar
-- `content.js:303` **alyah**: fat tail
-- `content.js:303` **tahor**: ritually pure
-- `content.js:303` **nasi**: ruler
-- `content.js:304` **kares**: spiritual cutting-off
-- `content.js:304` **shechitah**: slaughter
-- `content.js:304` **zerikah**: sprinkling the blood
-- `content.js:304` **bechor**: firstborn animal
-- `content.js:305` **maaser beheimah**: animal tithe
-- `content.js:305` **maaser**: animal tithe
-- `content.js:305` **pesach**: Passover offering
-- `content.js:305` **pilgas**: in-between sheep
-- `content.js:306` **kohanim**: priests
-- `content.js:306` **kohen**: priest
-- `content.js:306` **Yerushalayim**: Jerusalem
-- `content.js:306` **Mikdash**: Temple
-- `content.js:306` **musaf**: additional festival offering
-- `content.js:307` **Shavuos**: the festival of Shavuos
-- `content.js:307` **nesachim**: wine libations
-- `content.js:307` **Heichal**: the Sanctuary building
-- `content.js:307` **chazeh**: breast
-- `content.js:307` **shok**: thigh
+- `content.js:349` **kodshei kodashim**: most holy offerings
+- `content.js:349` **kodashim kalim**: offerings of lesser holiness
+- `content.js:350` **kohen mashiach**: anointed High Priest
+- `content.js:350` **kohen gadol**: High Priest
+- `content.js:350` **se'iras izim**: female goat
+- `content.js:350` **se'ir izim**: male goat
+- `content.js:351` **mizbeach**: altar
+- `content.js:351` **chataos**: sin-offerings
+- `content.js:351` **chatas**: sin-offering
+- `content.js:351` **olos**: burnt-offerings
+- `content.js:134` **olah**: burnt-offering
+- `content.js:352` **ashamos**: guilt-offerings
+- `content.js:352` **asham**: guilt-offering
+- `content.js:352` **shelamim**: peace-offering
+- `content.js:352` **todah**: thanksgiving offering
+- `content.js:353` **Azarah**: Temple courtyard
+- `content.js:353` **tzihuv**: the neck feathers turning golden
+- `content.js:353` **zaken**: too old
+- `content.js:353` **lechatchilah**: ideally
+- `content.js:354` **mum**: blemish
+- `content.js:354` **eimurin**: the parts burned on the altar
+- `content.js:354` **alyah**: fat tail
+- `content.js:354` **tahor**: ritually pure
+- `content.js:354` **nasi**: ruler
+- `content.js:355` **kares**: spiritual cutting-off
+- `content.js:355` **shechitah**: slaughter
+- `content.js:355` **zerikah**: sprinkling the blood
+- `content.js:355` **bechor**: firstborn animal
+- `content.js:356` **maaser beheimah**: animal tithe
+- `content.js:356` **maaser**: animal tithe
+- `content.js:356` **pesach**: Passover offering
+- `content.js:356` **pilgas**: in-between sheep
+- `content.js:357` **kohanim**: priests
+- `content.js:357` **kohen**: priest
+- `content.js:357` **Yerushalayim**: Jerusalem
+- `content.js:357` **Mikdash**: Temple
+- `content.js:357` **musaf**: additional festival offering
+- `content.js:358` **Shavuos**: the festival of Shavuos
+- `content.js:358` **nesachim**: wine libations
+- `content.js:358` **Heichal**: the Sanctuary building
+- `content.js:358` **chazeh**: breast
+- `content.js:358` **shok**: thigh
 
 ## 13. Sources and their translations
 
@@ -1752,7 +1951,10 @@ Quoted in the Sefer under each entry.
 - `content.js:50` **Issurei Mizbeach 3:1**
   - תַּמּוּת וְזַכְרוּת בִּבְהֵמָה, וְאֵין תַּמּוּת וְזַכְרוּת בָּעוֹפוֹת.
   - (Chullin 23a, cited by the Rambam) "Blemish-free and male/female apply to animals, not to birds." The Rambam adds the limit: a bird whose wing has dried, whose eye is blinded or whose leg is severed (a missing limb) is unfit.
-- `content.js:51` **Shekalim 5:3**
+- `content.js:51` **Zevachim 5:8**
+  - הַבְּכוֹר נֶאֱכָל לַכֹּהֲנִים, וְהַמַּעֲשֵׂר לְכָל אָדָם... הַפֶּסַח אֵינוֹ נֶאֱכָל אֶלָּא בַלַּיְלָה, וְאֵינוֹ נֶאֱכָל אֶלָּא עַד חֲצוֹת, וְאֵינוֹ נֶאֱכָל אֶלָּא לִמְנוּיָו, וְאֵינוֹ נֶאֱכָל אֶלָּא צָלִי.
+  - The bechor is eaten by kohanim, and the maaser by anyone. The pesach is eaten only at night, only until midnight, only by those registered for it, and only roasted.
+- `content.js:52` **Shekalim 5:3**
   - אַרְבָּעָה חוֹתָמוֹת הָיוּ בַּמִּקְדָּשׁ, וְכָתוּב עֲלֵיהֶן עֵגֶל, זָכָר, גְּדִי, חוֹטֵא. בֶּן עַזַּאי אוֹמֵר, חֲמִשָּׁה הָיוּ... עֵגֶל, זָכָר, גְּדִי, חוֹטֵא דַּל, וְחוֹטֵא עָשִׁיר.
   - There were four seals in the Mikdash, inscribed: egel, zachar, gedi, chotei. Ben Azzai says there were five: egel, zachar, gedi, chotei dal, and chotei ashir.
 
@@ -1760,25 +1962,174 @@ Quoted in the Sefer under each entry.
 
 Strings the sections above did not place. Most are labels or fragments.
 
-- `engine.js:282` ↑ ↓ Choose  ·  Enter select  ·  X back
-- `engine.js:284` Click an option or use arrows and Enter / Z
-- `engine.js:285` Click or press Enter / Z to continue
-- `engine.js:286` Click to change course  ·  X to stop
-- `engine.js:289` Talk to 
-- `engine.js:290` Study the boards
-- `engine.js:290` Read sign
-- `engine.js:291` Read scrolls
-- `engine.js:292` Click or Enter / Z  ·  
-- `engine.js:293`  Click the table or face it and press Enter / Z
-- `engine.js:294` ↓ Leave through the door  ·  Arrows / WASD to walk
-- `engine.js:295`  Sheep Gate  ·  Enter the city
-- `engine.js:296`  Azarah gate  ·  Enter Level 3
-- `engine.js:297` Three seals earned!  ·  Talk to Avner to practice
-- `engine.js:303` Walk in tall grass  ·  
-- `engine.js:303` /8 names recorded
-- `engine.js:305`  Ready for the test  ·  
-- `engine.js:695` No clear path. Try another spot.
-- `engine.js:1135` sprite problems
+- `engine.js:289` **name:** Elazar’s house
+- `engine.js:294` ↑ ↓ Choose · Enter / Z select · X back
+- `engine.js:296` Click an option or use arrows and Enter / Z
+- `engine.js:297` Click or press Enter / Z to continue
+- `engine.js:298` Click to change course  ·  X to stop
+- `engine.js:301` Talk to
+- `engine.js:302` Study the boards
+- `engine.js:302` Read sign
+- `engine.js:303` Read scrolls
+- `engine.js:304` ↓ Click the door to leave · Click scrolls to review
+- `engine.js:305`  · Click or Enter
+- `engine.js:306` Gold book · New lesson from
+- `engine.js:307` Review with
+- `engine.js:308` Click or Enter / Z  ·
+- `engine.js:309`  Click the table or face it and press Enter / Z
+- `engine.js:310` ↓ Leave through the door  ·  Arrows / WASD to walk
+- `engine.js:311`  Sheep Gate  ·  Enter the city
+- `engine.js:312` Three seals earned · Explore or practice at the north gate
+- `engine.js:313`  Azarah gate  ·  Enter Level 3
+- `engine.js:314` Three seals earned!  ·  Talk to Avner to practice
+- `engine.js:321` Walk in tall grass  ·
+- `engine.js:321` /8 names recorded
+- `engine.js:322` Talk to the pilgrims and choose their offerings  ·
+- `engine.js:324`  Ready for the test  ·
+- `engine.js:352` Saving unavailable. Keep this page open.
+- `engine.js:776` No clear path. Try another spot.
+- `engine.js:888` Back · Esc
+- `engine.js:888` Menu · Esc
+- `engine.js:1167` Sheep Gate ·
+- `engine.js:1169` Azarah gate ·
+- `engine.js:1171` All three seals earned
+- `engine.js:1306` sprite problems
 - `battle.js:8` Rambam, Maaseh HaKorbanos
-- `battle.js:11` Rambam, Hil. Maaseh HaKorbanos 
-- `battle.js:12` Rambam, Hil. 
+- `battle.js:11` Rambam, Hil. Maaseh HaKorbanos
+- `battle.js:12` Rambam, Hil.
+- `battle.js:86` Practice · No hearts at risk
+- `battle.js:87` {asked} of {total} answered · {right} correct
+- `battle.js:219` needs an offering
+- `sefer.js:53` Birth through 1 year
+- `sefer.js:53` Year 2 · days 1–30
+- `sefer.js:53` Year 2 · day 31 through age 2
+- `sefer.js:54` After 1 year through age 2
+- `sefer.js:55` After 1 year through age 3
+- `sefer.js:76` Neck feathers
+- `sefer.js:76` Fit to offer
+- `sefer.js:77` Young · no gold
+- `sefer.js:77` Too young
+- `sefer.js:78` Gold just appearing
+- `sefer.js:78` Grown · golden
+- `sefer.js:78` Too old
+- `sefer.js:86` Either sex. Ordinary blemishes are allowed. A missing limb, dried wing or blinded eye disqualifies a bird.
+- `sefer.js:91` After {max} full years · Zaken (too old to offer)
+- `sefer.js:92` A pilgas cannot count as a keves or an ayil. At 1 year + 30 days he is still a pilgas. The next day he is an ayil.
+- `sefer.js:93` Count birthdays at the hour of birth. Each game year has 12 months of 30 days.
+- `sefer.js:95` Too young to offer
+- `sefer.js:95` Allowed. Usually wait until day 30.
+- `sefer.js:95` Day 30 onward
+- `sefer.js:95` Preferred if otherwise eligible.
+- `sefer.js:97` Birth through the first birthday
+- `sefer.js:97` Sheep, goats and cattle
+- `sefer.js:97` Cattle only
+- `sefer.js:97` Past 2 years for sheep and goats, past 3 years for cattle
+- `sefer.js:98` Bechor, Pesach and maaser may be offered from day 8 without waiting.
+- `sefer.js:98` Birth hour
+- `sefer.js:98` Age must be valid through zerikah.
+- `sefer.js:99` Sheep and goats
+- `sefer.js:99` Grown turtledoves and young pigeons
+- `sefer.js:100` A disqualifying blemish invalidates the animal at any age.
+- `sefer.js:100` Blind eye, broken limb, split ear
+- `sefer.js:101` Ordinary person
+- `sefer.js:101` Female goat or ewe lamb
+- `sefer.js:101` Nasi (king)
+- `sefer.js:101` Male goat in its first year (se’ir izim)
+- `sefer.js:101` Rich or poor
+- `sefer.js:101` A standard chatas stays the same
+- `sefer.js:102` Finished, still tahor
+- `sefer.js:102` Male first-year lamb as olah, first-year ewe lamb as chatas, ram as shelamim
+- `sefer.js:102` Became tamei
+- `sefer.js:102` Two young pigeons or two turtledoves (chatas and olah), and a male first-year lamb as asham
+- `sefer.js:103` Can afford all
+- `sefer.js:103` Two male lambs, asham and olah, and a first-year ewe lamb as chatas
+- `sefer.js:103` One male lamb as asham, and two young pigeons or two turtledoves (chatas and olah)
+- `sefer.js:103` The asham is a lamb
+- `sefer.js:104` The value plus a fifth
+- `sefer.js:104` A ram: ayil, past the pilgas days
+- `sefer.js:105` Usual offering
+- `sefer.js:105` First-year lamb as olah and a young pigeon or turtledove as chatas
+- `sefer.js:105` Cannot afford lamb
+- `sefer.js:105` Two young pigeons or two turtledoves, one olah and one chatas
+- `sefer.js:105` No flour option
+- `sefer.js:106` Can afford a flock animal
+- `sefer.js:106` Female goat or ewe lamb as chatas
+- `sefer.js:106` Can afford birds only
+- `sefer.js:106` Two young pigeons or two turtledoves, one chatas and one olah
+- `sefer.js:106` Cannot afford birds
+- `sefer.js:106` 1/10 ephah of fine flour as chatas, without oil or frankincense
+- `sefer.js:108` Male only
+- `sefer.js:108` Either sex
+- `sefer.js:108` Entirely burned
+- `sefer.js:108` Given to kohanim
+- `sefer.js:109` Ordinary person · standard chatas
+- `sefer.js:109` First-year female sheep or goat
+- `sefer.js:109` Male goat in its first year
+- `sefer.js:109` Kohen mashiach
+- `sefer.js:109` Kohen gadol on Yom Kippur
+- `sefer.js:110` Most cases
+- `sefer.js:110` Ayil · male sheep from day 31 of year 2 through age 2
+- `sefer.js:110` Nazir or metzora
+- `sefer.js:110` Keves · male sheep in year 1
+- `sefer.js:111` Cattle, sheep and goats
+- `sefer.js:111` Male or female
+- `sefer.js:111` Anywhere in Yerushalayim
+- `sefer.js:111` Two days and one night. Todah lasts one day and one night.
+- `sefer.js:112` Kodshei kodashim
+- `sefer.js:112` Olah, chatas, asham and the two Shavuos lambs
+- `sefer.js:112` Kodashim kalim
+- `sefer.js:112` Individual shelamim, bechor, maaser and Pesach
+- `sefer.js:112` Eaten by kohanim and their households
+- `sefer.js:112` Eaten by those registered for it, that night until midnight
+- `sefer.js:113` On the innards and flanks
+- `sefer.js:113` Both kidneys and their fat, plus the lobe of the liver
+- `sefer.js:113` Sheep only
+- `sefer.js:113` Alyah (fat tail)
+- `sefer.js:114` Usual kinds
+- `sefer.js:114` Olah and chatas
+- `sefer.js:114` Only the two Shavuos lambs
+- `sefer.js:114` Asham or birds
+- `sefer.js:119`  · Feathers and fitness
+- `sefer.js:119`  · Names and ages
+- `sefer.js:121` Born at noon? Each birthday counts at noon, down to the hour.
+- `sefer.js:123` Sa’ir is also called tayish. The Torah sometimes uses goat names more broadly.
+- `sefer.js:124` A par is also called shor.
+- `rules.js:266` **label:** No one: it is entirely burned on the altar
+- `rules.js:266` The olah goes up entirely; only its hide goes to the kohanim.
+- `rules.js:267` **label:** Male kohanim (priests), inside the Temple courtyard
+- `rules.js:267` Kodshei kodashim are eaten by male kohanim in the Azarah.
+- `rules.js:268` **label:** Anyone who is ritually pure, anywhere in Yerushalayim
+- `rules.js:268` Shelamim and maaser beheimah are eaten anywhere in the city by anyone tahor.
+- `rules.js:269` **label:** Kohanim (priests) and their households, anywhere in Yerushalayim
+- `rules.js:269` A bechor is given to a kohen. Kohanim and their households eat it anywhere in the city.
+- `rules.js:270` **label:** Only those registered for it, in Yerushalayim, until midnight
+- `rules.js:270` The pesach is eaten roasted, that night until midnight, and only by those who registered for it.
+- `rules.js:293` **story:** {who} cooked on Shabbos by mistake and owes a standard chatas.
+- `rules.js:294` **story:** {who} ate forbidden fat by mistake and owes a standard chatas. Money is tight.
+- `rules.js:295` The king
+- `rules.js:295` **story:** {who} cooked on Shabbos by mistake and owes the standard chatas of a nasi.
+- `rules.js:296` **story:** {who} forgot an oath and broke it, and can afford a sheep or goat.
+- `rules.js:297` **story:** {who} forgot an oath and broke it, and can afford birds but no sheep or goat.
+- `rules.js:297` chatas and olah
+- `rules.js:298` **story:** {who} forgot an oath and broke it, and cannot afford even birds.
+- `rules.js:299` **story:** {who} gave birth, and her days of purification are over. She can afford a lamb.
+- `rules.js:300` **story:** {who} gave birth, and her days of purification are over. She cannot afford a lamb.
+- `rules.js:301` **story:** {who} finished his term as a nazir and stayed tahor.
+- `rules.js:302` **story:** {who} is a nazir who became tamei from a dead body.
+- `rules.js:303` **story:** {who} was a metzora and has healed. He can afford the full offerings.
+- `rules.js:304` **story:** {who} was a metzora and has healed. He cannot afford the full offerings.
+- `rules.js:305` **story:** {who} used something belonging to the Mikdash by mistake.
+- `rules.js:316` **why:** This chatas is a female goat or ewe lamb in her first year.
+- `rules.js:319` **why:** The nasi brings a se'ir izim, a male goat in its first year.
+- `rules.js:322` **why:** This offering is a male lamb in its first year, a keves.
+- `rules.js:325` **why:** This offering is a ewe lamb in her first year, a kivsah.
+- `rules.js:328` **why:** This offering is a ram, an ayil: a male sheep in his second year, past the pilgas days.
+- `rules.js:331` **why:** This chatas is one bird: a young pigeon or a grown turtledove.
+- `rules.js:334` **why:** Two young pigeons or two grown turtledoves serve here, one as a chatas and one as an olah.
+- `rules.js:337` **why:** When even birds cost too much, this chatas is a tenth of an ephah of fine flour, with no oil or frankincense.
+- `rules.js:342` Fine flour with oil
+- `rules.js:342` Fine flour, plain
+- `rules.js:345` , neck just yellowing
+- `rules.js:347` **egel:** Male calf
+- `rules.js:347` **eglah:** Female calf
+- `rules.js:383` **prompt:** {…} Choose the {role}.

@@ -194,6 +194,7 @@ function trainer(n) {
   w('');
 }
 function npc(n) {
+  if (n.role === 'customer') return;   // their orders are generated: see the Level 3 section
   if (n.trainer) return trainer(n);
   w(`#### ${n.name}`, '');
   if (WHERE[n.id]) w(WHERE[n.id], '');
@@ -239,6 +240,13 @@ const WHERE = {
   gate2: 'At the gate of the Azarah, top of the street.',
   rosh: 'Inside the Beis Midrash, by the boards.',
   host: 'Inside the houses of the city.',
+  court_birth: 'In the Court of the Pilgrims, near the entrance.',
+  court_king: 'In the Court of the Pilgrims, west side.',
+  court_oath: 'In the Court of the Pilgrims, east side.',
+  court_nazir: 'In the Court of the Pilgrims, north-west.',
+  court_metzora: 'In the Court of the Pilgrims, north-east.',
+  court_meilah: 'In the Court of the Pilgrims, by the south-east tables.',
+  gate3: 'At the north end of the Court of the Pilgrims.',
 };
 
 // ================================================================= document
@@ -310,12 +318,22 @@ w('', 'The test itself: six questions drawn at random from the Level 2 question 
 
 w('### Court of the Pilgrims (Level 3)', '');
 M.court.npcs.forEach(npc);
+w('#### The pilgrims in the court', '', 'Three pilgrims walk the court. Talking to one starts a case drawn from the stories already heard. The player picks each offering from four picture cards.', '');
+codeItems(take('engine', 'helpPilgrim'));
+w('', 'The cases, with what fits each offering:', '');
+for (const c of R.CASES) {
+  item(where('rules.js', c.story), c.story);
+  for (const [role, need] of c.steps) w(`  - *${role}:* ${R.NEEDS[need].why}`);
+}
+w('', 'Why a wrong card does not fit:', '');
+codeItems(take('rules', 'misfit'));
+w('', '#### The Level 3 test', '', 'One offering to choose from each of the six stories, then three questions from the Level 3 bank.', '');
 codeItems(take('engine', 'gatekeeper3'));
 
 // ---- 6. Shared lines
 w('## 6. Lines used in many places', '', '### Challenges against a character', '');
-codeItems(take('engine', 'trainerBattle'));
-codeItems(take('battle', 'run', x => /challenges you|three mistakes|You passed|Correct!|Not quite/i.test(x.text)));
+codeItems([...take('engine', 'trainerBattle'), ...take('engine', 'reviewTip'), ...take('engine', 'talkTo', x => /first learn from/.test(x.text))]);
+codeItems(take('battle', 'run', x => /challenges you|mistakes\. The test|Before we finish|You passed|Correct!|Not quite/i.test(x.text)));
 w('', '### Teachers with more than one lesson', '');
 codeItems(take('engine', 'talkTo'));
 w('', '### Losing your last heart', '');
@@ -327,7 +345,7 @@ codeItems(take('engine', 'interact'));
 w('');
 
 // ---- 7. Wild animals
-w('## 7. Animals in the tall grass (Level 1)', '', 'Every encounter asks what the animal is called, then whether it can be offered. Birds and goats are not named: the sources use goat names loosely, so a goat or bird is written into the Sefer when you judge it correctly. Mistakes here never cost a heart. The panel with the animal\'s details pulses for up to 30 seconds on the first sighting, briefly on later sightings and again after a minute without an answer.', '', '### Encounter lines', '');
+w('## 7. Animals in the tall grass (Level 1)', '', 'Sheep and cattle are named and then judged. Chickens, ducks, deer, gazelles and buffalo get just one fitness question. Birds and goats are not named: the sources use goat names loosely, so a goat or bird is written into the Sefer when you judge it correctly. Mistakes here never cost a heart. The panel with the animal\'s details pulses for up to 30 seconds on the first sighting, briefly on later sightings and again after a minute without an answer.', '', '### Encounter lines', '');
 codeItems(take('battle', 'run', x => /wanders|written into your Sefer|trots back|wanders off|WILD/.test(x.text)));
 codeItems(take('battle', 'usesLine'));
 w('- For the four animals the Torah never names for a particular korban, that list starts with ⚠ instead of "When is it brought?".');
@@ -343,6 +361,7 @@ for (const [sp, keys] of Object.entries(R.NAME_POOL)) item(where('rules.js', `${
 w('', 'The explanation after answering is "{name}: {English}. {first fact from the animal\'s Sefer page}".', '');
 w('', '### Question: can this animal be offered on the mizbeach (altar)?', '');
 codeItems(take('rules', 'fitQuestion'));
+for (const [species, explanation] of Object.entries(C.PASTURE_ONLY)) w('- ' + species + ' — ' + explanation);
 w('', 'Each question shows the right answer, exactly one "Yes" option, and "No" reasons to fill four slots. Every possible answer and the explanation shown after it:', '');
 for (const [k, f] of Object.entries(R.FIT)) {
   const at = SRC['rules.js'].search(new RegExp(`\\n\\s+${k}:\\s+\\{`));
@@ -361,17 +380,19 @@ codeItems(take('rules', 'canBeQuestion'));
 w('', 'How each korban is named inside the question:', '');
 for (const [k, v] of Object.entries(R.KNAME)) item(where('rules.js', v), `*${k}:* ${v}`);
 w('', 'Possible answers and their explanations:', '');
-for (const [k, v] of Object.entries(R.REASON)) { item(where('rules.js', v.label), `**${v.label}**`); if (v.why) w(`  - *Explanation:* ${v.why}`); else w('  - *Explanation when this is right:* "A {name} ({English}) may be brought as {korban}."'); }
+for (const [k, v] of Object.entries(R.REASON)) { item(where('rules.js', v.label), `**${v.label}**`); if (v.why) w(`  - *Explanation:* ${v.why}`); else w(k === 'yes' ? '  - *Explanation when this is right:* "A {name} ({English}) may be brought as {korban}."' : '  - *Never the right answer; offered only as a wrong choice.*'); }
 w('', '### "Which ONE can it be?" questions', '');
 codeItems(take('rules', 'whichQuestion'));
 w('', 'The explanation is the first fact on that korban\'s Sefer page (section 10), or the matching "No" explanation above.', '');
 w('', '### Holiness questions', '');
 item(where('rules.js', 'An olah\''.slice(0, 7)), `*The offerings asked about:* ${R.KED.map(x => x.n).join(' · ')}`);
 codeItems(take('rules', 'kedushahQuestion'));
+w('', 'Who eats it, with the explanation for each:', '');
+for (const e of Object.values(R.EATERS)) { item(where('rules.js', e.label), `**${e.label}**`); w(`  - *Explanation:* ${e.why[0]}`); }
 w('');
 
 // ---- 9. Question bank
-w('## 9. The question bank', '', 'Written questions used by the characters who challenge you and by the three gate tests. The gate tests draw from every question of their level.', '');
+w('## 9. The question bank', '', 'Written questions used by the characters who challenge you and by the three gate tests. The gate tests draw from the lessons the player has heard, and bring back questions missed earlier.', '');
 for (const lvl of [1, 2, 3]) {
   w(`### Level ${lvl}`, '');
   for (const q of C.QUESTIONS.filter(x => x.lvl === lvl)) {
@@ -428,5 +449,5 @@ const SHOWN = new Set(['FIT', 'YES', 'fitness', 'nameOf', 'MUMS', 'KNAME', 'REAS
 const rest = Object.entries(CODE).flatMap(([, list]) => list.filter(x => !used.has(x) && !SHOWN.has(x.fn)));
 if (rest.length) { w('', '## 14. Other text found in the code', '', 'Strings the sections above did not place. Most are labels or fragments.', ''); codeItems(rest); }
 
-fs.writeFileSync(OUT, lines.join('\n') + '\n');
+fs.writeFileSync(OUT, lines.map(line => String(line).trimEnd()).join('\n') + '\n');
 console.log(`wrote ${path.relative(process.cwd(), OUT)}: ${lines.length} lines`);

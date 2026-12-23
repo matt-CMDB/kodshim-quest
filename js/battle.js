@@ -38,8 +38,15 @@ window.Battle = (function () {
     // enemy sprite
     let enemyImg;
     const isWild = spec.type === 'wild';
+    if (isWild) root.dataset.species = spec.animal.species;
+    const practice = isWild || spec.type === 'wild2' || spec.type === 'case';
+    const bonus = isWild && !!C.PASTURE_ONLY[spec.animal.species];
     const Art = window.Art;
-    if (isWild) enemyImg = Art.get(C.ANIMALS[R.nameOf(spec.animal) === 'pilgas' ? 'ayil' : R.nameOf(spec.animal)].sprite);
+    // Portrait with its blemish or neck feathers drawn in.
+    const portrait = a => a.flour ? Art.get(a.oil ? 'flour_oil' : 'flour') :
+      Art.get([C.ANIMALS[R.nameOf(a) === 'pilgas' ? 'ayil' : R.nameOf(a)].sprite, a.mum || a.limb || '', a.stage || ''].join('|'));
+    if (bonus) enemyImg = Art.get(spec.animal.species);
+    else if (isWild) enemyImg = portrait(spec.animal);
     else if (spec.type === 'wild2') enemyImg = Art.get('person:' + R.pick(['pilgrim', 'pilgrim2', 'pilgrim3', 'woman', 'woman2', 'merchant']));
     else enemyImg = Art.get('person:' + (spec.kind || 'pilgrim'));
     const gw = document.getElementById('game').clientWidth, gh = document.getElementById('game').clientHeight;
@@ -70,15 +77,18 @@ window.Battle = (function () {
       for (let k = 0; k < (spec.animals || 0); k++) qs.push(...animalQuestions(spec));
       for (let k = 0; k < (spec.generated || 0); k++) qs.push(R.l2Question());
     }
-    const total = qs ? qs.length : (spec.type === 'wild2' ? 1 + (Math.random() < .4 ? 1 : 0) : 2);
+    const total = bonus ? 1 : qs ? qs.length : (spec.type === 'wild2' ? 1 + (Math.random() < .4 ? 1 : 0) : 2);
     let done = 0, correct = 0, strikes = 0, registered = false, lost = false;
-    const MAX_STRIKES = 3;
+    const missed = [];                              // questions to go back over
+    const MAX_STRIKES = spec.maxStrikes || 3;
     function renderInfo(tags, title) {
-      infoE.innerHTML = `<div class="row"><span class="nm">${title}</span></div><div class="tags">${(tags || []).map(t => `<span class="tag ${t.cls || ''}">${Game.esc(t.text)}</span>`).join('')}</div>` + (isWild ? '' : `<div class="lbl">QUESTIONS</div><div class="bar q"><i style="width:${100 * (1 - done / total)}%"></i></div>`);
+      infoE.innerHTML = `<div class="row"><span class="nm">${title}</span></div><div class="tags">${(tags || []).map(t => `<span class="tag ${t.cls || ''}">${Game.esc(t.text)}</span>`).join('')}</div>` + (practice
+        ? '<div class="lbl">Practice · No hearts at risk</div>'
+        : `<div class="lbl">${done} of ${total} answered · ${correct} correct</div><div class="bar q"><i style="width:${100 * done / total}%"></i></div>`);
       let h = '<div class="hearts">';
       for (let i = 0; i < S.maxHp; i++) h += `<img src="${(i < S.hp ? SP.get('heart') : SP.get('heart_empty')).toDataURL()}">`;
       h += '</div>';
-      if (!isWild) h += `<div class="strikes"><span class="lbl">MISTAKES</span>${[0, 1, 2].map(i => `<i class="${i < strikes ? 'x' : ''}">${i < strikes ? '✗' : ''}</i>`).join('')}</div>`;
+      if (!practice) h += `<div class="strikes"><span class="lbl">MISTAKES</span>${Array.from({ length: MAX_STRIKES }, (_, i) => i).map(i => `<i class="${i < strikes ? 'x' : ''}">${i < strikes ? '✗' : ''}</i>`).join('')}</div>`;
       infoM.innerHTML = h;
     }
     async function text(msg, wait = true) {
@@ -95,26 +105,36 @@ window.Battle = (function () {
       arrow.style.display = 'none';
     }
     function flashPanel() { infoE.classList.remove('flash'); void infoE.offsetWidth; infoE.classList.add('flash'); }
-    async function ask(q) {
+    async function ask(q, review = false) {
       run.current = q;
       const nudge = isWild ? setInterval(flashPanel, 60000) : null;   // no answer for a minute: point at the panel again
       const G_ = q.kind === 'name' ? (t => t) : (t => C.gloss(t));
       const GO = (q.kind === 'name' || q.kind === 'fit') ? (t => t) : G_;
-      await text(G_(q.prompt), false);
+      await text(bonus ? q.prompt : G_(q.prompt), false);
       opts.innerHTML = ''; opts.classList.remove('hidden');
-      const long = q.opts.some(o => o.label.length > 22);
-      opts.classList.toggle('one', long);
-      q.opts.forEach((o, i) => opts.appendChild(el('div', 'item' + (i === 0 ? ' sel' : ''), Game.markup(GO(o.label)))));
+      const long = q.opts.length % 2 !== 0 || q.opts.some(o => GO(o.label).length > 22);
+      const cards = q.kind === 'pick';
+      opts.classList.toggle('one', long && !cards);
+      opts.classList.toggle('cards', cards);
+      q.opts.forEach((o, i) => {
+        const row = el('div', 'item' + (i === 0 ? ' sel' : ''), (cards ? '<span class="pics"></span>' : '') + '<span>' + Game.markup(GO(o.label)) + '</span>');
+        if (cards) for (let k = 0; k < (o.item.pair ? 2 : 1); k++) {
+          const src = portrait(o.item), c = document.createElement('canvas');
+          c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0);
+          row.firstChild.appendChild(c);
+        }
+        opts.appendChild(row);
+      });
       const items = [...opts.children];
       let sel = 0; const n = items.length;
       const render = () => items.forEach((it, i) => it.classList.toggle('sel', i === sel));
       items.forEach((it, i) => it.addEventListener('click', () => { if (run.current === q) { sel = i; render(); Game.press('a'); } }));
       const pick = await new Promise(resolve => {
         const pop = Game.pushHandler(act => {
-          const cols = long ? 1 : 2;
+          const cols = !cards && (long || n === 2) ? 1 : 2;
           if (act === 'up') { sel = (sel - cols + n) % n; render(); A.sfx('blip'); }
           else if (act === 'down') { sel = (sel + cols) % n; render(); A.sfx('blip'); }
-          else if (act === 'left' || act === 'right') { if (!long) { sel = sel % 2 ? sel - 1 : Math.min(n - 1, sel + 1); render(); A.sfx('blip'); } }
+          else if (act === 'left' || act === 'right') { if (!long || cards) { sel = sel % 2 ? sel - 1 : Math.min(n - 1, sel + 1); render(); A.sfx('blip'); } }
           else if (act === 'a') { pop(); resolve(sel); }
         });
       });
@@ -126,19 +146,28 @@ window.Battle = (function () {
       const chosen = q.opts[pick];
       const ok = chosen.key === q.answer;
       items.forEach((it, i) => { if (q.opts[i].key === q.answer) it.classList.add('good'); else if (i === pick) it.classList.add('bad'); });
-      done++;
+      if (!review) done++;
+      if (!ok && !review) missed.push(q);
+      if (q.id) { if (ok) delete S.missed[q.id]; else S.missed[q.id] = 1; }
+      if (!review && !practice && !ok && strikes + 1 === MAX_STRIKES) {
+        lost = true;
+        Game.damage(1);
+      }
+      if (isWild) Game.markSeen(R.nameOf(spec.animal));
+      if (bonus && ok) registered = Game.register(spec.animal.species);
+      Game.recordAnswer(ok);
       if (ok) {
-        correct++; A.sfx('correct');
+        if (!review) correct++; A.sfx('correct');
         if (!isWild) { enemy.classList.remove('hit'); void enemy.offsetWidth; enemy.classList.add('hit'); }
         renderInfo(curTags, curTitle);
-        await text('Correct! ' + G_(q.why));
+        await text('Correct! +1 point. ' + G_(q.why));
       } else {
         A.sfx('wrong'); me.classList.remove('hit'); void me.offsetWidth; me.classList.add('hit');
-        if (!isWild) strikes++;
+        if (!practice && !review) strikes++;
         renderInfo(curTags, curTitle);
         const right = q.opts.find(o => o.key === q.answer).label;
-        await text(`Not quite. The answer is: ${GO(right)}. ${G_(q.why)}`);
-        if (!isWild && strikes >= MAX_STRIKES) { lost = true; }
+        await text(q.kind === 'name' ? 'Not quite. ' + q.why : `Not quite. ${chosen.whyNot ? chosen.whyNot + ' The right choice: ' : ''}${GO(right)}. ${G_(q.why)}`);
+
       }
       opts.classList.add('hidden');
       return ok;
@@ -149,34 +178,37 @@ window.Battle = (function () {
     try {
       if (isWild) {
         const a = spec.animal; const nameKey = R.nameOf(a);
-        curTitle = `WILD ${C.SPECIES[a.species].en.toUpperCase()}`; curTags = R.describe(a);
-        Game.markSeen(nameKey);
+        curTitle = bonus ? a.species.toUpperCase() : `WILD ${C.SPECIES[a.species].en.toUpperCase()}`; curTags = R.describe(a);
         renderInfo(curTags, curTitle);
         if (!S.flags.animalPanelSeen) {
           infoE.classList.add('first-sighting');
           S.flags.animalPanelSeen = true;
         }
         flashPanel();
-        await text(`A ${C.SPECIES[a.species].en.toUpperCase()} wanders out of the grass!`);
-        if (!R.isBird(a.species) && a.species !== 'goat') {
-          const ok = await ask(R.nameQuestion(a));
-          if (ok) {
-            const isNew = Game.register(nameKey);
-            curTitle = `${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he}`; renderInfo(curTags, curTitle);
-            if (isNew) { registered = true; A.sfx('register'); enemy.classList.add('reg'); sparkle(root, enemy); await text(`✦ ${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he} was written into your Sefer!`); await text(usesLine(nameKey)); }
-          } else if (!lost) {
-            curTitle = `${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he}`; renderInfo(curTags, curTitle);
-          }
-          if (!lost) await ask(R.fitQuestion(a));
+        if (bonus) {
+          await ask(R.fitQuestion(a));
         } else {
-          const ok = await ask(R.fitQuestion(a));
-          if (ok) {
-            const isNew = Game.register(nameKey);
-            curTitle = `${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he}`; renderInfo(curTags, curTitle);
-            if (isNew) { registered = true; A.sfx('register'); enemy.classList.add('reg'); sparkle(root, enemy); await text(`✦ ${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he} was written into your Sefer!`); await text(usesLine(nameKey)); }
+          await text(a.species === 'cattle' ? 'One of the CATTLE wanders out of the grass!' : `A ${C.SPECIES[a.species].en.toUpperCase()} wanders out of the grass!`);
+          if (!R.isBird(a.species) && a.species !== 'goat') {
+            const ok = await ask(R.nameQuestion(a));
+            if (ok) {
+              const isNew = Game.register(nameKey);
+              curTitle = `${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he}`; renderInfo(curTags, curTitle);
+              if (isNew) { registered = true; A.sfx('register'); enemy.classList.add('reg'); sparkle(root, enemy); await text(`✦ ${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he} was written into your Sefer!`); await text(usesLine(nameKey)); }
+            } else if (!lost) {
+              curTitle = `${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he}`; renderInfo(curTags, curTitle);
+            }
+            if (!lost) await ask(R.fitQuestion(a));
+          } else {
+            const ok = await ask(R.fitQuestion(a));
+            if (ok) {
+              const isNew = Game.register(nameKey);
+              curTitle = `${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he}`; renderInfo(curTags, curTitle);
+              if (isNew) { registered = true; A.sfx('register'); enemy.classList.add('reg'); sparkle(root, enemy); await text(`✦ ${C.ANIMALS[nameKey].tr.toUpperCase()} ${C.ANIMALS[nameKey].he} was written into your Sefer!`); await text(usesLine(nameKey)); }
+            }
           }
+          if (!lost) await text(registered ? 'It trots back into the grass. Your Sefer grows.' : 'It wanders off into the grass.');
         }
-        if (!lost) await text(registered ? 'It trots back into the grass. Your Sefer grows.' : 'It wanders off into the grass.');
       } else if (spec.type === 'wild2') {
         curTitle = 'A PILGRIM'; curTags = [{ cls: '', text: 'has a question' }];
         renderInfo(curTags, curTitle);
@@ -184,32 +216,37 @@ window.Battle = (function () {
         for (let i = 0; i < total && !lost; i++) await ask(R.l2Question());
         if (!lost) await text(correct === total ? '"Thank you! Elazar teaches well."' : '"Hm. Ask your teacher again, trainee."');
       } else {
-        curTitle = spec.name; curTags = [{ cls: '', text: spec.type === 'gate' ? 'gatekeeper' : 'pilgrim' }];
+        curTitle = spec.name; curTags = [{ cls: '', text: spec.type === 'gate' ? 'gatekeeper' : spec.type === 'case' ? 'needs an offering' : 'pilgrim' }];
         renderInfo(curTags, curTitle);
         await text(spec.intro || `${spec.name} challenges you!`);
         for (const q of qs) { if (lost) break; await ask(q); }
+        // Go back over the misses. These answers earn points but never cost a heart.
+        if (!lost && missed.length) {
+          await text(missed.length === 1 ? 'Before we finish, try the one you missed again.' : 'Before we finish, try the ones you missed again.');
+          for (const q of missed) for (let tries = 0; tries < 2; tries++) if (await ask({ ...q, opts: R.shuffle(q.opts) }, true)) break;
+        }
       }
     } catch (e) { root.remove(); A.play(Game.map.music); throw e; } finally { run.current = null; }
 
     const won = !lost;
-    if (lost) { Game.damage(1); renderInfo(curTags, curTitle); await text(`That makes three mistakes. The test has cost you a heart.${S.hp <= 0 ? ' That was your last one...' : ''}`); }
-    else if (!isWild && spec.type !== 'wild2') {
+    if (lost) { renderInfo(curTags, curTitle); await text(`That makes ${MAX_STRIKES === 2 ? 'two' : 'three'} mistakes. The test has cost you a heart.${S.hp <= 0 ? ' That was your last one...' : ''}`); }
+    else if (!practice) {
       if (correct >= 3 && S.hp < S.maxHp) { Game.healOne(); renderInfo(curTags, curTitle); A.sfx('heal'); await text(`You passed: ${correct} of ${done} right. Three right answers in one test earn a heart back!`); }
       else await text(`You passed: ${correct} of ${done} right.`);
     }
     root.remove();
     A.play(Game.map.music);
     Game.updateHud();
-    return { won, correct, total: done, registered };
+    return { won, correct, total: done, registered, missed: missed.map(q => q.lesson) };
   }
   function animalQuestions(spec) {
     const a = R.randomAnimal({ species: R.pick(['sheep', 'goat', 'cattle']) });
     const who = spec.name.split(' ').pop();
     const desc = `${C.SPECIES[a.species].en}, ${a.sex === 'm' ? 'male' : 'female'}, ${R.ageText(a.age)}${a.mum ? ', ' + a.mum : ''}`;
     const fq = R.fitQuestion(a);
-    if (a.species === 'goat') { fq.prompt = `${who} shows you a ${desc}. May it go up on the mizbeach?`; return [fq]; }
+    if (a.species === 'goat') { fq.prompt = `${who} shows you an animal: ${desc}. May it go up on the mizbeach?`; return [fq]; }
     const nq = R.nameQuestion(a);
-    nq.prompt = `${who} shows you a ${desc}. What is it called?`;
+    nq.prompt = `${who} shows you an animal: ${desc}. What is it called?`;
     fq.prompt = `The same animal (${a.sex === 'm' ? '♂' : '♀'} ${C.SPECIES[a.species].en}, ${R.ageText(a.age)}${a.mum ? ', ' + a.mum : ''}). May it go up on the mizbeach?`;
     return [nq, fq];
   }

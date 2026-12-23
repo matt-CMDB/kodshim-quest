@@ -338,3 +338,131 @@ b, strong { font-weight: 700; }
   #sefer .page.left { flex: 0 0 36%; }
   #sefer .page { min-height: 0; }
 }
+
+/* Reference pages */
+#sefer .reference { border-collapse: collapse; width: 100%; margin-top: 12px;
+  text-align: left; font-size: .94em; line-height: 1.28; }
+#sefer .reference :is(td,th) { padding: .42em .5em; border: 1px solid #b69a70; }
+#sefer .reference thead { background: #57402c; color: #fff2cf; }
+#sefer .reference tbody { background: #fff9e9ae; }
+#sefer .reference tbody th { color: #503722; background: #ba893224; font-weight: 600; }
+#sefer .reference button { background: transparent; color: #16504d; border: none; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; font: inherit; font-weight: bold; padding: .24em; }
+#sefer .reference button.focus { background: #245f53; color: white; text-decoration: none; }
+#sefer .detail .limit { margin: 0; background: #883d30; color: #fff6da; padding: .35em .55em; font-size: .93em; }
+#sefer .detail .unlock { background: #ffe9af; padding: .55em; }
+#sefer .detail p { margin: 10px 0; }
+#sefer .detail .head { margin-bottom: 6px; }
+#sefer .detail .pic { width: 90px; height: 90px; }
+#sefer .detail h2 { font-size: 27px; }
+#sefer .detail h2 .he { display: inline; font-size: .95em; }
+#sefer .list .item small { color: #694e35; font-size: .81em; padding-left: .5em; }
+#sefer .recorded .num { color: #16504d; }
+#sefer .list .item:hover { background: #cba46454; }
+#sefer .list .item.sel { background: #a6743340; }
+#sefer .foot { display: none; }
+#sefer .book { height: min(700px, calc(100% - 56px)); margin-top: 30px; width: min(1140px, calc(100% - 28px)); }
+#sefer .tabs { right: 0; left: 0; top: -37px; flex-direction: row; gap: 3px; }
+#sefer .tabs .tab { writing-mode: horizontal-tb; font-size: clamp(11px, 2.85vw, 18px);
+  flex: 1; padding: 0; height: 36px; line-height: 34px; width: auto; letter-spacing: 0; }
+#sefer .tabs .tab.on { color: #422b12; background: #f9e8b7; box-shadow: inset 0 4px #dea33e; }
+#sefer .book-close { top: 3px; bottom: auto; right: 5px; }
+#sefer .tabs { right: 34px; }
+#score { color: var(--gold); font-weight: normal; white-space: nowrap; }
+#startmenu, #help { z-index: 5; max-height: calc(100% - 24px); overflow-y: auto; touch-action: pan-y; }
+#startmenu { top: 12px; right: 12px; width: min(420px, calc(100% - 24px)); min-width: 0; }
+#startmenu .stats { color: var(--gold); padding: .45em; border-bottom: 1px solid #a38b5d; font-size: .91em; }
+#startmenu .item small { color: #e1e5ed; }
+#startmenu .item { white-space: normal; }
+#help { inset: 12px; margin: auto; height: fit-content; width: min(650px, calc(100% - 24px)); font-size: 16px; }
+#help h3 { color: var(--gold); margin: 0; }
+#help button { background: #f2cf71; color: #172033; padding: .5em 1em; cursor:pointer; font: inherit; }
+#title .menu { max-height: 40%; overflow-y: auto; touch-action: pan-y; max-width: 96%; flex-shrink: 0; }
+#title .menu small { display:block; font: 14px var(--text); color: #e5d5b3; }
+#title .menu .item { white-space: normal; }
+#title canvas { max-height: 23%; object-fit: cover; }
+#title .tag { max-width: 92%; }
+#guide span { line-height: 1.1; }
+#guide button { white-space: nowrap; }
+@media(max-width: 819px), (max-height: 550px) {
+  #title .logo { font-size: 32px; }
+  #title .tag { font-size: 14px; }
+  #title .menu { margin-top: 5px; max-height: 51%; padding: 2px; }
+  #title .menu .item { padding-block: 3px; font-size: 16px; }
+  #title .menu small { font-size: 12px; }
+  #title canvas { max-height: 14%; }
+  #startmenu .stats { font-size: 13px; }
+  #startmenu .item { font-size: 16px; padding-block: 3px; }
+  #startmenu .item small { font-size: 12px; }
+  #sefer .detail h2 { font-size: 19px; }
+  #sefer .detail .pic { width: 58px; height: 58px; }
+  #sefer .reference { font-size: 13px; margin-top: 5px; }
+  #sefer .reference :is(td,th) { padding: .27em; }
+  #sefer .list .item { font-size: 14px; padding-block: 4px; }
+  #sefer .detail p { font-size: 13px; }
+  #sefer .detail .sub { font-size: 13px; }
+}
+@media(max-width: 600px) {
+  #guide:not([hidden]) { font-size: 14px; display: grid; grid-template-columns: 1fr auto auto; height: 78px; }
+  #guide span { grid-column: 1 / -1; text-align: center; }
+  #guide button { padding: 5px 12px; }
+  #sefer .page.left { flex-basis: 30%; }
+  #hud .seal { width: 16px; height: 16px; }
+  #hud { gap: 3px; }
+}
+
+#sefer .reference button:not(.focus):hover { background: #e7cd8d; }
+#startmenu[hidden] { display: none; }
+#battle .box .opts .item.sel::before { left: .18em; width: 1em; height: 1.45em; background-size: 100% 100%; }
+#battle .box .opts .item { padding-left: 1.45em; }
+#battle .box .text:has(.arrow:not([style*="none"])) { padding-bottom: 1.8em; }
+#battle .info.enemy { max-width: 54%; min-width: min(17em, 54%); }
+#battle .info .tags .tag { max-width: 100%; white-space: normal; }
+#choice { max-width: calc(100% - 28px); max-height: 68%; overflow-y: auto; }
+#choice .item { white-space: normal; }
+#toast { max-width: 94%; white-space: normal; text-align: center; }
+@media(max-width: 819px), (max-height: 550px) {
+  #startmenu { padding-block: 1px; }
+  #startmenu .item { padding-block: 2px; }
+  #startmenu .stats { padding-block: 3px; }
+  #battle .box { left: .5em; right: .5em; bottom: .5em; gap: .35em; max-height: 61%; }
+  #battle .box :is(.text,.opts) { overflow-y: auto; touch-action: pan-y; line-height: 1.3; }
+  #battle .box .opts { align-content: safe center; }
+  #battle .box .opts .item { font-size: 1em; }
+  #battle .box .text { padding-inline: .45em; }
+  #battle .box .opts { padding-inline: .1em; }
+  #battle .info.enemy { left: .75em; top: .75em; }
+}
+
+#sefer .tab:nth-child(5):not(.on) { background: #663e77; }
+#sefer .tabs .tab { min-width: 0; }
+@media (max-width: 520px) {
+  #sefer .tabs .tab { font-size: clamp(9px, 2.55vw, 12px); }
+  #sefer .tabs .tab:nth-child(2) { flex: 1.32; }
+  #sefer .tabs .tab:nth-child(1), #sefer .tabs .tab:nth-child(4) { flex: 1.15; }
+}
+
+/* Level 3: choose an offering from four picture cards */
+#battle .box .opts.cards { grid-template-columns: 1fr 1fr; gap: .3em; }
+#battle .box .opts.cards .item { display: flex; align-items: center; gap: .5em; padding: .25em .4em; box-shadow: inset 0 0 0 1px #ffffff22; }
+#battle .box .opts.cards .item.sel { box-shadow: inset 0 0 0 2px var(--gold); }
+#battle .box .opts.cards .item.sel::before { display: none; }
+#battle .box .opts.cards .item.good { box-shadow: inset 0 0 0 2px #7fe39a; }
+#battle .pics { display: flex; flex: none; }
+#battle .pics canvas { width: 3.6em; height: 3.6em; }
+#battle .pics canvas + canvas { margin-left: -1.7em; }
+
+/* Phones: readable text, with the question above full-width answers */
+@media (max-width: 600px) {
+  #battle { font-size: 14.5px; }
+  #battle .info { font-size: 12.5px; }
+  #battle .box { flex-direction: column; max-height: 74%; min-height: 0; }
+  #battle .box .text { flex: 0 1 auto; min-height: 2.6em; }
+  #battle .box .opts { flex: 0 1 auto; }
+  #battle .box .opts:not(.cards) .item { padding-block: .22em; }
+  #battle .pics canvas { width: 2.7em; height: 2.7em; }
+  #battle .mon.me { display: none; }
+  /* once answered, keep only the right answer and the one picked */
+  #battle .opts:not(.cards):has(.good) .item:not(.good, .bad) { display: none; }
+  #dlg .text { font-size: 15px; }
+}

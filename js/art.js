@@ -63,7 +63,8 @@ window.Art = (function () {
     pigeon: { body: '#aeb6c6', shade: '#7f8a9e', wing: '#8f99ad', wingDark: '#5c667a', light: '#d7dde8', beak: '#e0b12b', cere: '#f0d090', feet: '#d65a5a', eye: '#1d1b2c', down: '#e6e0c8' },
   };
 
-  function mammal(kind) {
+  const RED = '#c0392b', GOLD = '#f0b429', GOLD_DARK = '#b97a12';
+  function mammal(kind, mum) {
     const S = {
       ram:   { sp: 'sheep', s: 1.0, horns: 'curl' },
       ewe:   { sp: 'sheep', s: 0.92, udder: true },
@@ -75,7 +76,8 @@ window.Art = (function () {
       cow:   { sp: 'cattle', s: 0.92, horns: 'shortc', udder: true },
       calf:  { sp: 'cattle', s: 0.6, young: true },
     }[kind];
-    const P = PAL[S.sp];
+    const P = { ...PAL[S.sp] };
+    if (mum) { P.red = RED; P.wart = '#8a4a4a'; P.blind = '#dfe6ee'; }
     const [c, g] = portrait(64, 64);
     const s = S.s, ground = 58;
     const legH = (S.sp === 'cattle' ? 13 : 12) * s + (S.young ? 1 : 0);
@@ -99,6 +101,12 @@ window.Art = (function () {
     for (const [i, offset] of [-.64, -.29, .29, .64].entries()) {
       const lx = cx + rx * offset, foot = ground - (i % 2 ? 0 : 1.2*s);
       const upper = cy + ry*.48;
+      if (i === 1 && mum === 'a broken leg') {                  // bent at the knee and held off the ground
+        const knee = [lx - 5*s, upper + (foot-upper)*.55];
+        stroke(g, q => { q.moveTo(lx, upper); q.lineTo(...knee); q.lineTo(lx + 2*s, foot - 3*s); }, P.leg, legW);
+        ell(g, ...knee, 2.2*s, 2.2*s, RED);
+        continue;
+      }
       poly(g, [[lx-legW*.7,upper],[lx+legW*.7,upper],[lx+legW*.41,foot],[lx-legW*.41,foot]], i%2 ? P.leg : P.far);
       poly(g, [[lx-legW*.42,foot-2*s],[lx+legW*.42,foot-2*s],[lx+legW*.45,foot],[lx-legW*.72,foot]], P.hoof);
     }
@@ -130,9 +138,14 @@ window.Art = (function () {
     if (S.sp === 'goat') ell(g, hx + hr * .7, hy + hr * .15, hr * .75, hr * .32, P.ear, S.young ? .5 : -.1);
     else if (S.sp === 'cattle') ell(g, hx + hr * .75, hy - hr * .1, hr * .55, hr * .3, P.coatShade, -.3);
     else ell(g, hx + hr * .6, hy - hr * .05, hr * .5, hr * .28, P.face, -.4);
+    if (mum === 'a split ear') {
+      const ex = hx + hr * (S.sp === 'goat' ? 1.15 : .95), ey = hy + hr * (S.sp === 'goat' ? .15 : -.15);
+      poly(g, [[ex + hr*.6, ey - hr*.2], [ex - hr*.3, ey], [ex + hr*.6, ey + hr*.2]], RED);
+    }
     // beard
     if (S.beard) poly(g, [[hx - hr * .35, hy + hr * .75], [hx + hr * .45, hy + hr * .7], [hx + hr * .05, hy + hr * 1.9]], P.beard);
-    // horns
+    // horns: a broken one leaves only a stump
+    if (mum && /horn/.test(mum)) { S.horns = ''; ell(g, hx + hr*.35, hy - hr*.85, 2.4*s, 1.8*s, RED); }
     const H = P.horn, HS = P.hornShade;
     if (S.horns === 'curl') {
       const ox = hx + hr * .55, oy = hy - hr * .25, r = hr * .72;
@@ -156,6 +169,13 @@ window.Art = (function () {
       stroke(g, q => q.arc(ox + 1, oy - 1, r, Math.PI * 1.05, Math.PI * 1.6), H, 2.5 * s);
     }
     eye(g, hx - hr * (S.horns === 'curl' ? .39 : .23), hy - .9, P.eye, S.young ? .95 : 1.05);
+    const ex = hx - hr * (S.horns === 'curl' ? .39 : .23), ey = hy - .9;
+    if (mum === 'blind in one eye') { ell(g, ex, ey, 1.9, 2, P.eye); ell(g, ex, ey, 1.4, 1.5, P.blind); }
+    if (mum === 'a torn eyelid') stroke(g, q => { q.moveTo(ex - 1.8, ey - 2.4); q.lineTo(ex + 2, ey - 1.6); q.lineTo(ex + 1.2, ey + 1.6); }, RED, .9);
+    if (mum && /wart/.test(mum)) {
+      ell(g, cx + 2*s, cy - 1*s, 2.8*s, 2.5*s, P.wart);
+      for (const d of [-1.4, 0, 1.4]) stroke(g, q => { q.moveTo(cx + (2 + d)*s, cy - 3*s); q.lineTo(cx + (2 + d*1.6)*s, cy - 6*s); }, P.eye, .5);
+    }
     if (S.sp === 'sheep') {
       for (const [x,y] of [[-7,-3],[0,-6],[7,-3],[-2,0],[9,1]])
         stroke(g, q => q.arc(cx+x*s,cy+y*s,2*s,.2,2.7), P.woolShade, .6*s);
@@ -165,8 +185,12 @@ window.Art = (function () {
     return pixelate(c, Object.values(P));
   }
 
-  function bird(kind) {
-    const P = PAL[kind === 'turtledove' ? 'dove' : 'pigeon'];
+  // stage: young (plain neck), tzihuv (a few golden feathers), grown (golden neck)
+  function bird(kind, mum, stage) {
+    const P = { ...PAL[kind === 'turtledove' ? 'dove' : 'pigeon'] };
+    stage = stage || (kind === 'turtledove' ? 'grown' : 'young');
+    if (stage !== 'young') { P.gold = GOLD; P.goldDark = GOLD_DARK; }
+    if (mum) P.red = RED;
     const [c, g] = portrait(64, 64);
     const dove = kind === 'turtledove';
     const cx = dove ? 34 : 33, cy = 38, rx = dove ? 15 : 15, ry = dove ? 9 : 11;
@@ -174,8 +198,8 @@ window.Art = (function () {
     if (dove) poly(g, [[cx + rx - 6, cy - 4], [cx + rx + 14, cy + 2], [cx + rx + 12, cy + 8], [cx + rx - 6, cy + 5]], P.shade);
     else poly(g, [[cx + rx - 6, cy - 2], [cx + rx + 8, cy + 3], [cx + rx + 6, cy + 9], [cx + rx - 6, cy + 6]], P.shade);
     // legs
-    stroke(g, q => { q.moveTo(cx - 3, cy + ry - 2); q.lineTo(cx - 5, cy + ry + 7); q.moveTo(cx + 4, cy + ry - 2); q.lineTo(cx + 3, cy + ry + 7); }, P.feet, 2);
-    stroke(g, q => { q.moveTo(cx - 9, cy + ry + 7); q.lineTo(cx - 3, cy + ry + 7); q.moveTo(cx, cy + ry + 7); q.lineTo(cx + 5, cy + ry + 7); }, P.feet, 2);
+    stroke(g, q => { if (mum !== 'missing a leg') { q.moveTo(cx - 3, cy + ry - 2); q.lineTo(cx - 5, cy + ry + 7); } q.moveTo(cx + 4, cy + ry - 2); q.lineTo(cx + 3, cy + ry + 7); }, P.feet, 2);
+    stroke(g, q => {  if (mum !== 'missing a leg') { q.moveTo(cx - 9, cy + ry + 7); q.lineTo(cx - 3, cy + ry + 7); } q.moveTo(cx, cy + ry + 7); q.lineTo(cx + 5, cy + ry + 7); }, P.feet, 2);
     // body
     ell(g, cx, cy, rx, ry, P.body);
     clipLower(g, cx, cy, rx, ry, () => ell(g, cx, cy + ry * .7, rx, ry * .6, P.shade));
@@ -192,11 +216,17 @@ window.Art = (function () {
     const hx = cx - rx - 1, hy = cy - 11;
     poly(g, [[hx - 2, hy + 2], [hx + 7, hy], [cx - 4, cy - 4], [cx - 12, cy + 2]], P.body);
     ell(g, hx, hy, 6.5, 6, P.body);
+    if (stage === 'grown') {
+      poly(g, [[hx - 1, hy + 5], [hx + 7, hy + 1], [cx - 5, cy - 4], [cx - 12, cy + 1]], P.gold);
+      for (let i = 0; i < 3; i++) stroke(g, q => q.arc(hx + 3 + i*1.5, hy + 5 + i*2, 1.6, .3, 2.8), P.goldDark, .6);
+    } else if (stage === 'tzihuv') for (const [x, y] of [[2, 6], [6, 4], [6, 8]]) ell(g, hx + x, hy + y, 1.2, 1, P.gold);
     if (dove) { for (let i = 0; i < 3; i++) { rect(g, hx + 4, hy + 2 + i * 2, 5, 1, i % 2 ? P.white : P.black); } }
     if (!dove) ell(g, hx - 5, hy + 1, 2.5, 1.6, P.cere);
     poly(g, [[hx - 6, hy - 1], [hx - 12, hy + 1], [hx - 6, hy + 3]], P.beak);
     eye(g, hx - 1, hy - 1, P.eye, 1.12);
     stroke(g, q => { q.moveTo(hx-10,hy+1); q.lineTo(hx-6,hy+1); }, P.wingDark, .4);
+    if (mum && /wing/.test(mum)) stroke(g, q => { q.moveTo(cx - 1, cy - 5); q.lineTo(cx + 4, cy + 1); q.moveTo(cx + 3, cy - 5); q.lineTo(cx, cy + 1); }, P.red, 1.2);
+    if (mum && /beak/.test(mum)) stroke(g, q => { q.moveTo(hx - 9.5, hy - .8); q.lineTo(hx - 8, hy + 2.4); }, P.red, 1.1);
     for (let i=0; i<3; i++) {
       stroke(g, q => { q.moveTo(cx+5+i,cy-5+i*2); q.lineTo(cx+11+i,cy-4+i*2); }, P.wingDark, .65);
     }
@@ -260,14 +290,132 @@ window.Art = (function () {
     return pixelate(c, C.slice(0, 3));
   }
 
+  function pasturePortrait(kind) {
+    const [c, g] = portrait(64, 64);
+    const ink = '#251c26', cream = '#fff2d6', tan = '#db994e', rust = '#b65a2e',
+      brown = '#75422b', dark = '#492c23', red = '#cc3523', gold = '#f3b331',
+      green = '#1e6451', slate = '#65758e', grey = '#c3c4bb';
+    const oval = (...args) => ell(g, ...args);
+    const shape = (color, ...pts) => poly(g, pts, color);
+    const line = (color, width, ...pts) => stroke(g, q => {
+      q.moveTo(...pts[0]); for (const pt of pts.slice(1)) q.lineTo(...pt);
+    }, color, width);
+    if (kind === 'chicken' || kind === 'duck') {
+      const hen = kind === 'chicken';
+      for (const x of [29,39]) {
+        line(gold, 2, [x,43],[x-2,55],[x-7,56]);
+        if (hen) line(gold,1.4,[x-2,55],[x+1,56]);
+        else shape(gold,[x-2,53],[x-9,57],[x,57]);
+      }
+      if (hen) {
+        for (let i=0;i<3;i++) oval(47+i*2,29+i*3,4,13-i, i===1 ? green : dark, .5+i*.24);
+        oval(34,36,16,13,rust);
+        oval(25,31,8,12,tan,-.46);
+        oval(20,23,7,7,tan);
+        oval(18,30,2.5,4,red);
+        for (let i=0;i<3;i++) oval(16+4*i,16,2.5,i===1?5:3,red);
+        shape(gold,[14,22],[7,25],[15,26]);
+        oval(37,36,10,7,brown,-.3);
+        for(let i=0;i<3;i++) oval(34+i*3,35-i,5,1.7,tan,-.4);
+      } else {
+        shape(ink,[44,34],[59,28],[55,39],[42,41]);
+        oval(35,38,20,10,grey);
+        oval(24,36,9,11,brown);
+        oval(35,38,12,6,slate,-.13);
+        line(cream,1.5,[34,41],[46,38]);
+        oval(21,27,6,6,cream);
+        oval(19,22,8,8,green);
+        shape(gold,[13,22],[4,24],[3,26],[13,27]);
+        line(brown,.65,[4,25],[12,25]);
+      }
+      eye(g,17,21,ink,1.4);
+    } else {
+      const bison = kind === 'buffalo', deer = kind === 'deer';
+      const coat = bison ? brown : deer ? rust : tan;
+      const leg = bison ? 5 : 2;
+      for (const [x,offset] of [[24,-3],[29,2],[44,-2],[49,3]]) {
+        line(x%2 ? coat : brown,leg,[x,35],[x+offset,45],[x+offset,56]);
+        line(ink,leg,[x+offset,56],[x+offset-1,57]);
+      }
+      if (bison) {
+        line(dark,1.5,[51,25],[58,30],[59,41]); oval(59,42,2,3,dark);
+        oval(39,31,17,11,brown);
+        oval(27,28,15,17,dark);
+        for(let i=0;i<5;i++) shape(dark,[14+i*4,36],[16+i*4,47-i%2*3],[21+i*4,35]);
+        oval(15,30,11,12,dark);
+        oval(10,37,8,5,ink);
+        oval(7,36,1.2,.8,brown);
+        for (const x of [9,22]) {
+          line(cream,3,[x,24],[x-3,21],[x-3,17]);
+          shape(cream,[x-4.5,18],[x-2,13],[x-1.5,18]);
+        }
+        for(let i=0;i<4;i++) oval(12+i*4,22-i,3,3,brown);
+        eye(g,11,29,ink,1.4);
+      } else {
+        oval(52,27,2.6,6,deer ? cream : ink,.6);
+        oval(36,32,18,9,coat);
+        oval(36,37,13,4,cream);
+        if (!deer) line(dark,2,[25,35],[40,34],[49,30]);
+        else for(const [x,y] of [[33,28],[39,29],[45,27],[36,32],[43,32]]) oval(x,y,1.1,1,cream);
+        shape(coat,[17,18],[32,31],[23,39],[13,22]);
+        line(cream,1.5,[14,23],[21,35]);
+        oval(15,20,7,5,coat,-.3);
+        oval(10,23,5,3,cream,-.3);
+        oval(6,23,1.8,1.5,ink);
+        oval(22,17,5,2,coat,-.6);
+        if (deer) {
+          for(const x of [14,19]) {
+            line(brown,1.6,[x,16],[x+4,10],[x+5,4]);
+            line(brown,1.5,[x+4,10],[x+1,6]);
+            line(brown,1.4,[x+4,10],[x+8,7]);
+          }
+        } else {
+          for(const x of [14,18]) {
+            line(ink,1.8,[x,16],[x+6,7],[x+6,3]);
+            line(cream,1,[x-3,20],[x+2,16]);
+          }
+        }
+        eye(g,13,19.5,ink,1.15);
+      }
+    }
+    return pixelate(c,[ink,cream,tan,rust,brown,dark,red,gold,green,slate,grey]);
+  }
+
+  // Downsample once per facing direction for the 16px grass animation.
+  function peek(kind, right) {
+    const key = 'peek:' + kind + right;
+    if (!cache[key]) {
+      const [c,g] = mk(16,16);
+      if (right) { g.translate(16,0); g.scale(-1,1); }
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(get(kind),0,0,16,16);
+      cache[key] = c;
+    }
+    return cache[key];
+  }
+
+  function flourBowl(oil) {
+    const [c, g] = portrait(64, 64);
+    const P = ['#fbf6e6', '#e3d8b8', '#b0703c', '#7d4a22', GOLD, GOLD_DARK];
+    ell(g, 32, 34, 19, 11, P[0]); ell(g, 27, 29, 8, 6, P[0]); ell(g, 37, 33, 9, 4, P[1]);
+    if (oil) { ell(g, 32, 31, 10, 4.5, P[4]); ell(g, 41, 37, 3, 2, P[4]); ell(g, 34, 32, 5, 1.6, P[5]); }
+    poly(g, [[11, 36], [53, 36], [45, 54], [19, 54]], P[2]); rect(g, 11, 36, 42, 3, P[3]); rect(g, 19, 52, 26, 3, P[3]);
+    return pixelate(c, P);
+  }
+
+  // kind may carry a blemish and a feather stage: 'ram|a broken leg|', 'pigeon||grown'
   function get(kind) {
     if (cache[kind]) return cache[kind];
     let c;
-    if (kind === 'turtledove' || kind === 'pigeon') c = bird(kind);
+    const [base, mum, stage] = kind.split('|');
+    if (kind.startsWith('flour')) c = flourBowl(kind === 'flour_oil');
+    else if (window.Content.PASTURE_ONLY[kind]) c = pasturePortrait(kind);
+    else if (base === 'turtledove' || base === 'pigeon') c = bird(base, mum, stage);
     else if (kind.startsWith('seal:')) c = seal(kind.slice(5));
     else if (kind.startsWith('person:')) { const [, k, side] = kind.split(':'); c = person(k, side === 'back'); }
-    else c = mammal(kind);
+    else c = mammal(base, mum);
     return (cache[kind] = c);
   }
-  return { get, detail };
+  return { get, detail, peek };
 })();
