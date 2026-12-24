@@ -94,7 +94,6 @@ window.Content = (function () {
     duck: 'A duck cannot be offered at any age. The two birds used are turtledoves and young pigeons.',
     deer: 'A deer is a kosher wild animal. The mammals offered are cattle, sheep and goats.',
     gazelle: 'A gazelle is a kosher wild animal. Its horns do not make it a goat.',
-    buffalo: 'This is an American buffalo (bison). The game distinguishes it from the cattle brought as korbanos.',
   };
   const SPECIES = {
     cattle: { he: 'בָּקָר', en: 'cattle', small: 'cattle' },

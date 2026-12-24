@@ -83,10 +83,11 @@ window.Rules = (function () {
   const mumsFor = (species, sex, age) => MUMS.filter(m => !/horn/.test(m) ||
     (total(age) > YEAR && !(species === 'sheep' && sex === 'f')));
   function pastureAnimal() {
-    return rnd(5) === 0 ? { species: pick(Object.keys(C.PASTURE_ONLY)) } : randomAnimal();
+    return randomAnimal(rnd(5) === 0 ? { species: pick(Object.keys(C.PASTURE_ONLY)) } : {});
   }
   function randomAnimal(opts = {}) {
-    if (C.PASTURE_ONLY[opts.species]) return { species: opts.species };
+    // Grown, and of the sex the portrait shows (antlers, a hen, a green-headed drake).
+    if (C.PASTURE_ONLY[opts.species]) return { species: opts.species, sex: { chicken: 'f', duck: 'm', deer: 'm' }[opts.species] || pick(['m', 'f']), age: { y: 1, m: rnd(12), d: rnd(30) } };
     const species = opts.species || pick(['sheep', 'sheep', 'goat', 'goat', 'cattle', 'cattle', 'turtledove', 'pigeon']);
     if (isBird(species)) {
       const r = Math.random();
@@ -116,9 +117,8 @@ window.Rules = (function () {
   }
 
   function describe(a) {
-    if (C.PASTURE_ONLY[a.species]) return [];
     const tags = [];
-    tags.push({ cls: 'sp', text: C.SPECIES[a.species].en.toUpperCase() });
+    tags.push({ cls: 'sp', text: (C.SPECIES[a.species]?.en || a.species).toUpperCase() });
     if (!isBird(a.species)) tags.push({ cls: a.sex === 'm' ? 'm' : 'f', text: a.sex === 'm' ? '♂ male' : '♀ female' });
     else tags.push({ cls: a.sex === 'm' ? 'm' : 'f', text: a.sex === 'm' ? '♂' : '♀' });
     if (!isBird(a.species)) tags.push({ cls: 'age', text: ageText(a.age) });

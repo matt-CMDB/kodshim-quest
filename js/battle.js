@@ -85,7 +85,7 @@ window.Battle = (function () {
     const MAX_STRIKES = spec.maxStrikes || 3;
     function renderInfo(tags, title) {
       infoE.innerHTML = `<div class="row"><span class="nm">${title}</span></div><div class="tags">${(tags || []).map(t => `<span class="tag ${t.cls || ''}">${Game.esc(t.text)}</span>`).join('')}</div>` + (practice
-        ? '<div class="lbl">Practice · No hearts at risk</div>'
+        ? `<div class="lbl">${isWild && !S.taught.calendar ? 'Practice · ' : ''}No hearts at risk</div>`
         : `<div class="lbl">${done} of ${total} answered · ${correct} correct</div><div class="bar q"><i style="width:${100 * done / total}%"></i></div>`);
       let h = '<div class="hearts">';
       for (let i = 0; i < S.maxHp; i++) h += `<img src="${(i < S.hp ? SP.get('heart') : SP.get('heart_empty')).toDataURL()}">`;
@@ -128,8 +128,9 @@ window.Battle = (function () {
         infoE.classList.remove('staged'); veil.classList.remove('on');
         return;
       }
-      let skip = false, canSkip = !slow;                // quick clicks cannot skip the first few
-      const pop = Game.pushHandler(act => { if (canSkip && (act === 'a' || act === 'b')) skip = true; });
+      // The first few reveals always pause at the centre; a press there only hurries them along.
+      let skip = false, canSkip = !slow, hurry = false;
+      const pop = Game.pushHandler(act => { if (act !== 'a' && act !== 'b') return; if (canSkip) skip = true; else hurry = true; });
       const hold = async ms => { for (let t = 0; t < ms && !skip; t += 40) await Game.sleep(40); };
       const tags = [...infoE.querySelectorAll('.tag')];
       tags.forEach(t => { t.style.opacity = 0; });
@@ -146,7 +147,7 @@ window.Battle = (function () {
         await hold(420);
         for (const t of tags) {
           t.style.opacity = '';
-          if (skip) continue;
+          if (skip || hurry) continue;
           t.animate([{ transform: 'scale(2.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 200, easing: 'ease-out' });
           A.sfx('blip');
           await hold(slow ? 380 : 140);
@@ -235,12 +236,12 @@ window.Battle = (function () {
     try {
       if (isWild) {
         const a = spec.animal; const nameKey = R.nameOf(a);
-        curTitle = bonus ? a.species.toUpperCase() : `WILD ${C.SPECIES[a.species].en.toUpperCase()}`; curTags = R.describe(a);
+        curTitle = `WILD ${(bonus ? a.species : C.SPECIES[a.species].en).toUpperCase()}`; curTags = R.describe(a);
         renderInfo(curTags, curTitle);
         infoE.style.visibility = 'hidden';
         // The first three animals get the slow reveal.
-        const shown = S.flags.panelReveals || 0, slow = !bonus && shown < 3;
-        if (!bonus) S.flags.panelReveals = shown + 1;
+        const shown = S.flags.panelReveals || 0, slow = shown < 3;
+        S.flags.panelReveals = shown + 1;
         if (bonus) {
           await Game.sleep(600);
           await reveal(slow);
@@ -296,7 +297,7 @@ window.Battle = (function () {
     root.remove();
     A.play(Game.map.music);
     Game.updateHud();
-    return { won, correct, total: done, registered, missed: missed.map(q => q.lesson) };
+    return { won, correct, total: done, registered, missed: missed.map(q => q.lesson), kinds: missed.map(q => q.kind) };
   }
   function animalQuestions(spec) {
     const a = R.randomAnimal({ species: R.pick(['sheep', 'goat', 'cattle']) });

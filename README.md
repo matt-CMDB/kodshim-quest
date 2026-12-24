@@ -24,9 +24,9 @@ Choose answers directly with the mouse. Click a wild animal peeking through the 
 
 Keyboard controls: arrows / WASD walk, Z / Space / Enter talk and confirm, X cancel
 (hold to run), Esc opens the menu, B (Book) opens the Sefer even during tests.
-About one in five grass encounters features a chicken, duck, deer, gazelle or American buffalo. These have one fitness question and earn bonus Sefer pages outside the gate count.
-A gold arrow marks the next step, and the line below the map names it. Gold books mark unread lessons.
-Lessons come in short parts, each with one quick check, and the player can stop between parts.
+About one in five grass encounters features a chicken, duck, deer or gazelle. These have one fitness question and earn bonus Sefer pages outside the gate count.
+Gold arrows mark everyone with a new lesson, or the next step, and the line below the map says what to do. Before Rivka's lesson only animals that cannot be korbanos appear; after it, any animal can. A miss on an animal whose lesson is unheard makes its teacher call the player over.
+Lessons come in short parts, each with one quick check.
 In the pasture, only animals from lessons already heard come out of the grass.
 With the Zachar seal, walk through the northern arch in the city to enter Level 3. In a wild encounter the Sefer opens the corresponding lesson, which stays hidden until its teacher is heard. The Cases tab collects the six Level 3 stories as you learn them.
 In Level 3, hear the stories, then choose the right offerings for three pilgrims from picture cards before taking the test.

@@ -197,6 +197,7 @@ window.Sprites = (function () {
     pilgrim3: { hair: '#1a1a1a', tunic: '#4fae5c', belt: '#8a5a2b' },
     woman:    { hair: '#8a5cd6', tunic: '#d65a8c', belt: '#f2c94c', hat: 'scarf', hat_color: '#8a5cd6', dress: true },
     woman2:   { hair: '#3a7bd5', tunic: '#e0b12b', belt: '#8a5a2b', hat: 'scarf', hat_color: '#3a7bd5', dress: true },
+    shepherdess: { hair: '#5a2a1a', tunic: '#5f9e6e', belt: '#5a3a22', hat: 'scarf', hat_color: '#f4e3c0', dress: true },
     merchant: { hair: '#2a1a0a', tunic: '#8a5cd6', belt: '#f2c94c', beard: '#2a1a0a' },
     boy:      { hair: '#e0b12b', tunic: '#4fae5c', belt: '#5a3a22' },
     levi:     { hair: '#2a1a0a', tunic: '#e8e1cc', belt: '#3a7bd5', hat: 'cap', hat_color: '#e8e1cc' },

@@ -330,53 +330,37 @@ window.Art = (function () {
       }
       eye(g,17,21,ink,1.4);
     } else {
-      const bison = kind === 'buffalo', deer = kind === 'deer';
-      const coat = bison ? brown : deer ? rust : tan;
-      const leg = bison ? 5 : 2;
+      const deer = kind === 'deer';
+      const coat = deer ? rust : tan;
+      const leg = 2;
       for (const [x,offset] of [[24,-3],[29,2],[44,-2],[49,3]]) {
         line(x%2 ? coat : brown,leg,[x,35],[x+offset,45],[x+offset,56]);
         line(ink,leg,[x+offset,56],[x+offset-1,57]);
       }
-      if (bison) {
-        line(dark,1.5,[51,25],[58,30],[59,41]); oval(59,42,2,3,dark);
-        oval(39,31,17,11,brown);
-        oval(27,28,15,17,dark);
-        for(let i=0;i<5;i++) shape(dark,[14+i*4,36],[16+i*4,47-i%2*3],[21+i*4,35]);
-        oval(15,30,11,12,dark);
-        oval(10,37,8,5,ink);
-        oval(7,36,1.2,.8,brown);
-        for (const x of [9,22]) {
-          line(cream,3,[x,24],[x-3,21],[x-3,17]);
-          shape(cream,[x-4.5,18],[x-2,13],[x-1.5,18]);
+      oval(52,27,2.6,6,deer ? cream : ink,.6);
+      oval(36,32,18,9,coat);
+      oval(36,37,13,4,cream);
+      if (!deer) line(dark,2,[25,35],[40,34],[49,30]);
+      else for(const [x,y] of [[33,28],[39,29],[45,27],[36,32],[43,32]]) oval(x,y,1.1,1,cream);
+      shape(coat,[17,18],[32,31],[23,39],[13,22]);
+      line(cream,1.5,[14,23],[21,35]);
+      oval(15,20,7,5,coat,-.3);
+      oval(10,23,5,3,cream,-.3);
+      oval(6,23,1.8,1.5,ink);
+      oval(22,17,5,2,coat,-.6);
+      if (deer) {
+        for(const x of [14,19]) {
+          line(brown,1.6,[x,16],[x+4,10],[x+5,4]);
+          line(brown,1.5,[x+4,10],[x+1,6]);
+          line(brown,1.4,[x+4,10],[x+8,7]);
         }
-        for(let i=0;i<4;i++) oval(12+i*4,22-i,3,3,brown);
-        eye(g,11,29,ink,1.4);
       } else {
-        oval(52,27,2.6,6,deer ? cream : ink,.6);
-        oval(36,32,18,9,coat);
-        oval(36,37,13,4,cream);
-        if (!deer) line(dark,2,[25,35],[40,34],[49,30]);
-        else for(const [x,y] of [[33,28],[39,29],[45,27],[36,32],[43,32]]) oval(x,y,1.1,1,cream);
-        shape(coat,[17,18],[32,31],[23,39],[13,22]);
-        line(cream,1.5,[14,23],[21,35]);
-        oval(15,20,7,5,coat,-.3);
-        oval(10,23,5,3,cream,-.3);
-        oval(6,23,1.8,1.5,ink);
-        oval(22,17,5,2,coat,-.6);
-        if (deer) {
-          for(const x of [14,19]) {
-            line(brown,1.6,[x,16],[x+4,10],[x+5,4]);
-            line(brown,1.5,[x+4,10],[x+1,6]);
-            line(brown,1.4,[x+4,10],[x+8,7]);
-          }
-        } else {
-          for(const x of [14,18]) {
-            line(ink,1.8,[x,16],[x+6,7],[x+6,3]);
-            line(cream,1,[x-3,20],[x+2,16]);
-          }
+        for(const x of [14,18]) {
+          line(ink,1.8,[x,16],[x+6,7],[x+6,3]);
+          line(cream,1,[x-3,20],[x+2,16]);
         }
-        eye(g,13,19.5,ink,1.15);
       }
+      eye(g,13,19.5,ink,1.15);
     }
     return pixelate(c,[ink,cream,tan,rust,brown,dark,red,gold,green,slate,grey]);
   }

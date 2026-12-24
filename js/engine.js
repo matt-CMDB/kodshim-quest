@@ -15,7 +15,7 @@ window.Game = (function () {
   const SAVE_KEY = 'kodshim.quest.v1';
 
   // ------------------------------------------------------------ state
-  const fresh = () => ({ map: 'home', x: 5, y: 6, dir: 'up', hp: 6, maxHp: 6, points: 0, answered: 0, flags: { guided: true }, parts: {}, seen: {}, reg: {}, seals: [], journal: [], beaten: {}, taught: {}, music: true, musicLevel: 'medium', steps: 0, wins: 0, losses: 0, encounters: 0, helped: 0, missed: {}, moved: {} });
+  const fresh = () => ({ map: 'home', x: 5, y: 6, dir: 'up', hp: 6, maxHp: 6, points: 0, answered: 0, flags: { guided: true }, called: '', seen: {}, reg: {}, seals: [], journal: [], beaten: {}, taught: {}, music: true, musicLevel: 'medium', steps: 0, wins: 0, losses: 0, encounters: 0, helped: 0, missed: {}, moved: {} });
   let S = fresh();
   let map = null, npcs = [], anims = [], player = null, cam = { x: 0, y: 0 }, tick = 0;
   let mode = 'title';          // title | world | script
@@ -93,12 +93,12 @@ window.Game = (function () {
   }
 
   // ------------------------------------------------------------ input
-  const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right', KeyB: 'book', PageDown: 'pageDown', PageUp: 'pageUp', KeyZ: 'a', Space: 'a', Enter: 'a', KeyX: 'b', Backspace: 'b', Escape: 'start', Tab: 'start', ShiftLeft: 'run', ShiftRight: 'run' };
+  const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right', KeyB: 'book', PageDown: 'pageDown', PageUp: 'pageUp', KeyZ: 'a', Space: 'a', Enter: 'a', NumpadEnter: 'a', KeyX: 'b', Backspace: 'b', Escape: 'start', Tab: 'start', ShiftLeft: 'run', ShiftRight: 'run' };
   window.addEventListener('keydown', e => {
     const act = KEYMAP[e.code]; if (!act || e.ctrlKey || e.altKey || e.metaKey) return;
     e.preventDefault();
     A.resume();
-    if (!keys[act]) press(act);
+    if (!e.repeat) press(act);          // Z, Space and Enter share an action, so held keys must not block each other
     keys[act] = true;
   });
   window.addEventListener('keyup', e => { const act = KEYMAP[e.code]; if (act) keys[act] = false; });
@@ -221,6 +221,7 @@ window.Game = (function () {
       textEl.innerHTML = html; arrow.style.display = '';
       if (opts.noWait) { arrow.style.display = 'none'; break; }
       await waitPress(['a', 'b']);
+      arrow.style.display = 'none';
       A.sfx('blip');
     }
     if (!opts.keep) closeDlg();
@@ -298,16 +299,17 @@ window.Game = (function () {
     if (menuOpen) return '↑ ↓ Choose · Enter / Z select · X back';
     if (ui.querySelector('#choice, #battle .opts:not(.hidden)') && (!ui.querySelector('#battle') || window.Battle.run.current))
       return 'Click an option or use arrows and Enter / Z';
-    if (busy) return 'Click or press Enter / Z to continue';
+    if (busy) return handlers.length > 1 ? 'Click or press Enter / Z to continue' : '\u00a0';
     if (destination) return 'Click to change course  ·  X to stop';
     const f = facing(), ch = tileAt(f.x, f.y);
-    const n = npcs.find(n => n.tx === f.x && n.ty === f.y);
+    const n = nearby();
+    if (sighting && sighting.x === f.x && sighting.y === f.y) return 'Click or Enter / Z  ·  Look closer';
     const action = n ? 'Talk to ' + (n.name || n.trainer?.name || 'pilgrim') :
       ch === 'B' ? 'Study the boards' : ch === 's' ? 'Read sign' :
       ch === 'k' || (ch === 'm' && map.id === 'home') ? 'Read scrolls' : '';
     if (map.id === 'home' && S.taught.five_species && (ch === 'm' || ch === 'k')) return '↓ Click the door to leave · Click scrolls to review';
     if (n && n.lessons && unread(n)) return 'New · ' + C.LESSONS[n.lessons.find(id => !S.taught[id])].title + ' · Click or Enter';
-    if (n && unread(n)) return 'Gold book · New lesson from ' + n.name + ' · Click or Enter';
+    if (n && unread(n)) return 'New lesson from ' + n.name + ' · Click or Enter';
     if (n && !n.role?.startsWith('gatekeeper') && (n.lesson || n.lessons || n.role === 'calendar')) return 'Review with ' + n.name + ' · Click or Enter';
     if (action) return 'Click or Enter / Z  ·  ' + action + (map.id === 'home' && S.taught.five_species ? '  ·  ↓ Exit' : '');
     if (!goal && tasks[map.id]) return 'Three seals earned! Explore, or practice with Avner';
@@ -316,35 +318,35 @@ window.Game = (function () {
   }
 
   // ------------------------------------------------------------ the next step
-  // One goal at a time. The hint line names it, a gold arrow marks it on the
-  // map, and teachers say it aloud when they finish a lesson.
-  const PLACE = {
-    calendar: 'She’s between the goat pen and the tall grass', names_sheep: 'She’s by the sheep pen', names_goats: 'He’s by the goat pen', names_cattle: 'He’s by the cattle pen',
-    birds: 'She’s at the bird stall, near the big gate', mum: 'He guards the big gate',
+  // The hint line names the goal. Before Rivka's lesson there is one gold arrow;
+  // after it, everyone with a lesson to teach has one.
+  // Who calls out when a grass animal stumps a player who has not had their lesson.
+  const CALLS = {
+    names_sheep: { place: 'in the sheep pen', first: 'Hey! It sounds like you could learn a thing or two about sheep. Come meet me in the sheep pen!', again: 'Another tricky sheep? Come see me in the sheep pen!' },
+    names_goats: { place: 'in the goat pen', first: 'Hey there! It sounds like you could learn a thing or two about goats. Come meet me in the goat pen!', again: 'Those goats again! Come see me in the goat pen.' },
+    names_cattle: { place: 'in the cattle pen', first: 'Ho there! It sounds like you could learn a thing or two about cattle. Come meet me in the cattle pen!', again: 'The cattle got you again? Come see me in the cattle pen.' },
+    birds: { place: 'at the bird stall', first: 'Yoo-hoo! It sounds like you could learn a thing or two about birds. Come meet me at my stall, near the big gate!', again: 'Another bird mix-up? Come see me at my stall!' },
+    mum: { place: 'at the big gate', first: 'Trainee! That animal had a blemish. Come see me at the big gate, and I’ll teach you to spot them.', again: 'You missed another blemish. Come see me at the big gate!' },
   };
-  const KINDS = { sheep: 'a sheep', goat: 'a goat', cattle: 'one of the cattle', bird: 'a dove or a pigeon' };
-  const kindOf = key => R.isBird(C.ANIMALS[key].species) ? 'bird' : C.ANIMALS[key].species;
-  const metKind = kind => C.ANIMAL_ORDER.some(k => S.reg[k] && kindOf(k) === kind);
-  // Each pasture lesson is followed by a try in the grass.
-  const PASTURE_STEPS = ['calendar', 'names_sheep', '?sheep', 'names_goats', '?goat', 'names_cattle', '?cattle', 'birds', '?bird', 'mum'];
   function pastureStep() {
     if (!S.taught.five_species) return { lesson: 'five_species' };
     if (!S.flags.firstAnimal) return { find: 'first' };
-    for (const s of PASTURE_STEPS) {
-      if (s[0] === '?') { if (!metKind(s.slice(1))) return { find: s.slice(1) }; }
-      else if (!S.taught[s]) return { lesson: s };
-    }
+    if (!S.taught.calendar) return { lesson: 'calendar' };
+    const left = tasks.pasture.filter(id => !S.taught[id]);
+    if (left.length) return left.includes(S.called) ? { lesson: S.called, called: true } : { left };
     return regCount() < 8 ? { find: 'any' } : { test: true };
   }
   function pastureText(step) {
     if (step.find === 'first') return { text: 'Something is moving in the tall grass. Go and see!', say: 'Something is moving in the tall grass. Go and see!' };
-    if (step.find === 'any') return { text: 'Find new animals in the tall grass · ' + regCount() + '/8 names', say: 'You have ' + regCount() + ' names in your Sefer. Find eight, and Shimon will test you.' };
-    if (step.find) return { text: 'Find ' + KINDS[step.find] + ' in the tall grass', say: 'Now try it out! Find ' + KINDS[step.find] + ' in the tall grass.' };
+    if (step.find) return { text: 'Find new animals in the tall grass · ' + regCount() + '/8 names', say: 'You have ' + regCount() + ' names in your Sefer. Find eight, and Shimon will test you.' };
     if (step.test) return { text: 'You’re ready! Take Shimon’s test at the big gate', say: 'You’re ready! Go and take Shimon’s test at the big gate.' };
     if (step.lesson === 'five_species') return { text: 'Read the scroll in Elazar’s house', say: 'Read the scroll on my table first.' };
-    const who = C.LESSONS[step.lesson].who, done = tasks.pasture.filter(id => S.taught[id]).length;
-    return { text: 'Talk to ' + who + ' · ' + done + '/' + tasks.pasture.length + ' lessons', say: 'Next, go and see ' + who + '. ' + PLACE[step.lesson] + '.' };
+    if (step.lesson === 'calendar') return { text: 'Talk to Rivka the record-keeper', say: 'Go and see Rivka. She’s between the sheep pen and the tall grass.' };
+    const done = tasks.pasture.filter(id => S.taught[id]).length + '/' + tasks.pasture.length + ' lessons';
+    if (step.called) { const to = C.LESSONS[step.lesson].who + ' ' + CALLS[step.lesson].place; return { text: 'Go and see ' + to + ' · ' + done, say: 'Go and see ' + to + '.' }; }
+    return { text: 'Follow a gold arrow, or explore the tall grass · ' + done, say: 'Look for the gold arrows. Those people have something to teach you!' };
   }
+  const nearest = list => list.reduce((a, b) => Math.hypot(b.tx - player.tx, b.ty - player.ty) < Math.hypot(a.tx - player.tx, a.ty - player.ty) ? b : a);
   function findGoal() {
     const at = (x, y, text, say) => ({ x, y, text, say: say || text });
     if (map.id === 'home') {
@@ -361,25 +363,33 @@ window.Game = (function () {
         map.rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === '"') { const d = Math.abs(x - player.tx) + Math.abs(y - player.ty); if (d < near) { near = d; best = [x, y]; } } });
         return at(...best, t.text, t.say);
       }
-      const who = step.test ? npcs.find(n => n.role === 'gatekeeper1') : teacherOf(step.lesson);
-      return { ...t, x: who.tx, y: who.ty, who };
+      const who = step.test ? npcs.find(n => n.role === 'gatekeeper1') : step.left ? nearest(step.left.map(teacherOf)) : teacherOf(step.lesson);
+      return { ...t, x: who.tx, y: who.ty, who, called: step.called };
     }
     if (!tasks[map.id]) return null;
     if (map.id === 'city' && S.seals.includes('gedi')) return null;
     if (map.id === 'city' && S.seals.includes('zachar')) return at(19, 3, 'Go through the north gate to meet the pilgrims');
     if (map.id === 'court' && S.seals.includes('gedi')) return null;
-    const ids = tasks[map.id], next = ids.find(id => !S.taught[id]);
+    const ids = tasks[map.id], left = ids.filter(id => !S.taught[id]);
     const to = (who, text, say) => ({ x: who.tx, y: who.ty, who, text, say });
-    if (next) {
-      const who = teacherOf(next);
-      return to(who, 'Talk to ' + who.name + ' · ' + C.LESSONS[next].title + ' · ' + ids.filter(id => S.taught[id]).length + '/' + ids.length, 'Next, go and see ' + who.name + '.');
-    }
+    if (left.length) return to(nearest(left.map(teacherOf)), 'Talk to anyone with a gold arrow · ' + (ids.length - left.length) + '/' + ids.length + ' lessons', 'Look for the gold arrows. Those people have something to teach you!');
     if (map.id === 'court' && S.helped < HELP_GOAL) {
-      const who = npcs.filter(n => n.role === 'customer').sort((a, b) => Math.hypot(a.tx - player.tx, a.ty - player.ty) - Math.hypot(b.tx - player.tx, b.ty - player.ty))[0];
-      return to(who, 'Help the pilgrims choose their korbanos · ' + S.helped + '/' + HELP_GOAL, 'Now help three pilgrims choose their korbanos.');
+      return to(nearest(npcs.filter(n => n.role === 'customer')), 'Help the pilgrims choose their korbanos · ' + S.helped + '/' + HELP_GOAL, 'Now help three pilgrims choose their korbanos.');
     }
     const keeper = npcs.find(n => n.role?.startsWith('gatekeeper'));
     return to(keeper, 'You’re ready! Take ' + keeper.name + '’s test', 'You’re ready! Go and take ' + keeper.name + '’s test.');
+  }
+  // Everyone who gets a gold arrow.
+  let pointing = null;                       // someone a speaker is pointing out
+  function marked() {
+    if (pointing) return [pointing];
+    if (busy || !goal) return busy ? [] : npcs.filter(n => tasks[map.id] && unread(n));
+    if (map.id === 'pasture' && !S.taught.calendar) return goal.here ? [] : [goal.who || { tx: goal.x, ty: goal.y }];
+    const list = npcs.filter(unread);
+    if (map.id === 'pasture' && !S.taught.ages) list.push({ tx: 34, ty: 33 });      // Avigdor, inside the cowherd's hut
+    if (map.id === 'court' && !list.length && S.helped < HELP_GOAL) list.push(...npcs.filter(n => n.role === 'customer'));
+    if (!goal.here && !list.includes(goal.who)) list.push(goal.who || { tx: goal.x, ty: goal.y });
+    return list;
   }
   let goal = null, goalText = '';
   function updateGoal() {
@@ -444,8 +454,7 @@ window.Game = (function () {
     try { await fn(); } catch (e) { console.error(e); closeDlg(); }
     busy = false; mode = 'world'; updateHud();
   }
-  // A lesson comes in short parts, each with one quick check. The player can
-  // stop between parts; the teacher picks up where they left off.
+  // A lesson comes in short parts, each with one quick check.
   async function teach(id, who) {
     const L = C.LESSONS[id], name = who || L.who;
     const visual = ['calendar', 'five_species', 'four_kinds'].includes(id) ? lessonBoard(id) : null;
@@ -456,16 +465,11 @@ window.Game = (function () {
         cell.classList.toggle('current', Number(cell.dataset.step) === step);
       }
     };
-    const from = S.taught[id] ? 0 : S.parts[id] || 0;
-    let step = L.parts.slice(0, from).reduce((n, part) => n + part.lines.length, 0);
+    let step = 0;
     try {
-      for (let p = from; p < L.parts.length; p++) {
-        for (const line of L.parts[p].lines) { reveal(step++); await say(line, { name, keep: true }); }
-        if (L.parts[p].check) await quickCheck(L.parts[p].check, name);
-        if (p + 1 === L.parts.length) break;
-        if (!S.taught[id]) { S.parts[id] = p + 1; save(); }
-        await say('Ready for a little more?', { name, keep: true, noWait: true });
-        if (await choice(['Tell me more', 'Later'])) return false;
+      for (const part of L.parts) {
+        for (const line of part.lines) { reveal(step++); await say(line, { name, keep: true }); }
+        if (part.check) await quickCheck(part.check, name);
       }
     } finally {
       visual?.remove();
@@ -473,7 +477,7 @@ window.Game = (function () {
     }
     const first = !S.taught[id];
     if (first) {
-      S.taught[id] = true; S.journal.push(id); delete S.parts[id];
+      S.taught[id] = true; S.journal.push(id); if (S.called === id) S.called = '';
       toast('Sefer · ' + (tasks.court.includes(id) ? 'Cases' : 'Lessons') + ' · ' + L.title);
       A.sfx('save');
     }
@@ -493,8 +497,9 @@ window.Game = (function () {
   async function lessonFrom(n, id) {
     if (!await teach(id, n.name)) return;
     updateGoal();
-    if (goal && goal.who?.id !== n.id) await say(goal.say, { name: n.name });
-    else if (goal && n.lessons) await say('Come talk to me again. There’s more to learn!', { name: n.name });
+    if (id === 'calendar') await say('Now go and meet the others! Everyone with a gold arrow has something to teach you.', { name: n.name });
+    else if (n.lessons && unread(n)) await say('Come talk to me again. There’s more to learn!', { name: n.name });
+    else if (goal && (['four_kinds', 'birth'].includes(id) || !tasks[map.id].some(t => !S.taught[t]))) await say(goal.say, { name: n.name });
   }
   async function warp(to) {
     A.sfx('door');
@@ -564,11 +569,14 @@ window.Game = (function () {
       await look(19, 5);
       await say('See that gate? Yerushalayim is on the other side.', { name, keep: true });
       await say('Shimon guards it. To get in, you have to know your animals.', { name, keep: true });
-      sighting = { x: 17, y: 28, animal: { species: 'deer' }, kind: 'deer', age: 0 };
+      await look(19, 17);
+      await say('Now see the tall grass in the middle of the field? Be careful in there!', { name, keep: true });
+      await say('Wild animals hide in it. Walk through, and one may jump out and test you!', { name, keep: true });
+      sighting = { x: 17, y: 28, animal: R.randomAnimal({ species: 'deer' }), kind: 'deer', age: 0 };
       await look(17, 28);
       spawnRustle(17 * T + 8, 28 * T + 12); A.sfx('rustle');
       for (let i = 0; i < 40; i++) { sighting.age++; await sleep(16); }
-      await say('Look! Something is moving in the tall grass.', { name, keep: true });
+      await say('Look! There’s one now.', { name, keep: true });
     } finally { camTarget = null; }
     await say('Go and see what it is! Follow the gold arrow.', { name });
     S.flags.metYair = true; save();
@@ -580,10 +588,10 @@ window.Game = (function () {
     await say('A deer! It’s kosher to eat, but it’s not one of the five.', { name, keep: true });
     await say('To learn about the others, you need teachers.', { name, keep: true });
     try {
-      const r = npcs.find(n => n.id === 'rivka');
-      await look(r.tx, r.ty);
-      await say('That’s Rivka. The gold book means she has something to teach you.', { name, keep: true });
-    } finally { camTarget = null; }
+      pointing = npcs.find(n => n.id === 'rivka');
+      await look(pointing.tx, pointing.ty);
+      await say('That’s Rivka. The gold arrow means she has something to teach you.', { name, keep: true });
+    } finally { camTarget = null; pointing = null; }
     await say('One more tip. If you’re stuck on a question, open your Sefer!', { name });
   }
   // Out of hearts: go back to the last save or rest at Elazar's. Nothing learned is lost.
@@ -710,7 +718,7 @@ window.Game = (function () {
   }
   async function helpPilgrim() {
     const heard = tasks.court.filter(id => S.taught[id]);
-    if (!heard.length) return say('I need help choosing my offering. Hear the stories of the people with gold books first, then come and find me.', { name: 'Pilgrim' });
+    if (!heard.length) return say('I need help choosing my offering. Hear the stories of the people with gold arrows first, then come and find me.', { name: 'Pilgrim' });
     const order = R.pilgrimCase(heard);
     const res = await window.Battle.run({ type: 'case', arena: 'city', name: order.who.toUpperCase(), kind: order.who === 'The king' ? 'gadol' : R.WOMEN.includes(order.who) ? 'woman2' : 'pilgrim2', questions: order.questions, level: 3,
       intro: 'The stall has four choices. Read each one, then pick the one that fits.' });
@@ -793,7 +801,7 @@ window.Game = (function () {
     const need = tasks.city.filter(id => !S.taught[id]);
     if (need.length) {
       await say('This is the gate of the Azarah. To pass, you need to know the four kinds of korban.', { name, keep: true });
-      await say(`Next, go and see ${C.LESSONS[need[0]].who}. Follow the gold arrow.`, { name });
+      await say('Look for the gold arrows. Those people can teach you!', { name });
       return;
     }
     await say('Eight questions. Three mistakes end the test and cost one heart. We go back over anything you miss.', { name });
@@ -842,8 +850,8 @@ window.Game = (function () {
   const peekDuration = 300;
   function updateGrass() {
     if (map.id !== 'pasture') return;
-    const finding = !!goal && !S.seals.includes('egel') && !!pastureStep().find && pastureStep().find !== 'any';
-    // While the player is looking for a certain animal, it waits to be found.
+    const finding = !!goal && !S.seals.includes('egel') && pastureStep().find === 'first';
+    // The very first animal waits to be found.
     if (sighting && finding && Math.abs(sighting.x - player.tx) + Math.abs(sighting.y - player.ty) < 26) { sighting.age = Math.min(sighting.age + 1, peekDuration - 30); return; }
     if (sighting) {
       if (destination?.sighting === sighting) sighting.age = Math.min(sighting.age, peekDuration - 30);
@@ -872,25 +880,37 @@ window.Game = (function () {
     spawnRustle(x*T + 8, y*T + 12);
   }
 
-  // Only animals the player has the lessons for come out of the grass.
+  // Until Rivka's lesson, only animals that can never be korbanos. After it, anything.
   function grassAnimal() {
     const { find } = S.seals.includes('egel') ? {} : pastureStep();
-    if (find === 'first') return { species: 'deer' };
-    const T_ = S.taught, known = [];
-    if (T_.calendar && T_.names_sheep) known.push('sheep', 'sheep');
-    if (T_.calendar && T_.names_goats) known.push('goat', 'goat');
-    if (T_.calendar && T_.names_cattle) known.push('cattle', 'cattle');
-    if (T_.birds) known.push('turtledove', 'pigeon');
-    const species = { sheep: ['sheep'], goat: ['goat'], cattle: ['cattle'], bird: ['turtledove', 'pigeon'] }[find];
-    if (!species && (!known.length || Math.random() < .2)) return { species: R.pick(Object.keys(C.PASTURE_ONLY)) };
+    if (find === 'first') return R.randomAnimal({ species: 'deer' });
+    if (!S.taught.calendar || Math.random() < .2) return R.randomAnimal({ species: R.pick(Object.keys(C.PASTURE_ONLY)) });
     let a;
     // While names are still missing, lean toward animals not yet in the Sefer.
     for (let tries = find === 'any' && Math.random() < .7 ? 12 : 1; tries > 0; tries--) {
-      a = R.randomAnimal({ species: R.pick(species || known) });
+      a = R.randomAnimal();
       if (!S.reg[R.nameOf(a)]) break;
     }
-    if (!T_.mum && !R.isBird(a.species)) a.mum = null;   // Shimon teaches blemishes at the gate
     return a;
+  }
+  // The lesson that would have helped with a missed grass animal, if not heard yet.
+  function lessonFor(a, kinds) {
+    if (!kinds.length || C.PASTURE_ONLY[a.species]) return null;
+    const names = R.isBird(a.species) ? 'birds' : { sheep: 'names_sheep', goat: 'names_goats', cattle: 'names_cattle' }[a.species];
+    const id = R.fitness(a) === 'mum' && !kinds.includes('name') ? 'mum' : names;
+    return [id, names].find(id => !S.taught[id]) || null;
+  }
+  // Back on the map, the right teacher calls the player over.
+  async function callOver(id) {
+    const n = teacherOf(id), seen = 'call_' + id;
+    S.called = id;
+    if (S.flags[seen]) return say(CALLS[id].again, { name: n.name });
+    S.flags[seen] = true;
+    pointing = n;
+    try {
+      await look(n.tx, n.ty);
+      await say(CALLS[id].first, { name: n.name });
+    } finally { camTarget = null; pointing = null; }
   }
 
   function drawSighting(ox, oy) {
@@ -916,8 +936,10 @@ window.Game = (function () {
     await flash(2);
     if (map.encounters === 'l1') {
       const animal = seen || grassAnimal();
-      await window.Battle.run({ type: 'wild', arena: 'pasture', animal, level: 1 });
+      const res = await window.Battle.run({ type: 'wild', arena: 'pasture', animal, level: 1 });
       if (!S.flags.firstAnimal) return afterFirstAnimal();
+      const id = lessonFor(animal, res.kinds);
+      if (id) await callOver(id);
     } else {
       const res = await window.Battle.run({ type: 'wild2', arena: 'city', level: 2 });
     }
@@ -954,7 +976,7 @@ window.Game = (function () {
       return;
     }
     const person = npcs.find(n => px >= n.px && px < n.px + T &&
-      py >= n.py - (unread(n) ? 15 : 4) && py < n.py + T - 4);
+      py >= n.py - (unread(n) ? 24 : 4) && py < n.py + T - 4);
     const target = person || anims.find(a => px >= a.px && px < a.px + T && py >= a.py && py < a.py + T);
     if (target) { x = target.tx; y = target.ty; }
     const gate = gateAt(x, y);
@@ -1000,9 +1022,19 @@ window.Game = (function () {
 
   function facing() { const d = DIRS[player.dir]; return { x: player.tx + d.x, y: player.ty + d.y }; }
   const DIRS = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
-  function interact() {
+  let wantTalk = -99;
+  // The person Enter would reach: the one faced, or else anyone right beside the player.
+  function nearby() {
     const f = facing();
     const n = npcs.find(n => n.tx === f.x && n.ty === f.y);
+    if (n || map.signs?.[f.x + ',' + f.y] || 'Bkmel&%h'.includes(tileAt(f.x, f.y))) return n;
+    return npcs.find(n => Math.abs(n.tx - player.tx) + Math.abs(n.ty - player.ty) === 1);
+  }
+  function interact() {
+    const n = nearby();
+    if (n) player.dir = n.tx < player.tx ? 'left' : n.tx > player.tx ? 'right' : n.ty < player.ty ? 'up' : 'down';
+    const f = facing();
+    if (sighting && sighting.x === f.x && sighting.y === f.y) return tryMove(player, player.dir);
     if (n) return runScript(() => talkTo(n));
     const an = anims.find(a => a.tx === f.x && a.ty === f.y);
     if (an) return runScript(() => say(an.kind === 'bird' ? 'The bird tilts its head at you.' : an.kind === 'sheep' ? 'Baa. It chews, unbothered. (Name the ones in the tall grass; these belong to the shepherds.)' : an.kind === 'goat' ? 'Meh-eh-eh. It tries to eat your sleeve.' : 'Moo. It is enormous up close.'));
@@ -1101,6 +1133,9 @@ window.Game = (function () {
   function spawnDust(x, y) { for (let i = 0; i < 3; i++) particles.push({ x: x + (Math.random() - .5) * 6, y, vx: (Math.random() - .5) * .4, vy: -.2 - Math.random() * .3, t: 18, col: 'rgba(200,170,120,.8)' }); }
   function spawnRustle(x, y) { for (let i = 0; i < 5; i++) particles.push({ x: x + (Math.random() - .5) * 10, y: y - Math.random() * 6, vx: (Math.random() - .5) * .8, vy: -.4 - Math.random() * .5, t: 22, col: 'rgba(120,200,90,.9)' }); }
 
+  // Herders and animals stay off a pen's gate and the tile inside it, so the way in is never blocked.
+  const byGate = (x, y) => tileAt(x, y) === '_' || tileAt(x, y + 1) === '_';
+
   // ------------------------------------------------------------ update
   function update() {
     tick++;
@@ -1118,7 +1153,8 @@ window.Game = (function () {
     if (!map || !player || menuOpen) return;
     if (mode === 'world' && !busy && !modal.length && !menuOpen) {
       updateGrass();
-      if (!player.moving) {
+      if (!player.moving && tick - wantTalk < 20) { wantTalk = -99; interact(); }
+      if (!busy && !player.moving) {
         const dir = keys.up ? 'up' : keys.down ? 'down' : keys.left ? 'left' : keys.right ? 'right' : null;
         if (dir) { destination = null; tryMove(player, dir); }
         else if (destination) followClick();
@@ -1137,13 +1173,13 @@ window.Game = (function () {
         if (!dir || !tryMove(n, dir)) n.goHome = false;
         continue;
       }
-      if (!n.wander || busy) continue;
+      if (!n.wander || busy || Math.abs(n.tx - player.tx) + Math.abs(n.ty - player.ty) <= 2) continue;
       if (--n.timer > 0) continue;
       n.timer = 60 + Math.random() * 120;
       const dirs = ['up', 'down', 'left', 'right'];
       const dir = dirs[Math.floor(Math.random() * 4)];
       const d = DIRS[dir], nx = n.tx + d.x, ny = n.ty + d.y;
-      if (Math.abs(nx - n.home.x) <= n.wander && Math.abs(ny - n.home.y) <= n.wander && !TILE[tileAt(nx, ny)].encounter && tileAt(nx, ny) !== 'D') tryMove(n, dir); else n.dir = dir;
+      if (Math.abs(nx - n.home.x) <= n.wander && Math.abs(ny - n.home.y) <= n.wander && !TILE[tileAt(nx, ny)].encounter && tileAt(nx, ny) !== 'D' && !byGate(nx, ny)) tryMove(n, dir); else n.dir = dir;
     }
     for (const a of anims) {
       if (a.moving) { stepEntity(a, .6); continue; }
@@ -1153,7 +1189,7 @@ window.Game = (function () {
       const dirs = ['up', 'down', 'left', 'right'];
       const dir = dirs[Math.floor(Math.random() * 4)];
       const d = DIRS[dir], nx = a.tx + d.x, ny = a.ty + d.y;
-      if (Math.abs(nx - a.home.x) <= a.r && Math.abs(ny - a.home.y) <= a.r && !isSolid(nx, ny, a) && !TILE[tileAt(nx, ny)].encounter) { tryMove(a, dir); if (dir === 'left' || dir === 'right') a.face = dir; }
+      if (Math.abs(nx - a.home.x) <= a.r && Math.abs(ny - a.home.y) <= a.r && !isSolid(nx, ny, a) && !TILE[tileAt(nx, ny)].encounter && !byGate(nx, ny)) { tryMove(a, dir); if (dir === 'left' || dir === 'right') a.face = dir; }
     }
     // camera
     const cx = (camTarget?.x ?? player.px + 8) - W / 2, cy = (camTarget?.y ?? player.py + 8) - H / 2;
@@ -1294,15 +1330,7 @@ window.Game = (function () {
       g.fillStyle = '#fff'; g.fillRect(x - 5, y - 8, 10, 10); g.fillStyle = '#2b2230'; g.fillRect(x - 5, y - 8, 10, 1); g.fillRect(x - 5, y + 1, 10, 1); g.fillRect(x - 5, y - 8, 1, 10); g.fillRect(x + 4, y - 8, 1, 10);
       g.fillStyle = '#d94848'; g.fillRect(x - 1, y - 6, 2, 5); g.fillRect(x - 1, y, 2, 1);
     }
-    // A tiny open book marks teachers with unread lessons.
-    if (!busy) for (const n of npcs) if (unread(n)) {
-      const x = n.px - ox + 2, y = n.py - oy - 14 + Math.round(Math.sin(tick / 16));
-      g.fillStyle = '#38243a'; g.fillRect(x, y, 13, 8);
-      g.fillStyle = '#e79b37'; g.fillRect(x+1, y+1, 11, 6);
-      g.fillStyle = '#fff4b5'; g.fillRect(x+1, y, 5, 5); g.fillRect(x+7, y, 5, 5);
-      g.fillStyle = '#aa6436'; g.fillRect(x+2, y+2, 3, 1); g.fillRect(x+8, y+2, 3, 1);
-    }
-    if (goal && !goal.here && !busy && !menuOpen) drawGoalArrow(ox, oy);
+    if (!menuOpen) drawArrows(ox, oy);
     // ambient
     if (map.outdoor) {
       for (const c of clouds) {
@@ -1319,20 +1347,27 @@ window.Game = (function () {
     blurG.drawImage(canvas, 0, 0);
     renderLight();
   }
-  // A gold arrow over the next goal, or at the edge of the view when it is out of sight.
+  // A gold arrow over everyone marked, and one at the edge of the view when the goal is out of sight.
   const ARROW = ['...kkkkk...', '...kgggk...', '...kgggk...', 'kkkkgggkkkk', '.kgggggggk.', '..kgggggk..', '...kgggk...', '....kgk....', '.....k.....'];
-  function drawGoalArrow(ox, oy) {
-    const tx = goal.x * T + 8 - ox, ty = goal.y * T - oy, pad = 24;
-    const seen = tx > 4 && tx < W - 4 && ty > 10 && ty < H - 4;
-    const bob = Math.round(Math.sin(tick / 12) * 2);
-    g.save();
-    if (seen) g.translate(Math.round(tx), Math.round(ty - (goal.who && unread(goal.who) ? 28 : goal.who ? 18 : 12) + bob));
-    else {
-      const x = Math.max(pad, Math.min(W - pad, tx)), y = Math.max(pad + 14, Math.min(H - pad, ty));
-      g.translate(Math.round(x), Math.round(y)); g.rotate(Math.round((Math.atan2(ty - y, tx - x) - Math.PI / 2) / (Math.PI / 4)) * Math.PI / 4); g.translate(0, bob);
+  function drawArrows(ox, oy) {
+    const pad = 24, bob = Math.round(Math.sin(tick / 12) * 2);
+    const shape = () => ARROW.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') { g.fillStyle = c === 'k' ? '#2a1c10' : '#ffd23f'; g.fillRect(x * 2 - 11, y * 2 - 14, 2, 2); } }));
+    const spot = m => ({ x: (m.px ?? m.tx * T) + 8 - ox, y: (m.py ?? m.ty * T) - oy });
+    const visible = p => p.x > 4 && p.x < W - 4 && p.y > 10 && p.y < H - 4;
+    const list = marked();
+    let any = false;
+    for (const m of list) {
+      const p = spot(m);
+      if (!visible(p)) continue;
+      any = true;
+      g.save(); g.translate(Math.round(p.x), Math.round(p.y - (m.px == null ? 12 : 18) + bob)); shape(); g.restore();
     }
-    ARROW.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') { g.fillStyle = c === 'k' ? '#2a1c10' : '#ffd23f'; g.fillRect(x * 2 - 11, y * 2 - 14, 2, 2); } }));
-    g.restore();
+    if (busy || !goal || goal.here || (any && !goal.called)) return;
+    const { x: tx, y: ty } = spot({ tx: goal.x, ty: goal.y });
+    if (visible({ x: tx, y: ty })) return;
+    const x = Math.max(pad, Math.min(W - pad, tx)), y = Math.max(pad + 14, Math.min(H - pad, ty));
+    g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(Math.round((Math.atan2(ty - y, tx - x) - Math.PI / 2) / (Math.PI / 4)) * Math.PI / 4); g.translate(0, bob);
+    shape(); g.restore();
   }
   function renderLight() {
     const lw = lightC.width, lh = lightC.height;
@@ -1434,7 +1469,7 @@ window.Game = (function () {
           ['SEFER · B', 'Animals, korbanos, seals, lessons and cases'],
           ['SAVE GAME', 'Save progress in slot ' + slot],
           ['MUSIC · ' + A.level.toUpperCase(), 'Click to change volume'],
-          ['HOW TO PLAY', 'Controls, gold books, points and hearts'],
+          ['HOW TO PLAY', 'Controls, gold arrows, points and hearts'],
           ['SAVE & EXIT', 'Return to the title screen'],
           ['RESUME', 'Close menu · Esc or X'],
         ];
@@ -1475,7 +1510,7 @@ window.Game = (function () {
   async function helpPanel() {
     const b = el('div', 'panel', `<h3>How to play</h3>
       <p><b>Walk and talk</b> · Click a destination or a person. Or walk with arrows / WASD, face someone and press Enter / Z. Hold X to run.</p>
-      <p><b>Gold book</b> · This teacher has a lesson you haven’t heard. The book disappears after their last new lesson.</p>
+      <p><b>Gold arrow</b> · This person has a lesson you haven’t heard, or is the next one to see. The arrow goes away when you’re done.</p>
       <p><b>Sefer · B for Book</b> · Register animals to fill their pages. Teachers unlock charts in Lessons. Level 3 stories go in Cases: hear them, then choose offerings for the pilgrims. Seals lists each goal and tracks your progress. Use the book during any question.</p>
       <p><b>Grass</b> · Name sheep and cattle correctly to register them. For birds and goats, judge whether they can be offered.</p>
       <p><b>Points</b> · Every correct answer earns one point, including practice and retries. Wrong answers never subtract points.</p>
@@ -1494,7 +1529,9 @@ window.Game = (function () {
   // world-mode handler
   pushHandler(act => {
     if (mode !== 'world' || busy) return;
-    if (act === 'a' && !player.moving) interact();
+    if (act !== 'a') return;
+    if (player.moving) wantTalk = tick;      // pressed mid-step: act on it on arrival
+    else interact();
   });
 
   // ------------------------------------------------------------ title

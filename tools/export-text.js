@@ -173,7 +173,6 @@ function lesson(id) {
     part.lines.forEach((l, i) => item(i === 0 ? where('content.js', l) : '…', l));
     const c = part.check;
     if (c) { w(`- *Quick check:* **${c.q}**`, `  - ✓ ${c.yes}`, ...c.no.map(o => `  - ✗ ${o}`), `  - *After a wrong pick:* Not quite. ${c.why}`); }
-    if (p + 1 < L.parts.length) w('- *(The player picks "Tell me more" or "Later".)*');
   });
   item(where('content.js', L.journal), `*Sefer summary:* ${L.journal}`);
   item(where('content.js', `title: '${L.title.replace(/'/g, "\\'")}'`) , `*Lesson title:* ${L.title}`);
@@ -223,15 +222,15 @@ function signs(m) {
 // Where each character stands, in words.
 const WHERE = {
   elazar_home: 'Inside his house, where the game begins.',
-  rivka: 'Between the goat pen and the tall grass, just up from Elazar\'s house.',
+  rivka: 'Between the sheep pen and the tall grass, just up from Elazar\'s house.',
   yair: 'Outside Elazar\'s house.',
-  tzviya: 'By the sheep pen, on the west side of the pasture.',
-  yoav: 'By the goat pen, below the sheep pen.',
-  nachum: 'By the cattle pen, on the east side.',
+  tzviya: 'Inside the sheep pen, the first pen up from Elazar\'s house.',
+  yoav: 'Inside the goat pen, above the sheep pen.',
+  nachum: 'Inside the cattle pen, on the east side.',
   chanah: 'At her bird stall, north-east, near the gate.',
   mevaker: 'At Sha\'ar HaTzon, the gate at the top of the pasture.',
   elder: 'Inside the cowherd\'s hut, south-east corner of the pasture.',
-  pilgrim_a: 'On the path north-west of the sheep pen.',
+  pilgrim_a: 'On the path north-west of the goat pen.',
   pilgrim_b: 'East side of the pasture, south of the cattle pen.',
   boy_a: 'South-east of the pasture, on the way to the cowherd\'s hut.',
   nechunya: 'Just inside the city, by the entrance from the pasture.',
@@ -292,7 +291,7 @@ codeItems(take('engine', 'meetYair'));
 w('', 'After the first animal (always a deer), he comes back:', '');
 codeItems(take('engine', 'afterFirstAnimal'));
 w('', '### The next step', '', 'Shown below the map with a gold arrow over the goal. Teachers, Yair and Elazar also say it aloud.', '');
-codeItems([...take('engine', 'KINDS'), ...take('engine', 'PLACE'), ...take('engine', 'pastureText'), ...take('engine', 'findGoal')]);
+codeItems([...take('engine', 'CALLS'), ...take('engine', 'pastureText'), ...take('engine', 'findGoal')]);
 w('');
 w('### Rivka the record-keeper', '', WHERE.rivka, '');
 lesson('calendar');
@@ -361,7 +360,7 @@ codeItems(take('engine', 'interact'));
 w('');
 
 // ---- 7. Wild animals
-w('## 7. Animals in the tall grass (Level 1)', '', 'Sheep and cattle are named and then judged. Chickens, ducks, deer, gazelles and buffalo get just one fitness question. Birds and goats are not named: the sources use goat names loosely, so a goat or bird is written into the Sefer when you judge it correctly. Mistakes here never cost a heart. Just before the question, the scene dims and the panel with the animal\'s details fills in at the centre of the screen, then flies to its corner and the scene brightens again. After 30 seconds without a key or click, the scene dims and an arrow points at the panel until the next one.', '', '### Encounter lines', '');
+w('## 7. Animals in the tall grass (Level 1)', '', 'Sheep and cattle are named and then judged. Chickens, ducks, deer and gazelles get just one fitness question. Birds and goats are not named: the sources use goat names loosely, so a goat or bird is written into the Sefer when you judge it correctly. Mistakes here never cost a heart. Just before the question, the scene dims and the panel with the animal\'s details fills in at the centre of the screen, then flies to its corner and the scene brightens again. After 30 seconds without a key or click, the scene dims and an arrow points at the panel until the next one.', '', '### Encounter lines', '');
 codeItems(take('battle', 'run', x => /wanders|written into your Sefer|trots back|wanders off|WILD/.test(x.text)));
 w('');
 w('### What the animal panel shows', '');
