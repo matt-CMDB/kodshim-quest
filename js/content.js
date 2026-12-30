@@ -307,21 +307,27 @@ window.Content = (function () {
         ], check: { q: 'A grown turtledove has a scar on its beak. Can it be brought?', yes: 'Yes', no: ['No'], why: 'That’s an ordinary blemish, so it’s fine for a bird.' } },
       ],
       journal: 'Turtledove: fit only grown (after tzihuv). Pigeon: fit only young (before tzihuv). Start of tzihuv: both unfit. Sex and ordinary blemishes do not matter for birds; a missing limb, dried wing or blinded eye does.' },
-    calendar: { who: 'Rivka the record-keeper', title: 'Counting an animal\'s age', src: 'MK 1:11',
+    calendar: { who: 'Rivka the record-keeper', title: 'Counting an animal\'s age', src: 'MK 1:14',
       parts: [
         { lines: [
           'Shalom! I keep track of how old the animals are.',
-          'On day 8, an animal can be a korban.',
-          'By day 30 it’s even better. We usually wait until then.',
-        ], check: { q: 'A lamb is 5 days old. Can it be a korban?', yes: 'Not yet', no: ['Yes'], why: 'It has to wait for day 8.' } },
+          'This lamb was just born. We’d say it’s zero years old. But its FIRST YEAR has already started!',
+          'Now it’s 60 days old, and still in its first year. The Torah calls that BEN SHANAH {he:בֶּן שָׁנָה}.',
+          'On its first birthday we say “one year old.” That’s when year one ENDS and year two begins.',
+        ], check: { q: 'A lamb is 60 days old. Which year is it in?', yes: 'Its first year', no: ['No year yet', 'Its second year'], why: 'The first year starts at birth, not at the first birthday.' } },
         { lines: [
-          'In year one, the animal is young.',
-          'In year two, it’s an adult.',
+          'In its first year, an animal is young. In its second year, it’s an adult.',
           'Only cattle get a third year.',
           'After that it’s ZAKEN {he:זָקֵן}, too old.',
         ], check: { q: 'A goat is two and a half. Can it be a korban?', yes: 'No, it’s too old', no: ['Yes'], why: 'Only cattle get a third year.' } },
+        { lines: [
+          'Now let’s look closely at the first 60 days.',
+          'For its first seven days, it’s too young to be a korban.',
+          'From day 8, it’s allowed.',
+          'From day 30 it’s even better. We usually wait until then.',
+        ], check: { q: 'A lamb is 5 days old. Can it be a korban?', yes: 'Not yet', no: ['Yes'], why: 'It has to wait for day 8.' } },
       ],
-      journal: 'We may offer an animal from day 8. Usually we wait until day 30. Birthdays count to the hour of birth. The first year is for young animals, the second for adults. Only cattle get a third year. Zaken means too old to offer.' },
+      journal: 'The first year starts at birth and ends at the first birthday, so a 60-day-old animal is in its first year (ben shanah). The first year is for young animals, the second for adults. Only cattle get a third year. Zaken means too old to offer. We may offer an animal from day 8. Usually we wait until day 30. Birthdays count to the hour of birth.' },
     mum: { who: 'Mevaker Shimon', title: 'A mum disqualifies', src: 'Vayikra 22:20',
       parts: [
         { lines: [

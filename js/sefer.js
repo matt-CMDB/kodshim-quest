@@ -94,7 +94,7 @@ window.Sefer = (function () {
   }
   const early = [['Days 1–7','Too young to offer'], ['Days 8–29','Allowed. Usually wait until day 30.'], ['Day 30 onward','Preferred if otherwise eligible.']];
   const notes = {
-    calendar: [...early, ['Year 1','Birth through the first birthday'],['Year 2','Sheep, goats and cattle'],['Year 3','Cattle only'],['Zaken','Past 2 years for sheep and goats, past 3 years for cattle']],
+    calendar: [['1st year (ben shanah)','Birth to the first birthday. We say “0 years old.” A 60-day-old animal is here.'],['2nd year','First birthday to the second. We say “1 year old.”'],['3rd year','Second birthday to the third. Cattle only.'],['Zaken','Past 2 years for sheep and goats, past 3 years for cattle'], ...early],
     ages: [...early, ['Exceptions','Bechor, Pesach and maaser may be offered from day 8 without waiting.'],['Birth hour','Age must be valid through zerikah.']],
     five_species: [['Herd','Cattle'],['Flock','Sheep and goats'],['Birds','Grown turtledoves and young pigeons']],
     mum: [['Mammals','A disqualifying blemish invalidates the animal at any age.'],['Examples','Blind eye, broken limb, split ear']],

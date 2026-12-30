@@ -242,16 +242,60 @@ b, strong { font-weight: 700; }
   padding: 3% 4%; font-size: clamp(14px, 2vw, 21px); color: #583e22;
 }
 #board.lesson h3 { font-size: 1.35em; margin-bottom: .65em; }
-.age-grid { display: grid; grid-template-columns: auto 1fr; gap: .45em .75em; min-height: 0; }
-.age-grid b { align-self: center; font: 1.1em var(--label); }
-.age-grid > div { display: flex; gap: 3px; min-height: 0; }
-.age-grid span, .flock > div { display: grid; align-content: center; text-align: center;
-  background: #7a50251a; color: transparent; border: 1px dashed #98774788; flex: 1;
-  line-height: 1.18; padding: .35em 0; }
-.age-grid .revealed { background: #376a55; color: #fff9db; border: 1px solid #352a20; }
-.age-grid .stop.revealed { background: #944138; }
-.age-grid .wait.revealed { background: #40638a; }
+/* Rivka's calendar: equal years from birth, then the first 60 days to scale. */
+.years { display: grid; grid-template-columns: auto repeat(4, 1fr); gap: .3em 3px; }
+.days { display: grid; grid-template-columns: 7fr 22fr 31fr; gap: .3em 3px; position: relative; }
+.years:has(~ .days .revealed), .days:not(:has(.revealed)) { display: none; }
+.years b { align-self: center; padding-right: .5em; font: 1em/1.05 var(--label); }
+.years .gap { margin-top: .5em; }
+.years .two { grid-column: span 2; }
+:is(.years, .days) span, .flock > div { display: grid; align-content: center; text-align: center;
+  background: #7a50251a; color: transparent; border: 1px dashed #98774788; line-height: 1.18; }
+:is(.years, .days) span { min-width: 0; padding: .3em .1em; font-size: .85em; }
+.flock > div { flex: 1; }
+:is(.years, .days) .revealed { background: #376a55; color: #fff9db; border: 1px solid #352a20; }
+:is(.years, .days) .say.revealed { background: #fff5d8; color: #432817; }
+:is(.years, .days) .count.revealed { background: #6b4a1a; font-weight: 700; }
+:is(.years, .days) .stop.revealed { background: #944138; }
+:is(.years, .days) .wait.revealed { background: #40638a; }
+/* birthdays sit on the lines between the years */
+:is(.years, .days) u { align-self: end; min-width: 0; padding-left: .3em; border-left: 3px solid #98774766;
+  color: transparent; font: .9em/1.05 var(--label); text-decoration: none; }
+:is(.years, .days) u.revealed { background: none; border: 0; border-left: 3px solid #8a2d2d; color: #8a2d2d; box-shadow: none; }
+.days u.end { position: absolute; right: 0; top: 4.35em; padding: 0 .3em 0 0; border-width: 0; }
+.days u.end.revealed { border-left: 0; border-right: 3px solid #8a2d2d; }
+.days span { padding-block: .8em; }
+.days .whole { grid-column: 1 / -1; margin-top: .4em; padding-block: .45em; }
+/* the lamb walks along the line as it grows; --at is how far along it is */
+.walk { position: relative; height: 3.6em; grid-column: 2 / -1; }
+.days .walk { grid-column: 1 / -1; }
+.walker { --at: 0; position: absolute; bottom: 0; left: calc(var(--at) * 100%); transition: left .9s ease-in-out; }
+.walker img { display: block; height: 4.6em; margin: 0 0 -.55em -2.3em; }
+.walker em { display: none; position: absolute; left: 1.6em; bottom: .9em; white-space: nowrap; font: 1.05em var(--label); color: #8a2d2d; }
+:is([data-at="0"], [data-at="4"], [data-at="5"], [data-at="6"]) .walk { visibility: hidden; }
+[data-at="2"] .count[data-step="1"] { box-shadow: 0 0 0 3px #f4b528; }
+[data-at="2"] .walker { --at: calc(60 / 360 / 4); }
+[data-at="3"] .walker { --at: .25; }
+[data-at="1"] em:nth-of-type(1), [data-at="2"] em:nth-of-type(2), [data-at="3"] em:nth-of-type(3) { display: block; }
+.days .walker { --at: 0; }
+[data-at="9"] .days .walker { --at: calc(7 / 60); }
+[data-at="10"] .days .walker { --at: calc(29 / 60); }
+@media (prefers-reduced-motion: reduce) { .walker { transition: none; } }
 .lesson .current { box-shadow: 0 0 0 2px #f4b528; }
+/* A phone held sideways: only the rows being taught, without the title. */
+@media (max-height: 450px) {
+  #board.lesson:has(.years) { top: 2px; bottom: 98px; padding: 0 6px; font-size: 11px; }
+  #board.lesson:has(.years) h3 { display: none; }
+  .years, .days { gap: 1px 2px; }
+  .years .gap, .days .whole { margin-top: 1px; }
+  .years span, .days span, .days .whole { padding-block: 1px; }
+  .walk { height: 2.3em; }
+  .walker img { height: 3em; margin: 0 0 -.35em -1.5em; }
+  .walker em { bottom: .5em; }
+  .days u.end { top: 2.45em; }
+  :is([data-at="0"], [data-at="1"], [data-at="2"], [data-at="3"]) .years > :nth-child(n+17),
+  :is([data-at="4"], [data-at="5"], [data-at="6"]) .years .walk { display: none; }
+}
 .offerings { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
 .offerings > div { padding: .65em .2em; text-align: center; background: #7a50251a;
   border: 1px dashed #98774788; color: transparent; }
@@ -268,9 +312,9 @@ b, strong { font-weight: 700; }
 @media (max-width: 819px), (max-height: 550px) {
   #board.lesson { padding: 4px 7px; top: 5px; font-size: 12px; bottom: 124px; }
   #board.lesson h3 { margin-bottom: 5px; font-size: 16px; }
-  .age-grid { gap: 4px 6px; }
-  .age-grid span { padding: 2px 0; }
-  .age-grid b { font-size: 1em; }
+  .years { gap: 3px 2px; }
+  .years span { padding: 2px 0; font-size: .92em; }
+  .years u { padding-left: .2em; font-size: .82em; white-space: nowrap; }
   .flock { gap: 2px; }
   .book-close { bottom: 2px; right: 2px; }
 }

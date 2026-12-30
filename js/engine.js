@@ -459,6 +459,7 @@ window.Game = (function () {
     const L = C.LESSONS[id], name = who || L.who;
     const visual = ['calendar', 'five_species', 'four_kinds'].includes(id) ? lessonBoard(id) : null;
     const reveal = step => {
+      if (visual) visual.dataset.at = step;
       for (const cell of visual?.querySelectorAll('[data-step]') || []) {
         cell.setAttribute('aria-hidden', Number(cell.dataset.step) > step);
         cell.classList.toggle('revealed', Number(cell.dataset.step) <= step);
@@ -611,16 +612,26 @@ window.Game = (function () {
 
   // ---- lesson boards (Beis Midrash)
   const BOARDS = {
+    // Two views of one timeline from birth: whole years, then a closer look at the first 60 days.
     calendar: `<h3>Rivka’s calendar</h3>
-      <div class="age-grid">
-        <b>First month</b><div>
-          <span data-step="1" class="wait">Day 8<small>Allowed</small></span>
-          <span data-step="2">Day 30<small>Preferred</small></span>
-        </div>
-        <b>Year 1</b><div><span data-step="3">Young</span></div>
-        <b>Year 2</b><div><span data-step="4">Adult</span></div>
-        <b>Year 3</b><div><span data-step="5">Cattle only</span></div>
-        <b>Zaken</b><div><span data-step="6" class="stop">Too old to offer</span></div>
+      <div class="years">
+        <div class="walk"><div class="walker"><i data-sprite="lamb"></i><em>Just born</em><em>60 days old · still its 1st year</em><em>First birthday!</em></div></div>
+        <b></b>
+        <u data-step="1">Born</u><u data-step="3">1st birthday</u><u data-step="5">2nd birthday</u><u data-step="6">3rd birthday</u>
+        <b>We say</b>
+        <span data-step="1" class="say">0 years old</span><span data-step="3" class="say">1 year old</span><span data-step="5" class="say">2 years old</span><span data-step="6" class="say">3 years old</span>
+        <b>Torah counts</b>
+        <span data-step="1" class="count">1st year</span><span data-step="3" class="count">2nd year</span><span data-step="5" class="count">3rd year</span><span data-step="6" class="count">4th year</span>
+        <b class="gap">Sheep, goats</b>
+        <span data-step="4" class="gap">Young</span><span data-step="4" class="gap">Adult</span><span data-step="6" class="gap stop two">Zaken · too old</span>
+        <b>Cattle</b>
+        <span data-step="4">Young</span><span data-step="4">Adult</span><span data-step="5">Adult</span><span data-step="6" class="stop">Zaken</span>
+      </div>
+      <div class="days">
+        <div class="walk"><div class="walker"><i data-sprite="lamb"></i></div></div>
+        <u data-step="7">Born</u><u data-step="9">Day 8</u><u data-step="10">Day 30</u><u data-step="7" class="end">Day 60</u>
+        <span data-step="8" class="stop">Too young</span><span data-step="9" class="wait">Allowed</span><span data-step="10">Even better</span>
+        <span data-step="7" class="count whole">All of this is in the 1st year</span>
       </div>`,
     four_kinds: `<h3>The four kinds</h3><div class="offerings">
       <div data-step="1"><b>Olah</b><span class="he">עוֹלָה</span>Burnt offering</div>
