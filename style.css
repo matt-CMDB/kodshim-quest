@@ -279,6 +279,8 @@ b, strong { font-weight: 700; }
    the frame pulses and an arrow points at them until the next key or click (.flash). */
 #battle .veil { position: absolute; inset: 0; background: #070a18; opacity: 0; transition: opacity .35s; pointer-events: none; }
 #battle .veil.on { opacity: .72; }
+/* Keep the challenge's own layers inside it, so none show through the Sefer or menu. */
+#battle { isolation: isolate; }
 #battle.wild .veil { z-index: 1; }
 #battle.wild :is(.mon.enemy, .box) { z-index: 2; }
 #battle.wild .info.enemy { z-index: 3; font-size: 1.12em; }
@@ -394,6 +396,8 @@ b, strong { font-weight: 700; }
 #sefer .book-close { top: 3px; bottom: auto; right: 5px; }
 #sefer .tabs { right: 34px; }
 #score { color: var(--gold); font-weight: normal; white-space: nowrap; }
+/* The Sefer covers everything, including answer boxes that appear while it is open. */
+#sefer, #toast { z-index: 5; }
 #startmenu, #help { z-index: 5; max-height: calc(100% - 24px); overflow-y: auto; touch-action: pan-y; }
 #startmenu { top: 12px; right: 12px; width: min(420px, calc(100% - 24px)); min-width: 0; }
 #startmenu .stats { color: var(--gold); padding: .45em; border-bottom: 1px solid #a38b5d; font-size: .91em; }
